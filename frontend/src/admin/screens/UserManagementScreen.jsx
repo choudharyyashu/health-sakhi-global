@@ -541,7 +541,7 @@ export default function UserManagementScreen({ navigateTo, showToast }) {
       {/* MODAL 3: DELETE USER CONFIRMATION */}
       {userToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white dark:bg-[#0F1C36] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-200 dark:border-rose-900/60 space-y-4">
+          <div className="bg-white dark:bg-[#0F1C36] rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-rose-200 dark:border-rose-900/60 space-y-4">
             <div className="w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center">
               <Trash2 className="w-5 h-5" />
             </div>
@@ -574,7 +574,7 @@ export default function UserManagementScreen({ navigateTo, showToast }) {
       {/* MODAL 4: PASSWORD RESET CONFIRMATION */}
       {passwordResetUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white dark:bg-[#0F1C36] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-emerald-200 dark:border-emerald-900/60 space-y-4">
+          <div className="bg-white dark:bg-[#0F1C36] rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-emerald-200 dark:border-emerald-900/60 space-y-4">
             <div className="w-10 h-10 rounded-full bg-[#EBF5F0] dark:bg-emerald-950/50 text-[#059669] dark:text-emerald-400 flex items-center justify-center">
               <Key className="w-5 h-5" />
             </div>
@@ -607,7 +607,7 @@ export default function UserManagementScreen({ navigateTo, showToast }) {
       {/* MODAL 5: TEMPORARY PASSWORD RESULT MODAL */}
       {resetResultModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white dark:bg-[#0F1C36] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-emerald-200 dark:border-emerald-900/60 space-y-4">
+          <div className="bg-white dark:bg-[#0F1C36] rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-emerald-200 dark:border-emerald-900/60 space-y-4">
             <div className="w-10 h-10 rounded-full bg-[#EBF5F0] dark:bg-emerald-950/50 text-[#059669] dark:text-emerald-400 flex items-center justify-center">
               <CheckCircle2 className="w-5 h-5" />
             </div>

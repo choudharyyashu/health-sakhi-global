@@ -12,7 +12,7 @@ export default function PreSearchConsentModal({ isOpen, onConfirm, onCancel, onO
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-emerald-950/10 overflow-hidden">
+      <div className="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl border border-emerald-950/10">
         <div className="px-6 py-4 bg-[#F4F9F6] border-b border-emerald-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-[#2E8B57]" />

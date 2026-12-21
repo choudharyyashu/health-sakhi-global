@@ -342,6 +342,9 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
           onSelectCategory={handleSelectCategory}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           activeView={activeView}
+          user={effectiveUser}
+          onOpenProfile={() => setProfileOpen(true)}
+          onLogout={handleLogout}
         />
 
         {/* Dynamic Main View */}

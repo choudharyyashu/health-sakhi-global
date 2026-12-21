@@ -20,7 +20,7 @@ export default function HelpModal({ onClose }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-white dark:bg-[#0F1C36] text-slate-800 dark:text-slate-100 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 p-6 space-y-4"
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0F1C36] text-slate-800 dark:text-slate-100 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 p-6 space-y-4"
       >
         
         {/* Header */}

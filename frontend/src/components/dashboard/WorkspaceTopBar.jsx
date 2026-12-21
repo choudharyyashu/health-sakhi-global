@@ -1,5 +1,5 @@
-﻿import React from 'react';
-import { Menu, PhoneCall, Sparkles, X } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { ChevronDown, LogOut, Menu, PhoneCall, Settings, X } from 'lucide-react';
 import ThemeToggle from '../common/ThemeToggle';
 import LanguageSelector from '../common/LanguageSelector';
 import { useTheme } from '../../context/ThemeContext';
@@ -9,10 +9,25 @@ export default function WorkspaceTopBar({
   activeCategory,
   onSelectCategory,
   onOpenMobileSidebar,
-  activeView
+  activeView,
+  user,
+  onOpenProfile,
+  onLogout
 }) {
   const { isDark } = useTheme();
   const { t } = useLanguage();
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const getCategoryName = (cat) => {
     if (!cat) return '';
@@ -87,6 +102,55 @@ export default function WorkspaceTopBar({
           <span className="hidden sm:inline">{t('dashboard', 'emergencyHelpline', 'Emergency: 102 / 112')}</span>
           <span className="sm:hidden font-bold">112</span>
         </a>
+
+        {/* Profile & Logout Menu (Top-Right Corner) */}
+        <div className="relative shrink-0" ref={profileMenuRef}>
+          <button
+            type="button"
+            onClick={() => setProfileMenuOpen((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full border border-emerald-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors cursor-pointer shadow-2xs"
+            title={t('dashboard', 'profileSettings', 'Profile & Settings')}
+          >
+            <span className="w-6 h-6 rounded-full bg-[#EBF5F0] dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[#059669] dark:text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">
+              {user?.name ? user.name.charAt(0).toUpperCase() : (user?.email ? user.email.charAt(0).toUpperCase() : 'U')}
+            </span>
+            <span className="hidden md:inline max-w-[110px] truncate">
+              {user?.name || 'Patient Account'}
+            </span>
+            <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${profileMenuOpen ? 'rotate-180' : ''}`} />
+          </button>
+
+          {profileMenuOpen && (
+            <div className="absolute right-0 mt-1.5 w-52 bg-white dark:bg-[#0B132B] rounded-2xl shadow-xl border border-emerald-100 dark:border-slate-800 p-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-150">
+              <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                <p className="font-bold text-slate-900 dark:text-white truncate">{user?.name || 'Patient Account'}</p>
+                {user?.email && <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{user.email}</p>}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  if (onOpenProfile) onOpenProfile();
+                }}
+                className="w-full flex items-center gap-2 px-3 py-2 mt-1 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-[#EBF5F0] dark:hover:bg-slate-800 font-semibold transition-colors cursor-pointer text-left"
+              >
+                <Settings className="w-3.5 h-3.5 text-[#059669]" />
+                <span>{t('dashboard', 'profileSettings', 'Profile & Settings')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  if (onLogout) onLogout();
+                }}
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold transition-colors cursor-pointer text-left"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>{t('nav', 'signOut', 'Sign Out')}</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
     </header>

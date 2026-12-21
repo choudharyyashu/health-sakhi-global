@@ -49,6 +49,29 @@
   }
 }
 
+/* Phones: stop iOS Safari from zooming the page when a text field is focused,
+   and keep the smallest helper labels readable. */
+@media (max-width: 639px) {
+  input:not([type]),
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="url"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  [class*="text-[7"],
+  [class*="text-[8"],
+  [class*="text-[9"] {
+    font-size: 10px !important;
+  }
+}
+
 /* Custom scrollbar and subtle accents */
 ::-webkit-scrollbar {
   width: 8px;

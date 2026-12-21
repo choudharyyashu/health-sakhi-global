@@ -7,7 +7,6 @@ import ExploreCategories from './components/ExploreCategories';
 import HowItWorksSection from './components/HowItWorksSection';
 import DoctorProfileSection from './components/DoctorProfileSection';
 import FiveStrengths from './components/common/FiveStrengths';
-import DemoVideoSection from './components/DemoVideoSection';
 import RiskLevelsSection from './components/RiskLevelsSection';
 import DPDPSection from './components/DPDPSection';
 import FAQSection from './components/FAQSection';
@@ -371,11 +370,6 @@ function MainRouter() {
         <HealthSakhiSections onSelectCategory={handleSelectCategory} />
         <div className="scroll-mt-16">
           <ExploreCategories onSelectCategory={handleSelectCategory} />
-        </div>
-
-        {/* 2. Multilingual Demo Videos (All 6 Languages: EN, HI, MR, GU, BN, AR) */}
-        <div className="lg:min-h-[calc(100vh-4.25rem)] lg:flex lg:flex-col lg:justify-center scroll-mt-16">
-          <DemoVideoSection />
         </div>
 
         {/* 3. How It Works */}

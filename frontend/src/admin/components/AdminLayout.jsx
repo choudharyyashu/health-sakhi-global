@@ -205,84 +205,6 @@ export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLan
                 <span className="text-[11px] font-black text-[#059669] dark:text-emerald-400">{aiReadinessScore}%</span>
               </div>
             )}
-
-            {/* Admin Profile & Actions */}
-            <div className="relative">
-              <button
-                onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className={`w-full flex items-center gap-2.5 p-2 rounded-xl border transition-all cursor-pointer text-left ${
-                  isDark
-                    ? 'hover:bg-slate-800 border-transparent hover:border-slate-700 text-slate-200'
-                    : 'hover:bg-white border-transparent hover:border-emerald-200 text-slate-800'
-                } ${
-                  sidebarCollapsed ? 'justify-center' : ''
-                }`}
-              >
-                <div className="w-8 h-8 rounded-full bg-[#059669] border border-emerald-400/30 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
-                  {displayAvatar}
-                </div>
-                {!sidebarCollapsed && (
-                  <div className="flex-1 min-w-0">
-                    <div className={`text-xs font-black truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                      {displayName}
-                    </div>
-                    <div className="text-[10px] text-slate-400 font-medium truncate">
-                      {t('admin', 'adminRole', 'Administrator')}
-                    </div>
-                  </div>
-                )}
-                {!sidebarCollapsed && (
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                )}
-              </button>
-
-              {/* Profile Dropdown */}
-              {profileDropdownOpen && (
-                <div className={`absolute bottom-full left-0 mb-2 w-56 rounded-xl shadow-xl border p-1.5 z-50 text-xs ${
-                  isDark ? 'bg-[#0F1C36] border-slate-700 text-slate-100' : 'bg-white border-emerald-200 text-slate-800'
-                }`}>
-                  <div className={`px-3 py-2 border-b ${isDark ? 'border-slate-700/80' : 'border-slate-100'}`}>
-                    <div className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{displayName}</div>
-                    <div className="text-[11px] text-slate-400 truncate">{displayEmail}</div>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setProfileDropdownOpen(false);
-                      handleNavClick('settings');
-                    }}
-                    className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left ${
-                      isDark ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-700 hover:bg-[#EBF5F0]'
-                    }`}
-                  >
-                    <User className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{t('admin', 'adminProfileSettings', 'Admin Profile & Settings')}</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setProfileDropdownOpen(false);
-                      onExitToLanding();
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-[#059669] dark:text-emerald-400 hover:bg-emerald-500/10 rounded-lg text-left font-bold"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span>{t('admin', 'backToWebsite', 'Back to Live Website')}</span>
-                  </button>
-                  <div className={`my-1 border-t ${isDark ? 'border-slate-700/80' : 'border-slate-100'}`}></div>
-                  <button
-                    onClick={() => {
-                      setProfileDropdownOpen(false);
-                      if (logout) logout();
-                      showToast(t('admin', 'adminSessionSignedOut', 'Admin session signed out.'));
-                      onExitToLanding();
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-rose-500 hover:bg-rose-500/10 rounded-lg text-left font-semibold cursor-pointer"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>{t('admin', 'signOut', 'Sign Out')}</span>
-                  </button>
-                </div>
-              )}
-            </div>
           </div>
         </aside>
 
@@ -466,17 +388,73 @@ export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLan
                 )}
               </div>
 
-              {/* Small Admin Indicator */}
-              <div className={`hidden lg:flex items-center gap-2 pl-2 border-l ${
+              {/* Top-Right Admin Profile & Logout Menu */}
+              <div className={`relative pl-2 border-l ${
                 isDark ? 'border-slate-700' : 'border-slate-200'
               }`}>
-                <div className="w-7 h-7 rounded-full bg-[#059669] border border-emerald-400/40 text-white font-bold text-[11px] flex items-center justify-center">
-                  {displayAvatar}
-                </div>
-                <div className="text-left text-xs leading-none">
-                  <div className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{displayName}</div>
-                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">● {t('admin', 'adminRole', 'Admin')}</div>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+                  className="flex items-center gap-2 p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  <div className="w-7 h-7 rounded-full bg-[#059669] border border-emerald-400/40 text-white font-bold text-[11px] flex items-center justify-center shrink-0">
+                    {displayAvatar}
+                  </div>
+                  <div className="hidden sm:block text-left text-xs leading-none">
+                    <div className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{displayName}</div>
+                    <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">● {t('admin', 'adminRole', 'Admin')}</div>
+                  </div>
+                  <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${profileDropdownOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {profileDropdownOpen && (
+                  <div className={`absolute right-0 top-full mt-2 w-56 rounded-xl shadow-xl border p-1.5 z-50 text-xs ${
+                    isDark ? 'bg-[#0F1C36] border-slate-700 text-slate-100' : 'bg-white border-emerald-200 text-slate-800'
+                  }`}>
+                    <div className={`px-3 py-2 border-b ${isDark ? 'border-slate-700/80' : 'border-slate-100'}`}>
+                      <div className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{displayName}</div>
+                      <div className="text-[11px] text-slate-400 truncate">{displayEmail}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileDropdownOpen(false);
+                        handleNavClick('settings');
+                      }}
+                      className={`w-full flex items-center gap-2 px-3 py-2 mt-1 rounded-lg text-left cursor-pointer ${
+                        isDark ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-700 hover:bg-[#EBF5F0]'
+                      }`}
+                    >
+                      <User className="w-3.5 h-3.5 text-slate-400" />
+                      <span>{t('admin', 'adminProfileSettings', 'Admin Profile & Settings')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileDropdownOpen(false);
+                        onExitToLanding();
+                      }}
+                      className="w-full flex items-center gap-2 px-3 py-2 text-[#059669] dark:text-emerald-400 hover:bg-emerald-500/10 rounded-lg text-left font-bold cursor-pointer"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>{t('admin', 'backToWebsite', 'Back to Live Website')}</span>
+                    </button>
+                    <div className={`my-1 border-t ${isDark ? 'border-slate-700/80' : 'border-slate-100'}`}></div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileDropdownOpen(false);
+                        if (logout) logout();
+                        showToast(t('admin', 'adminSessionSignedOut', 'Admin session signed out.'));
+                        onExitToLanding();
+                      }}
+                      className="w-full flex items-center gap-2 px-3 py-2 text-rose-500 hover:bg-rose-500/10 rounded-lg text-left font-semibold cursor-pointer"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>{t('admin', 'signOut', 'Sign Out')}</span>
+                    </button>
+                  </div>
+                )}
               </div>
 
             </div>

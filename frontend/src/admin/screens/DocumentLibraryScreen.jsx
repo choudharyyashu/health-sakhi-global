@@ -1167,7 +1167,7 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
       {/* DELETE CONFIRMATION DIALOG */}
       {docToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-200 space-y-4">
+          <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-rose-200 space-y-4">
             <div className="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center">
               <Trash2 className="w-5 h-5" />
             </div>

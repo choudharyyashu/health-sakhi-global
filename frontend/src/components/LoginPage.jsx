@@ -247,7 +247,7 @@ export default function LoginPage({ onNavigate, notice }) {
                   {BRAND.name}
                 </span>
               </div>
-              <div className={`text-[7.5px] sm:text-[8.5px] font-bold tracking-wider uppercase mt-1 ${
+              <div className={`text-[9px] sm:text-[9.5px] font-bold tracking-wider uppercase mt-1 ${
                 isDark ? 'text-slate-300' : 'text-[#059669]'
               }`}>
                 {BRAND.tagline}
@@ -556,7 +556,7 @@ export default function LoginPage({ onNavigate, notice }) {
 
             </form>
 
-            {/* Social Divider */}
+            {/* Temporarily commented out: Social Divider & Google Sign-In Button
             <div className="relative my-3">
               <div className="absolute inset-0 flex items-center">
                 <div className={`w-full border-t ${isDark ? 'border-slate-800' : 'border-slate-200'}`} />
@@ -568,7 +568,6 @@ export default function LoginPage({ onNavigate, notice }) {
               </div>
             </div>
 
-            {/* Google Sign-In Button */}
             <button
               type="button"
               onClick={handleGoogleSignIn}
@@ -596,6 +595,7 @@ export default function LoginPage({ onNavigate, notice }) {
                 </>
               )}
             </button>
+            */}
 
             {/* Register New User Link */}
             <div className="mt-3.5 text-center text-xs">
