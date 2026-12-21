@@ -123,11 +123,11 @@ export default function WorkflowStepPage({
     if (onNavigate) {
       onNavigate('/');
       setTimeout(() => {
-        const el = document.getElementById('categories');
+        const el = document.getElementById('library');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 80);
     } else {
-      window.location.href = '/#categories';
+      window.location.href = '/#library';
     }
   };
 

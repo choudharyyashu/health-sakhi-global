@@ -84,7 +84,7 @@ export const DEMO_VIDEOS = {
     thumbnail: '/assets/avatar_doctor_clinic_16x9.png',
     duration: '1:30 min',
     totalDurationSec: 90.8,
-    description: 'डॉ. प्रताप मधुकर द्वारा हेल्थसखी का संपूर्ण वीडियो परिचय — लक्षण जाँच, 1000+ हेल्थ कार्ड्स और क्लिनिकल सुरक्षा।',
+    description: 'डॉ. प्रताप मधुकर द्वारा हेल्थसखी का ऑडियो परिचय — लक्षण जाँच, 1000+ हेल्थ कार्ड्स और क्लिनिकल सुरक्षा।',
     chapters: [
       { id: 1, title: 'Welcome & Mission', startTime: 0.0, endTime: 20.96, duration: 20.96 },
       { id: 2, title: 'AI Symptom Checker', startTime: 20.96, endTime: 33.88, duration: 12.92 },

@@ -3,13 +3,7 @@ import { trackEvent } from './utils/analytics';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import HealthSakhiSections from './components/HealthSakhiSections';
-import ExploreCategories from './components/ExploreCategories';
-import HowItWorksSection from './components/HowItWorksSection';
-import DoctorProfileSection from './components/DoctorProfileSection';
-import FiveStrengths from './components/common/FiveStrengths';
-import RiskLevelsSection from './components/RiskLevelsSection';
 import DPDPSection from './components/DPDPSection';
-import FAQSection from './components/FAQSection';
 import FeedbackCard from './components/FeedbackCard';
 import DisclaimerModal from './components/DisclaimerModal';
 import DraggableDisclaimerBox from './components/DraggableDisclaimerBox';
@@ -264,6 +258,7 @@ function MainRouter() {
         <CategoryChatPage
           categoryId={categoryId}
           initialCategory={initialCategory}
+          initialQuery={initialSymptom}
           onNavigate={navigate}
           onOpenDisclaimer={() => setShowDisclaimer(true)}
           onOpenAgeGate={() => setShowAgeGate(true)}
@@ -365,38 +360,14 @@ function MainRouter() {
         <Hero
           onOpenDisclaimer={() => setShowDisclaimer(true)}
           onOpenPolicies={(id) => navigate(id ? `/policies/${id}` : '/policies')}
+          onSearch={(text) => {
+            setInitialSymptom(text || '');
+            setInitialCategory(null);
+            navigate('/category/symptoms');
+          }}
         />
-        {/* HealthSakhi v4 layout: Explore tiles, life stages, founder video & founder strip */}
+        {/* HealthSakhi v4 layout: Explore tiles, life stages, founder audio & founder strip */}
         <HealthSakhiSections onSelectCategory={handleSelectCategory} />
-        <div className="scroll-mt-16">
-          <ExploreCategories onSelectCategory={handleSelectCategory} />
-        </div>
-
-        {/* 3. How It Works */}
-        <div className="lg:min-h-[calc(100vh-4.25rem)] lg:flex lg:flex-col lg:justify-center scroll-mt-16">
-          <HowItWorksSection
-            onStartAssessment={() => navigate('/user/dashboard')}
-            onSelectStep={(stepPath) => navigate(stepPath)}
-          />
-        </div>
-
-        {/* 4. Doctor Profile */}
-        <div className="lg:min-h-[calc(100vh-4.25rem)] lg:flex lg:flex-col lg:justify-center scroll-mt-16">
-          <DoctorProfileSection onStartAssessment={() => navigate('/user/dashboard')} />
-        </div>
-
-        {/* 4b. Five Strengths Editorial Philosophy */}
-        <FiveStrengths />
-
-        {/* 5. Risk Levels: Red, Yellow & Green Clinical Guidance */}
-        <div className="lg:min-h-[calc(100vh-4.25rem)] lg:flex lg:flex-col lg:justify-center scroll-mt-16">
-          <RiskLevelsSection onStartAssessment={() => navigate('/user/dashboard')} />
-        </div>
-
-        {/* 6. FAQ: Frequently Asked Questions */}
-        <div className="lg:min-h-[calc(100vh-4.25rem)] lg:flex lg:flex-col lg:justify-center scroll-mt-16">
-          <FAQSection />
-        </div>
       </main>
 
       {/* 12. Footer Integration */}

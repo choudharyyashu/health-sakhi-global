@@ -13,13 +13,16 @@ import { apiUrl } from '../config/api';
 export default function CategoryChatPage({
   categoryId,
   initialCategory = null,
+  initialQuery = '',
   onNavigate,
   onOpenDisclaimer,
   onOpenAgeGate
 }) {
   const { t } = useLanguage();
   const { user } = useAuth();
-  const [externalPrompt, setExternalPrompt] = useState(null);
+  const [externalPrompt, setExternalPrompt] = useState(() =>
+    String(initialQuery || '').trim() ? { text: String(initialQuery).trim(), nonce: Date.now() } : null
+  );
   const [apiCategories, setApiCategories] = useState([]);
 
   useEffect(() => {

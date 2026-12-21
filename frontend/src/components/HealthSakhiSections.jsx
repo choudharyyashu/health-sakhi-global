@@ -6,7 +6,7 @@ import { DEMO_VIDEOS } from '../config/demoVideos';
 
 // Landing sections arranged as in the HealthSakhi web design (v4):
 // Explore Your Health (10 tiles) → Health at Every Stage of Life (6 cards)
-// → 1 Minute with Founder video → About the Founder strip.
+// → 1 Minute with Founder & HealthSakhi (audio) → About the Founder strip.
 // Every tile opens an existing category route through onSelectCategory.
 
 const Icon = ({ children }) => (
@@ -158,8 +158,9 @@ export default function HealthSakhiSections({ onSelectCategory }) {
 
         {/* 1 Minute with Founder & HealthSakhi (Photo + Multilingual MP3 Audio) */}
         <section
+          id="founder-audio"
           style={{ borderColor: line, backgroundColor: isDark ? '#0F1C36' : '#ffffff' }}
-          className="mt-6 grid grid-cols-1 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)] gap-4 md:gap-6 items-center border rounded-2xl p-4 sm:p-5"
+          className="scroll-mt-20 mt-6 grid grid-cols-1 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)] gap-4 md:gap-6 items-center border rounded-2xl p-4 sm:p-5"
         >
           <img
             src="/assets/healthsakhi/dr-pratap-founder.jpg"
@@ -242,7 +243,7 @@ export default function HealthSakhiSections({ onSelectCategory }) {
           </div>
           <button
             type="button"
-            onClick={() => scrollToId('about')}
+            onClick={() => scrollToId('founder-audio')}
             style={{ borderColor: line, color: 'var(--theme-primary, #2E8B57)' }}
             className="shrink-0 w-full sm:w-auto px-3 py-2 rounded-[9px] border bg-white dark:bg-[#0B132B] text-xs font-bold cursor-pointer"
           >

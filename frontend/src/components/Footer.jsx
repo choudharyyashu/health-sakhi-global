@@ -155,10 +155,10 @@ export default function Footer({ onOpenDisclaimer, onOpenAgeGate, onOpenPrivacyC
             <ul className="space-y-3 text-sm font-medium">
               <li><button type="button" onClick={(e) => handleScrollTo(e, 'home')} className={linkClass}>{t('nav', 'home', 'Home')}</button></li>
               <li><button type="button" onClick={(e) => handleScrollTo(e, 'library')} className={linkClass}>{t('nav', 'healthLibrary', 'Health Library')}</button></li>
-              <li><button type="button" onClick={(e) => handleScrollTo(e, 'chat-assistant')} className={linkClass}>{t('chat', 'title', 'Clinical Chat Assistant')}</button></li>
-              <li><button type="button" onClick={(e) => handleScrollTo(e, 'how-it-works')} className={linkClass}>{t('landing', 'howItWorksLink', 'How HealthSakhi works')}</button></li>
-              <li><button type="button" onClick={(e) => handleScrollTo(e, 'resources')} className={linkClass}>{t('landing', 'videoWalkthroughLink', 'Watch the HealthSakhi video')}</button></li>
-              <li><button type="button" onClick={(e) => handleScrollTo(e, 'about')} className={linkClass}>{t('landing', 'aboutFounderLink', 'About the Founder')}</button></li>
+              <li><button type="button" onClick={() => (onNavigate ? onNavigate('/category/symptoms') : (window.location.href = '/category/symptoms'))} className={linkClass}>{t('chat', 'title', 'Clinical Chat Assistant')}</button></li>
+              <li><button type="button" onClick={() => (onNavigate ? onNavigate('/workflow/describe-symptoms') : (window.location.href = '/workflow/describe-symptoms'))} className={linkClass}>{t('landing', 'howItWorksLink', 'How HealthSakhi works')}</button></li>
+              <li><button type="button" onClick={(e) => handleScrollTo(e, 'founder-audio')} className={linkClass}>{t('landing', 'founderAudioLink', 'Listen to the Founder audio')}</button></li>
+              <li><button type="button" onClick={(e) => handleScrollTo(e, 'founder')} className={linkClass}>{t('landing', 'aboutFounderLink', 'About the Founder')}</button></li>
             </ul>
           </div>
 
@@ -189,7 +189,24 @@ export default function Footer({ onOpenDisclaimer, onOpenAgeGate, onOpenPrivacyC
                   {t('landing', 'medicalDisclaimerLink', 'Medical Disclaimer')}
                 </button>
               </li>
-              <li><button type="button" onClick={(e) => handleScrollTo(e, 'privacy-dpdp')} className={linkClass}>{t('footer', 'dpdpAct', 'DPDP Act 2023 Compliance')}</button></li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => (onOpenPolicies ? onOpenPolicies('terms-of-use') : onNavigate && onNavigate('/policies/terms-of-use'))}
+                  className={linkClass}
+                >
+                  {t('landing', 'termsLink', 'Terms & Conditions')}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => (onOpenPolicies ? onOpenPolicies('dpdp-consent-notice') : onNavigate && onNavigate('/policies/dpdp-consent-notice'))}
+                  className={linkClass}
+                >
+                  {t('footer', 'dpdpAct', 'DPDP Act 2023 Compliance')}
+                </button>
+              </li>
               <li>
                 <button type="button" onClick={onOpenAgeGate} className={linkClass}>
                   {t('footer', 'patientPrivacy', 'Age & Family Verification')}

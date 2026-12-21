@@ -7,7 +7,7 @@ import PreSearchConsentModal from './PreSearchConsentModal';
 // Landing hero arranged as in the HealthSakhi web design (v4):
 // "Before you begin" strip, family photo on the left, centred headline,
 // trust line, search bar and free promise on the right.
-export default function Hero({ onOpenDisclaimer, onOpenPolicies }) {
+export default function Hero({ onOpenDisclaimer, onOpenPolicies, onSearch }) {
   const { isDark } = useTheme();
   const { t } = useLanguage();
   const [query, setQuery] = useState('');
@@ -15,6 +15,10 @@ export default function Hero({ onOpenDisclaimer, onOpenPolicies }) {
   const [showPreConsent, setShowPreConsent] = useState(false);
 
   const executeExplore = (text) => {
+    if (typeof onSearch === 'function') {
+      onSearch(text);
+      return;
+    }
     const target =
       document.getElementById('chat-assistant') ||
       document.getElementById('inline-category-chatboard') ||
