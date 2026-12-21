@@ -23,7 +23,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { FOUNDER_INFO } from '../config/company';
 
 /**
- * DemoVideoSection - AI-Assisted AI Talking-Avatar Video Player for Health2App™
+ * DemoVideoSection - AI-Assisted AI Talking-Avatar Video Player for HealthSakhi
  * 
  * Features:
  * - HTML5 <video> streaming architecture with native H.264/AAC browser compatibility.
@@ -321,7 +321,7 @@ export default function DemoVideoSection() {
               <span>{t('demo', 'avatarBadge', 'Human Digital Medical Guidance • 6 Languages')}</span>
             </div>
             <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-snug">
-              {t('demo', 'title', 'Watch Health2App™ Welcome & Onboarding Video')}
+              {t('demo', 'title', 'Watch HealthSakhi Welcome & Onboarding Video')}
             </h2>
             <p className="text-[11px] sm:text-xs text-slate-600 font-medium">
               {t('demo', 'subtitlePrefix', 'Join Senior Physician')} <strong>{FOUNDER_INFO.name}</strong> {t('demo', 'subtitleSuffix', 'for a AI-assisted clinical walkthrough.')}

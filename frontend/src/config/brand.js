@@ -1,21 +1,21 @@
 /**
- * Central Brand Configuration for Health2App™
+ * Central Brand Configuration for HealthSakhi
  * Single source of truth for brand name, taglines, five strengths, and editorial metadata.
  */
 export const BRAND = {
-  name: 'Health2App',
-  prefix: 'Health2',
-  suffix: 'App',
-  trademark: '™',
-  fullName: 'Health2App™',
-  tagline: 'One Health Concern. One App.',
+  name: 'HealthSakhi',
+  prefix: 'HealthSakhi',
+  suffix: '',
+  trademark: '',
+  fullName: 'HealthSakhi',
+  tagline: 'One Family. One Search. One App.',
   badge: 'Human-led. Science-based. AI-assisted.',
   editorialSignature: 'Human-led. Science-based. AI-assisted.',
   headline: 'Your Health. Our Medical Wisdom.',
   years_experience: 38,
   founderCredit: 'Dr. Pratap Madhukar, Founder & Chief Medical Editor',
   website: 'Health2App.com',
-  editorialPhilosophyTitle: 'The Human Mind Behind Health2App',
+  editorialPhilosophyTitle: 'The Human Mind Behind HealthSakhi',
   editorialPhilosophyBody: 'The human mind thinks. Medical knowledge guides. Clinical experience adds wisdom. Research provides the evidence. Artificial intelligence assists. And the patient benefits.',
   fiveStrengths: [
     'Human Intelligence',
@@ -34,5 +34,5 @@ export const BRAND = {
   },
   clinicalInsightsTitle: "Dr. Pratap's Clinical Insights",
   clinicalInsightsSubtitle: 'Paste your Google or AI answer and get expert insights, latest research and a clear, practical guide.',
-  copyright: `© ${new Date().getFullYear()} Health2App™. All rights reserved. Dr Pratap Madhukar.`,
+  copyright: `© ${new Date().getFullYear()} HealthSakhi. All rights reserved. Dr Pratap Madhukar.`,
 };

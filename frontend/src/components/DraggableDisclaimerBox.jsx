@@ -354,7 +354,7 @@ export default function DraggableDisclaimerBox({
                 <span>{t('draggableDisclaimer', 'scopeTitle', 'Clinical Scope & Educational Nature')}</span>
               </div>
               <p className="text-[11.5px] leading-relaxed text-amber-900/90 font-medium">
-                {t('draggableDisclaimer', 'scopeBody', `${BRAND.name}™ is a clinical guidance platform developed under the medical supervision of ${FOUNDER_INFO.name} (${FOUNDER_INFO.experience}). It does not establish a doctor-patient relationship and is not an emergency hospital service.`)}
+                {t('draggableDisclaimer', 'scopeBody', `${BRAND.name} is a clinical guidance platform developed under the medical supervision of ${FOUNDER_INFO.name} (${FOUNDER_INFO.experience}). It does not establish a doctor-patient relationship and is not an emergency hospital service.`)}
               </p>
               <p className="text-[10.5px] font-bold text-red-600 pt-0.5">
                 {t('draggableDisclaimer', 'emergencyBody', 'In acute emergencies (chest pain, breathing distress, sudden weakness), immediately dial 108 or 112.')}

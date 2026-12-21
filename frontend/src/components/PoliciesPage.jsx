@@ -28,7 +28,7 @@ export default function PoliciesPage({ initialPolicyId = 'privacy-policy', onBac
               <span>Back to Home</span>
             </button>
             <div>
-              <h1 className="text-sm sm:text-base font-black text-slate-900">{BRAND.name}™ Compliance & Policy Library</h1>
+              <h1 className="text-sm sm:text-base font-black text-slate-900">{BRAND.name} Compliance & Policy Library</h1>
               <p className="text-[11px] text-slate-500">15 Governance, DPDP, Clinical Safety & Editorial Policies</p>
             </div>
           </div>

@@ -38,8 +38,8 @@ export default function SettingsScreen({ navigateTo, showToast }) {
 
   useEffect(() => {
     const g = { ...settings.general };
-    if (!g.appName || g.appName === 'GlobalHealthAI') g.appName = 'Health2App™';
-    if (!g.tagline || g.tagline === 'Symptom Education • Clinical Guidance • Safe Next Steps') g.tagline = 'One Health Concern. One App.';
+    if (!g.appName || g.appName === 'GlobalHealthAI') g.appName = 'HealthSakhi';
+    if (!g.tagline || g.tagline === 'Symptom Education • Clinical Guidance • Safe Next Steps') g.tagline = 'One Family. One Search. One App.';
     setGeneralForm(g);
     const p = { ...settings.profile };
     if (!p.email || p.email === 'admin@globalhealthai.org') p.email = 'admin@health2app.com';

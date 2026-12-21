@@ -30,7 +30,7 @@ export default function PreSearchConsentModal({ isOpen, onConfirm, onCancel, onO
 
         <div className="p-6 space-y-4 text-xs sm:text-sm text-slate-700">
           <p className="leading-relaxed">
-            HealthSakhi / Health2App™ uses the information you enter to provide <strong>AI-assisted health education</strong>.
+            HealthSakhi uses the information you enter to provide <strong>AI-assisted health education</strong>.
           </p>
 
           <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-2 text-xs">

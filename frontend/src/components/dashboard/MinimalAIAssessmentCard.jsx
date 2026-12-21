@@ -41,7 +41,7 @@ export default function MinimalAIAssessmentCard({
   };
 
   const handleShare = () => {
-    const text = `*Health2App Health Assessment*\nSeverity: ${scenario.label}\nCondition: ${scenario.title}\n\n${scenario.summary}\n\n*Next Steps:*\n${scenario.steps.map(s => `• ${s}`).join('\n')}\n\n${scenario.sources}`;
+    const text = `*HealthSakhi Health Assessment*\nSeverity: ${scenario.label}\nCondition: ${scenario.title}\n\n${scenario.summary}\n\n*Next Steps:*\n${scenario.steps.map(s => `• ${s}`).join('\n')}\n\n${scenario.sources}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };
 

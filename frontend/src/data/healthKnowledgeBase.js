@@ -1,4 +1,4 @@
-// Health2App - Medical Research Knowledge Base & Clinical Guidance Engine
+// HealthSakhi - Medical Research Knowledge Base & Clinical Guidance Engine
 // Powered by Admin-uploaded medical research, ICMR/WHO protocols, and Dr. Pratap Madhukar's 38-year clinical practice
 
 export const HEALTH_CATEGORIES = [
@@ -138,7 +138,7 @@ export const MEDICAL_RESEARCH_DOCS = [
     id: 'DOC-CR-001',
     title: 'Emergency Guidance & Cardiovascular Red-Flag Protocols (2025 Edition)',
     author: 'Dr. Pratap Madhukar & Clinical Review Board',
-    institution: 'Health2App Clinical Department / Association of Physicians of India',
+    institution: 'HealthSakhi Clinical Department / Association of Physicians of India',
     tags: ['chest pain', 'shortness of breath', 'cardiovascular', 'emergency', 'angina'],
     evidenceChunk: 'Acute chest tightness radiating to the left jaw, shoulder, or back accompanied by diaphoresis (cold sweats) or dyspnea warrants immediate emergency department transfer within 60 minutes (golden hour rule). Sublingual nitrates must only be administered under verified prescription.'
   },

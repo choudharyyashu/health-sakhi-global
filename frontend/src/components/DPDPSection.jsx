@@ -73,7 +73,7 @@ export default function DPDPSection() {
             {t('dpdp', 'title', 'Your Health Data Belongs to You.')} <span className="text-[#059669]">{t('dpdp', 'titleHighlight', 'Privacy-First Session Handling.')}</span>
           </h2>
           <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed font-medium">
-            {t('dpdp', 'desc', 'In compliance with the Indian Digital Personal Data Protection (DPDP) Act 2023, Health2App™ is engineered on a local-first privacy standard. Your symptom queries and checklist selections are processed locally in your session and are never sold or profiled.')}
+            {t('dpdp', 'desc', 'In compliance with the Indian Digital Personal Data Protection (DPDP) Act 2023, HealthSakhi is engineered on a local-first privacy standard. Your symptom queries and checklist selections are processed locally in your session and are never sold or profiled.')}
           </p>
         </div>
 

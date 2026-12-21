@@ -1,4 +1,4 @@
-// Health2App - User Portal Persistent Storage Service
+// HealthSakhi - User Portal Persistent Storage Service
 // Syncs conversations, saved reports, profile details, and user settings with backend /api/portal/*
 import { apiUrl } from '../config/api';
 

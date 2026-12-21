@@ -878,7 +878,7 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
                         <div className="border-b-2 border-[#059669] dark:border-emerald-500 pb-4 flex items-start justify-between">
                           <div>
                             <div className="text-[10px] font-black uppercase tracking-widest text-[#059669] dark:text-emerald-400">
-                              Health2App™ Clinical Knowledge Base • Verified Document
+                              HealthSakhi Clinical Knowledge Base • Verified Document
                             </div>
                             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1">
                               {activeDoc.title}

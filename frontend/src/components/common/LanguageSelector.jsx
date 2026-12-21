@@ -17,6 +17,10 @@ export default function LanguageSelector({ className = '', align = 'right', comp
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  if (!Array.isArray(supportedLanguages) || supportedLanguages.length <= 1) {
+    return null;
+  }
+
   const activeLangConfig = supportedLanguages.find(l => l.code === currentLang) || supportedLanguages[0];
 
   return (

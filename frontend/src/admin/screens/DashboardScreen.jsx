@@ -81,7 +81,7 @@ export default function DashboardScreen({ navigateTo, showToast }) {
     return actAction;
   };
 
-  // Color mapping for content distribution (Health2App™ clinical palette)
+  // Color mapping for content distribution (HealthSakhi clinical palette)
   const categoryPalette = {
     'Medical Research': { bg: 'bg-[#059669]', fill: '#059669', text: 'text-[#059669]' },
     'Health Guidelines': { bg: 'bg-[#D81B60]', fill: '#D81B60', text: 'text-[#D81B60]' },
@@ -302,7 +302,7 @@ export default function DashboardScreen({ navigateTo, showToast }) {
 
           {/* Quick link to AI config */}
           <div className="mt-5 pt-3 border-t border-emerald-100 flex items-center justify-between text-xs">
-            <span className="text-slate-500">{t('admin', 'safetyInstructionsNote', 'All retrieval and safety instructions adhere to Health2App™ clinical guidelines.')}</span>
+            <span className="text-slate-500">{t('admin', 'safetyInstructionsNote', 'All retrieval and safety instructions adhere to HealthSakhi clinical guidelines.')}</span>
             <button
               onClick={() => navigateTo('ai')}
               className="text-[#059669] hover:text-[#047857] font-bold flex items-center gap-1 cursor-pointer"
@@ -528,7 +528,7 @@ export default function DashboardScreen({ navigateTo, showToast }) {
 
           <div className="pt-4 text-center">
             <span className="text-[11px] font-medium text-slate-400">
-              {t('admin', 'archVersion', 'Health2App™ Clinical Architecture v2.4')}
+              {t('admin', 'archVersion', 'HealthSakhi Clinical Architecture v2.4')}
             </span>
           </div>
         </div>

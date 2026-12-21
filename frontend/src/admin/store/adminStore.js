@@ -311,7 +311,7 @@ const INITIAL_AI_CONFIG = {
     showConfidenceScores: true
   },
   safetyInstructions: {
-    systemPrompt: `You are Health2App, an evidence-grounded clinical health AI assistant. Your role is to provide trustworthy symptom education, preventive lifestyle guidance, and safe next clinical steps based solely on approved medical literature.
+    systemPrompt: `You are HealthSakhi, an evidence-grounded clinical health AI assistant. Your role is to provide trustworthy symptom education, preventive lifestyle guidance, and safe next clinical steps based solely on approved medical literature.
 
 CRITICAL RULES:
 1. NEVER claim to provide a confirmed medical diagnosis.
@@ -331,8 +331,8 @@ CRITICAL RULES:
 // Initial System Settings
 const INITIAL_SETTINGS = {
   general: {
-    appName: 'Health2App™',
-    tagline: 'One Health Concern. One App.',
+    appName: 'HealthSakhi',
+    tagline: 'One Family. One Search. One App.',
     defaultLanguage: 'English',
     timezone: 'Asia/Kolkata (UTC +05:30)',
     dateFormat: 'YYYY-MM-DD'
@@ -538,7 +538,7 @@ export function useAdminStore() {
 
   // Top Statistics Calculation (Real computed database values)
   const totalDocuments = store.documents.length;
-  // In Health2App: Every document uploaded by Admin is treated as an approved knowledge source!
+  // In HealthSakhi: Every document uploaded by Admin is treated as an approved knowledge source!
   const approvedDocuments = store.documents.filter(d => d.approvalStatus === 'approved').length;
   
   // Distinct topics/tags across documents

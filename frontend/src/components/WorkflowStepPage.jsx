@@ -182,7 +182,7 @@ export default function WorkflowStepPage({
               </div>
               <div>
                 <div className="text-xs font-black uppercase tracking-wider text-emerald-700">
-                  Step {activeStep.number} • {BRAND.name}™ Clinical Workflow
+                  Step {activeStep.number} • {BRAND.name} Clinical Workflow
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                   {activeStep.title}

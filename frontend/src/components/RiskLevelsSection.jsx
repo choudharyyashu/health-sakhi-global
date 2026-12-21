@@ -85,7 +85,7 @@ export default function RiskLevelsSection({ onStartAssessment }) {
             {t('risk', 'title', 'Understanding Your Risk Level: Red, Yellow & Green')}
           </h2>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-medium">
-            {t('risk', 'subtitle', `Every clinical decision rule in ${BRAND.name}™ is calibrated to provide immediate clarity on symptom urgency and eliminate diagnostic hesitation.`)}
+            {t('risk', 'subtitle', `Every clinical decision rule in ${BRAND.name} is calibrated to provide immediate clarity on symptom urgency and eliminate diagnostic hesitation.`)}
           </p>
         </div>
 

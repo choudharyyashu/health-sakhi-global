@@ -244,10 +244,7 @@ export default function LoginPage({ onNavigate, notice }) {
                 <span className={`text-[24px] sm:text-[27px] font-black tracking-tight ${
                   isDark ? 'text-white' : 'text-[#059669]'
                 }`}>
-                  Health2
-                </span>
-                <span className="text-[14px] sm:text-[15px] font-black text-white bg-[#D81B60] px-2 py-0.5 rounded-full ml-1.5 align-middle shadow-xs">
-                  Pro™
+                  {BRAND.name}
                 </span>
               </div>
               <div className={`text-[7.5px] sm:text-[8.5px] font-bold tracking-wider uppercase mt-1 ${
@@ -358,7 +355,7 @@ export default function LoginPage({ onNavigate, notice }) {
               <p className={`text-xs font-medium mt-0.5 ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}>
-                Sign in to continue to Health2App™.
+                Sign in to continue to HealthSakhi.
               </p>
             </div>
 
@@ -666,7 +663,7 @@ export default function LoginPage({ onNavigate, notice }) {
               <p className={`text-xs font-medium mt-0.5 ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}>
-                Join Health2App™ for verified clinical guidance.
+                Join HealthSakhi for verified clinical guidance.
               </p>
             </div>
 

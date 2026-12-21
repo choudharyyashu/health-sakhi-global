@@ -117,14 +117,13 @@ export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLan
               onClick={() => handleNavClick('dashboard')}
               className="flex items-center gap-2.5 cursor-pointer overflow-hidden"
             >
-              {/* Health2App Official Emblem */}
+              {/* HealthSakhi Official Emblem */}
               <HealthOrbitLogo className="w-8 h-8" idPrefix="admin-logo" />
 
               {!sidebarCollapsed && (
                 <div className="flex flex-col leading-none">
                   <div className="flex items-center">
                     <span className={`text-[16px] font-black tracking-tight ${isDark ? 'text-white' : 'text-[#059669]'}`}>{BRAND.prefix}</span>
-                    <span className="text-[10px] font-black text-white bg-[#D81B60] px-1.5 py-0.5 rounded-full ml-1">{BRAND.suffix}™</span>
                   </div>
                   <span className="text-[9px] font-bold text-[#059669] tracking-wider uppercase mt-1">
                     {t('admin', 'adminConsole', 'ADMIN CONSOLE')}
@@ -304,7 +303,6 @@ export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLan
                   <HealthOrbitLogo className="w-8 h-8" idPrefix="admin-mobile-logo" />
                   <div className="flex items-center gap-1.5">
                     <span className={`font-black ${isDark ? 'text-white' : 'text-[#059669]'}`}>{BRAND.prefix}</span>
-                    <span className="px-1.5 py-0.5 rounded bg-[#E11D48] text-white text-[9px] font-black tracking-wide">{BRAND.suffix}™</span>
                   </div>
                 </div>
                 <button
@@ -395,7 +393,7 @@ export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLan
                   {navigationItems.find(i => i.id === activeScreen)?.label || t('admin', 'dashboard', 'Dashboard')}
                 </h1>
                 <div className="text-[11px] font-medium text-slate-400 hidden sm:block">
-                  {t('admin', 'subBanner', 'Health2App™ Healthcare SaaS • Knowledge Engineering')}
+                  {t('admin', 'subBanner', 'HealthSakhi Healthcare SaaS • Knowledge Engineering')}
                 </div>
               </div>
             </div>

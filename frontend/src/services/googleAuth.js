@@ -1,5 +1,5 @@
 /**
- * Google Sign-In & OAuth Service for Health2App™
+ * Google Sign-In & OAuth Service for HealthSakhi
  * Configurable via VITE_GOOGLE_CLIENT_ID.
  * Implements Google Identity Services (GIS) structure.
  * When Client ID is missing, provides safe frontend simulation for development/demo.

@@ -298,7 +298,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
           </div>
           <h2 className="text-xl font-bold text-slate-900">Sign In Required</h2>
           <p className="text-xs text-slate-500 leading-relaxed">
-            Please sign in to access your personal Health2App™ workspace.
+            Please sign in to access your personal HealthSakhi workspace.
           </p>
           <div className="pt-2">
             <button
@@ -358,7 +358,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
               onRenameConversation={handleRenameConversation}
             />
           ) : (
-            /* MAIN CENTERED HEALTH WORKSPACE - Health2App Theme */
+            /* MAIN CENTERED HEALTH WORKSPACE - HealthSakhi Theme */
             <div className="max-w-7xl w-full mx-auto space-y-4 sm:space-y-6 py-1 xs:py-2 sm:py-4 overflow-hidden">
 
               {/* Landing Page Clinical Trust Ribbon */}
@@ -404,7 +404,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
                 </div>
               </div>
 
-              {/* Health2App V4 Hero Card (matches photo/Health2App_V4 design + live theme colors) */}
+              {/* HealthSakhi V4 Hero Card (matches photo/Health2App_V4 design + live theme colors) */}
               <section
                 style={{
                   backgroundColor: isDark ? '#0F1C36' : 'var(--theme-soft-bg, #eaf6f2)',

@@ -11,7 +11,7 @@ export const FOUNDER_INFO = {
   registrationNumber: 'Medical Registration on file (NMC / State Medical Council)',
   clinicalEditorNote: 'Medical Editor (Educational Content Review)',
   photo: '/assets/dr-pratap-portrait-mountain.jpg',
-  quote: 'In my 38 years of medical practice, I have seen people ignore serious symptoms and lose sleep over minor health problems. Health2App™ brings medical experience and AI together to help every family know when to worry, what to do and when to seek medical help.',
+  quote: 'In my 38 years of medical practice, I have seen people ignore serious symptoms and lose sleep over minor health problems. HealthSakhi brings medical experience and AI together to help every family know when to worry, what to do and when to seek medical help.',
   pillars: [
     { title: '38+ Years Practice', desc: 'Decades of direct patient consultations and primary care' },
     { title: '1,000+ Health Cards', desc: 'Evidence-based clinical taxonomy and red-flag rules' },
@@ -20,7 +20,7 @@ export const FOUNDER_INFO = {
 };
 
 export const COMPANY_INFO = {
-  platformName: 'Health2App™',
+  platformName: 'HealthSakhi',
   mission: 'Empowering families with accessible, evidence-backed clinical guidance in 6 languages.',
   officialEmail: 'contact@health2app.org',
   supportEmail: 'support@health2app.org',

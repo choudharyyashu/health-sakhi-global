@@ -82,7 +82,7 @@ export default function AgeVerificationModal({ isOpenManual, onCloseManual }) {
             </div>
           </div>
           <p className="text-xs text-emerald-100 leading-relaxed">
-            {t('ageGate', 'subtitle', `Welcome to ${BRAND.name}™. In adherence with health data ethics and the Digital Personal Data Protection Act 2023, please confirm your usage category:`)}
+            {t('ageGate', 'subtitle', `Welcome to ${BRAND.name}. In adherence with health data ethics and the Digital Personal Data Protection Act 2023, please confirm your usage category:`)}
           </p>
         </div>
 
@@ -142,7 +142,7 @@ export default function AgeVerificationModal({ isOpenManual, onCloseManual }) {
           <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300 flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <span>
-              {t('ageGate', 'notice', 'Health2App™ does not collect child personal data, run targeted advertisements, or sell browsing profiles.')}
+              {t('ageGate', 'notice', 'HealthSakhi does not collect child personal data, run targeted advertisements, or sell browsing profiles.')}
             </span>
           </div>
         </div>

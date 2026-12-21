@@ -106,12 +106,11 @@ export default function MinimalSidebar({
               className="flex items-center gap-2.5 cursor-pointer group"
               title={t('dashboard', 'returnHome', 'Return to Homepage')}
             >
-              {/* Official Health2App Emblem */}
+              {/* Official HealthSakhi Emblem */}
               <HealthOrbitLogo className="w-8 h-8" idPrefix="min-sidebar-logo" />
 
               <div className="flex items-center leading-none">
                 <span className={`text-[17px] font-bold tracking-tight ${isDark ? 'text-white' : 'text-[#059669]'}`}>{BRAND.prefix}</span>
-                <span className="text-[10px] font-black text-white bg-[#D81B60] px-1.5 py-0.5 rounded-full ml-1">{BRAND.suffix}™</span>
               </div>
             </div>
 

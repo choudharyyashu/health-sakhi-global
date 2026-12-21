@@ -3,7 +3,7 @@ import { Brain, Stethoscope, Clock, BookOpen, Cpu } from 'lucide-react';
 import { BRAND } from '../../config/brand';
 
 /**
- * FiveStrengths — Health2App™ Brand & Medical Content Standard v1.2
+ * FiveStrengths — HealthSakhi Brand & Medical Content Standard v1.2
  * Displays the five core strengths with uniform 1.5px outline icons,
  * configurable years_experience, strength summary, italic AI statement, and founder credit.
  */

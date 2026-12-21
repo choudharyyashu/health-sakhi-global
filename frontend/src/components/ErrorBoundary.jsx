@@ -3,7 +3,7 @@ import HealthOrbitLogo from './common/HealthOrbitLogo';
 import { BRAND } from '../config/brand';
 
 /**
- * Health2App™ - Robust Application Error Boundary
+ * HealthSakhi - Robust Application Error Boundary
  * Prevents blank white screens by intercepting runtime crashes,
  * logging diagnostics, and presenting an intuitive recovery interface.
  */
@@ -23,7 +23,7 @@ export default class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     this.setState({ errorInfo });
-    console.error('[Health2App ErrorBoundary] Caught uncaught error:', error, errorInfo);
+    console.error('[HealthSakhi ErrorBoundary] Caught uncaught error:', error, errorInfo);
   }
 
   handleReset = () => {
@@ -72,10 +72,7 @@ export default class ErrorBoundary extends React.Component {
               <HealthOrbitLogo className="w-8 h-8" idPrefix="error-logo" />
               <div className="flex items-center leading-none">
                 <span className="text-[22px] font-black text-[#059669] dark:text-white tracking-tight">
-                  {BRAND.prefix}
-                </span>
-                <span className="text-[13px] font-black text-white bg-[#D81B60] px-2 py-0.5 rounded-full ml-1.5 align-middle shadow-2xs">
-                  {BRAND.suffix}™
+                  {BRAND.name}
                 </span>
               </div>
             </div>

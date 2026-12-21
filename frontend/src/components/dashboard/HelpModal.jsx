@@ -34,7 +34,7 @@ export default function HelpModal({ onClose }) {
                 {t('helpModal', 'title') || 'Help & Clinical Guidelines'}
               </h3>
               <p className="text-[11px] text-slate-400 dark:text-slate-500">
-                {t('helpModal', 'subtitle') || 'Health2App™ Educational Platform'}
+                {t('helpModal', 'subtitle') || 'HealthSakhi Educational Platform'}
               </p>
             </div>
           </div>
@@ -66,7 +66,7 @@ export default function HelpModal({ onClose }) {
           <div className="space-y-1">
             <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
               <Stethoscope className="w-3.5 h-3.5 text-[#0D9488] dark:text-teal-400" />
-              <span>{t('helpModal', 'evalTitle') || 'How Health2App™ Evaluates Symptoms'}</span>
+              <span>{t('helpModal', 'evalTitle') || 'How HealthSakhi Evaluates Symptoms'}</span>
             </div>
             <p className="text-slate-600 dark:text-slate-300">
               {t('helpModal', 'evalDesc') || 'Our system compares user-described health symptoms against 1,000 clinically reviewed cards and peer-reviewed clinical guidance protocols curated by physicians.'}

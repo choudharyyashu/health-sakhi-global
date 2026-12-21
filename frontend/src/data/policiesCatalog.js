@@ -10,7 +10,7 @@ export const POLICY_DOCUMENTS = [
     sections: [
       {
         heading: '1. Purpose & Data Minimisation',
-        body: 'HealthSakhi / Health2App™ operates on data minimisation principles. Guest users can browse public health education libraries without creating an account. When you voluntarily register or save session history, we collect only your name, email address, and saved health education preferences.'
+        body: 'HealthSakhi operates on data minimisation principles. Guest users can browse public health education libraries without creating an account. When you voluntarily register or save session history, we collect only your name, email address, and saved health education preferences.'
       },
       {
         heading: '2. Information We Do Not Ask For',
@@ -65,7 +65,7 @@ export const POLICY_DOCUMENTS = [
     sections: [
       {
         heading: '1. No Diagnosis or Prescriptions',
-        body: 'Health2App™ / HealthSakhi provides medical educational content and AI-assisted health information. It does not provide individual medical consultations, diagnosis, prescriptions, or personalised treatment plans.'
+        body: 'HealthSakhi provides medical educational content and AI-assisted health information. It does not provide individual medical consultations, diagnosis, prescriptions, or personalised treatment plans.'
       },
       {
         heading: '2. Emergency Services',

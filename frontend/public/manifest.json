@@ -1,7 +1,7 @@
-﻿{
-  "name": "Health2App™",
-  "short_name": "Health2App",
-  "description": "One Health Concern. One App. Human-led. Science-based. AI-assisted.",
+{
+  "name": "HealthSakhi",
+  "short_name": "HealthSakhi",
+  "description": "One Family. One Search. One App. Human-led. Science-based. AI-assisted.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFFFFF",

@@ -31,7 +31,7 @@ export default function HowItWorksSection({ onStartAssessment, onSelectStep }) {
             <span>{t('howItWorks', 'badge', 'Clinical Intelligence Architecture')}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight">
-            {t('howItWorks', 'title', `How ${BRAND.name}™ Works`)}
+            {t('howItWorks', 'title', `How ${BRAND.name} Works`)}
           </h2>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-medium">
             {t('howItWorks', 'subtitle', 'A transparent, 2-step clinical process designed to transform symptom uncertainty into calm, evidence-based guidance.')}

@@ -45,7 +45,7 @@ export default function MinimalLibraryView({
   };
 
   const handleShare = (report) => {
-    const text = `*Health2App™ Summary*\n${report.title}\n${report.summaryText}`;
+    const text = `*HealthSakhi Summary*\n${report.title}\n${report.summaryText}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };
 

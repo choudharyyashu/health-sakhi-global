@@ -354,7 +354,7 @@ function MainRouter() {
     return <LoginPage onNavigate={navigate} notice={authNotice || 'Please sign in to access your Patient Dashboard.'} />;
   }
 
-  // Default Route: Health2App™ Redesigned Landing Page
+  // Default Route: HealthSakhi Redesigned Landing Page
   return (
     <div className="min-h-screen w-full overflow-x-clip bg-[#F8FAF9] text-slate-900 font-sans selection:bg-emerald-100 selection:text-emerald-900 transition-colors duration-200">
       {/* 1. Header / Navigation Bar matching reference Image 1 */}
@@ -362,7 +362,7 @@ function MainRouter() {
 
       {/* Main Page Layout */}
       <main>
-        {/* 1. Health2App V4 Hero + Primary Symptom Chat & Categories */}
+        {/* 1. HealthSakhi V4 Hero + Primary Symptom Chat & Categories */}
         <Hero
           onOpenDisclaimer={() => setShowDisclaimer(true)}
           onOpenPolicies={(id) => navigate(id ? `/policies/${id}` : '/policies')}

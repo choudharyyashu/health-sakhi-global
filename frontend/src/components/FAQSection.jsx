@@ -13,15 +13,15 @@ export default function FAQSection() {
 
   const faqs = [
     {
-      q: t('faq', 'q1', 'How does Health2App™ categorize my symptoms safely?'),
-      a: t('faq', 'a1', 'Health2App™ applies evidence-based clinical guidance rules curated by Dr. Pratap Madhukar (38 years clinical experience) and ICMR/WHO guidelines. Your inputs are mapped to symptom patterns and categorized into Red (Emergency), Yellow (Doctor in 24–48h), or Green (Safe Self-Care).')
+      q: t('faq', 'q1', 'How does HealthSakhi categorize my symptoms safely?'),
+      a: t('faq', 'a1', 'HealthSakhi applies evidence-based clinical guidance rules curated by Dr. Pratap Madhukar (38 years clinical experience) and ICMR/WHO guidelines. Your inputs are mapped to symptom patterns and categorized into Red (Emergency), Yellow (Doctor in 24–48h), or Green (Safe Self-Care).')
     },
     {
       q: t('faq', 'q2', 'Is my health data stored on your servers or shared with third parties?'),
       a: t('faq', 'a2', 'No. In strict adherence with the Indian Digital Personal Data Protection (DPDP) Act 2023, symptom inquiries in guest mode are processed locally in your session memory. We do not maintain server-side health dossiers, track personal health searches, or sell advertising profiles.')
     },
     {
-      q: t('faq', 'q3', 'Does Health2App™ provide prescriptions or replace my doctor?'),
+      q: t('faq', 'q3', 'Does HealthSakhi provide prescriptions or replace my doctor?'),
       a: t('faq', 'a3', 'No. The platform is designed strictly for educational guidance and consultation preparation. It does not prescribe medications, adjust dosages, or replace in-person examination by a licensed medical practitioner.')
     },
     {

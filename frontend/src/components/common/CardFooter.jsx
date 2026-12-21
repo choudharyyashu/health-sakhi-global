@@ -2,7 +2,7 @@ import React from 'react';
 import { BRAND } from '../../config/brand';
 
 /**
- * CardFooter — Health2App™ Brand & Medical Content Standard v1.2
+ * CardFooter — HealthSakhi Brand & Medical Content Standard v1.2
  * Displays exact editorial footer and review status.
  * Shows "Medically reviewed: DD MMM YYYY" ONLY when human approval is recorded for this exact version & locale.
  */

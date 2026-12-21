@@ -333,10 +333,10 @@ export default function FloatingHealthChatbot({
   const handleWhatsAppShare = () => {
     const conversation = messages
       .slice(-4)
-      .map(m => `${m.sender === 'ai' ? 'Health2App™ Clinical Assistant' : 'User'}: ${m.text}`)
+      .map(m => `${m.sender === 'ai' ? 'HealthSakhi Clinical Assistant' : 'User'}: ${m.text}`)
       .join('\n\n');
 
-    const shareText = `*Health2App™ — Clinical Guidance Summary*\n\n${conversation}\n\n_Note: For health education only. WhatsApp is not an emergency service._`;
+    const shareText = `*HealthSakhi — Clinical Guidance Summary*\n\n${conversation}\n\n_Note: For health education only. WhatsApp is not an emergency service._`;
     trackEvent('share_initiated', import.meta.env);
     setWhatsappPreviewText(shareText);
   };
@@ -348,7 +348,7 @@ export default function FloatingHealthChatbot({
     if (!popup && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: 'Health2App™ — Clinical Guidance Summary',
+          title: 'HealthSakhi — Clinical Guidance Summary',
           text: whatsappPreviewText,
         });
       } catch {
@@ -362,7 +362,7 @@ export default function FloatingHealthChatbot({
     if (!whatsappPreviewText || typeof navigator === 'undefined' || typeof navigator.share !== 'function') return;
     try {
       await navigator.share({
-        title: 'Health2App™ — Clinical Guidance Summary',
+        title: 'HealthSakhi — Clinical Guidance Summary',
         text: whatsappPreviewText,
       });
       setWhatsappPreviewText(null);
@@ -695,7 +695,7 @@ export default function FloatingHealthChatbot({
                   <div className={`flex items-center justify-between gap-2 pb-2 mb-2 flex-wrap border-b ${isDarkBoard ? 'border-emerald-900/10' : 'border-slate-100'
                     }`}>
                     <span className="text-[11px] font-black text-[#059669] uppercase tracking-wider">
-                      Health2App™ Clinical Assistant
+                      HealthSakhi Clinical Assistant
                     </span>
                     <div className="flex items-center gap-1.5">
                       <button
@@ -1293,7 +1293,7 @@ export default function FloatingHealthChatbot({
         <div className="px-4 py-2.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="text-left">
             <p className="text-[11px] font-bold text-slate-800">
-              Hello! Welcome to Health2App™. <span className="font-normal text-slate-600">How would you like to use Health2App™?</span>
+              Hello! Welcome to HealthSakhi. <span className="font-normal text-slate-600">How would you like to use HealthSakhi?</span>
             </p>
           </div>
           <div className="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 shrink-0 self-start sm:self-auto">
@@ -1351,7 +1351,7 @@ export default function FloatingHealthChatbot({
                   {
                     label: 'Export Clinical Note',
                     onClick: () => {
-                      const note = messages.map((m) => `[${m.sender === 'ai' ? 'Health2App Clinical Assistant' : 'Clinician'}] ${m.text}`).join('\n\n');
+                      const note = messages.map((m) => `[${m.sender === 'ai' ? 'HealthSakhi Clinical Assistant' : 'Clinician'}] ${m.text}`).join('\n\n');
                       const blob = new Blob([note], { type: 'text/plain;charset=utf-8' });
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement('a');
@@ -1477,7 +1477,7 @@ export default function FloatingHealthChatbot({
           onClick={() => setIsOpen(!isOpen)}
           className="group relative flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3.5 rounded-full bg-[#059669] hover:bg-[#047857] text-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border border-emerald-400/40"
           aria-label="Open Health AI Chatbot"
-          title="Open Health2App Assistant"
+          title="Open HealthSakhi Assistant"
         >
           {/* Animated online ring */}
           <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
@@ -1521,7 +1521,7 @@ export default function FloatingHealthChatbot({
               </div>
               <div className="leading-tight">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs sm:text-sm font-black">Health2App™</span>
+                  <span className="text-xs sm:text-sm font-black">HealthSakhi</span>
                   <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/40">
                     {t('chat', 'live', 'Live')}
                   </span>
@@ -1568,7 +1568,7 @@ export default function FloatingHealthChatbot({
         <div className="px-4 py-2.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="text-left">
             <p className="text-[11px] font-bold text-slate-800">
-              Hello! Welcome to Health2App™. <span className="font-normal text-slate-600">How would you like to use Health2App™?</span>
+              Hello! Welcome to HealthSakhi. <span className="font-normal text-slate-600">How would you like to use HealthSakhi?</span>
             </p>
           </div>
           <div className="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 shrink-0 self-start sm:self-auto">
@@ -1626,7 +1626,7 @@ export default function FloatingHealthChatbot({
                   {
                     label: 'Export Clinical Note',
                     onClick: () => {
-                      const note = messages.map((m) => `[${m.sender === 'ai' ? 'Health2App Clinical Assistant' : 'Clinician'}] ${m.text}`).join('\n\n');
+                      const note = messages.map((m) => `[${m.sender === 'ai' ? 'HealthSakhi Clinical Assistant' : 'Clinician'}] ${m.text}`).join('\n\n');
                       const blob = new Blob([note], { type: 'text/plain;charset=utf-8' });
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement('a');

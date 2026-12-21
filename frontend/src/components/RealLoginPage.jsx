@@ -56,7 +56,7 @@ export default function RealLoginPage({ onBackToLanding }) {
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-6 h-6 text-[#059669]" />
             <div>
-              <h1 className="text-lg font-black">{t('auth', 'realAuthTitle', 'Health2App™ Real Auth')}</h1>
+              <h1 className="text-lg font-black">{t('auth', 'realAuthTitle', 'HealthSakhi Real Auth')}</h1>
               <p className="text-xs text-slate-500">{t('auth', 'realAuthSubtitle', 'Separate production authentication (non-demo)')}</p>
             </div>
           </div>

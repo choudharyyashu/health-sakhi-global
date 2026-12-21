@@ -207,7 +207,7 @@ export default function ProfileSettingsModal({ user, onClose, onLogout }) {
             className="w-full py-2 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-900/50 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
           >
             <LogOut className="w-4 h-4" />
-            <span>{t('profileModal', 'signOutBtn') || 'Sign Out of Health2App™'}</span>
+            <span>{t('profileModal', 'signOutBtn') || 'Sign Out of HealthSakhi'}</span>
           </button>
         </div>
 
