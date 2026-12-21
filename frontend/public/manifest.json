@@ -1,0 +1,16 @@
+﻿{
+  "name": "Health2App™",
+  "short_name": "Health2App",
+  "description": "One Health Concern. One App. Human-led. Science-based. AI-assisted.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#064E3B",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

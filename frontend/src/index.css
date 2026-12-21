@@ -1,0 +1,595 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root {
+    overflow-x: hidden;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+  }
+
+  :lang(hi),
+  :lang(mr) {
+    font-family: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
+    line-height: 1.7;
+  }
+
+  :lang(ar) {
+    font-family: 'Noto Sans Arabic', 'Inter', system-ui, sans-serif;
+    line-height: 1.8;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom scrollbar and subtle accents */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ========================================================
+   FUTURISTIC HEALTHCARE ANIMATED BACKGROUND (PURE CSS)
+   ======================================================== */
+
+@keyframes bgShift {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes orbFloat1 {
+
+  0%,
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+
+  33% {
+    transform: translate(65px, -75px) scale(1.15);
+  }
+
+  66% {
+    transform: translate(-45px, 45px) scale(0.92);
+  }
+}
+
+@keyframes orbFloat2 {
+
+  0%,
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+
+  33% {
+    transform: translate(-75px, 55px) scale(1.12);
+  }
+
+  66% {
+    transform: translate(50px, -45px) scale(0.9);
+  }
+}
+
+@keyframes orbFloat3 {
+
+  0%,
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+
+  50% {
+    transform: translate(50px, 65px) scale(1.2);
+  }
+}
+
+@keyframes orbFloat4 {
+
+  0%,
+  100% {
+    transform: translate(0px, 0px) scale(0.95);
+  }
+
+  50% {
+    transform: translate(-45px, -55px) scale(1.15);
+  }
+}
+
+@keyframes waveShift1 {
+  0% {
+    transform: translateX(0) translateY(0) scaleY(1);
+  }
+
+  50% {
+    transform: translateX(-40px) translateY(15px) scaleY(1.08);
+  }
+
+  100% {
+    transform: translateX(0) translateY(0) scaleY(1);
+  }
+}
+
+@keyframes waveShift2 {
+  0% {
+    transform: translateX(0) translateY(0) scaleY(1);
+  }
+
+  50% {
+    transform: translateX(45px) translateY(-20px) scaleY(0.94);
+  }
+
+  100% {
+    transform: translateX(0) translateY(0) scaleY(1);
+  }
+}
+
+@keyframes pulseGlow {
+
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.75;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes geoRotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes geoRotateReverse {
+  from {
+    transform: rotate(360deg);
+  }
+
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes particleDriftUp {
+  0% {
+    transform: translateY(0px) translateX(0px);
+    opacity: 0.15;
+  }
+
+  50% {
+    transform: translateY(-40px) translateX(12px);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: translateY(-80px) translateX(-8px);
+    opacity: 0.1;
+  }
+}
+
+.animate-bg-shift {
+  background-size: 260% 260%;
+  animation: bgShift 20s ease infinite;
+}
+
+.animate-orb-1 {
+  animation: orbFloat1 24s ease-in-out infinite;
+}
+
+.animate-orb-2 {
+  animation: orbFloat2 28s ease-in-out infinite;
+}
+
+.animate-orb-3 {
+  animation: orbFloat3 22s ease-in-out infinite;
+}
+
+.animate-orb-4 {
+  animation: orbFloat4 26s ease-in-out infinite;
+}
+
+.animate-wave-1 {
+  animation: waveShift1 18s ease-in-out infinite;
+}
+
+.animate-wave-2 {
+  animation: waveShift2 22s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 7s ease-in-out infinite;
+}
+
+.animate-geo-spin {
+  animation: geoRotate 45s linear infinite;
+}
+
+.animate-geo-spin-reverse {
+  animation: geoRotateReverse 60s linear infinite;
+}
+
+/* ========================================================
+   SHINY SHIMMER & GLASSY BUTTON ANIMATIONS (NAVBAR & HERO)
+   ======================================================== */
+
+@keyframes glassPopAnimation {
+  0% {
+    transform: scale(0.94);
+    box-shadow: 0 0 0 0 rgba(22, 119, 232, 0.45);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px 5px rgba(22, 119, 232, 0.3);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 4px 14px 0 rgba(22, 119, 232, 0.18);
+  }
+}
+
+.animate-glass-pop {
+  animation: glassPopAnimation 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Shiny metallic shimmer reflection on hover */
+.nav-glass-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-glass-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.1) 20%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.1) 80%,
+    transparent 100%
+  );
+  transform: skewX(-25deg);
+  transition: left 0.65s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.nav-glass-btn:hover::before {
+  left: 150%;
+}
+
+/* Glassy Active Button State */
+.nav-glass-active {
+  background: rgba(220, 236, 254, 0.9) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 4px 16px -2px rgba(22, 119, 232, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.9) !important;
+  color: #0c2340 !important;
+}
+
+html.dark .nav-glass-active {
+  background: rgba(22, 34, 63, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.15) !important;
+  color: #60a5fa !important;
+}
+
+/* ========================================================
+   GLOBAL DARK MODE DESIGN SYSTEM (Midnight Slate & Emerald)
+   Seamless dark theme across Landing Page, User Portal & Admin
+   ======================================================== */
+
+html.dark,
+html.dark body {
+  background-color: #080D1A !important;
+  color: #F1F5F9 !important;
+  color-scheme: dark;
+}
+
+/* Custom scrollbars in Dark Mode */
+html.dark ::-webkit-scrollbar-track {
+  background: #0B132B;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 4px;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Layout containers & Structural backgrounds */
+html.dark .bg-\[\#F2F7FF\],
+html.dark .bg-\[\#F8FAF9\],
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-\[\#f3f8fd\],
+html.dark .bg-slate-50\/50 {
+  background-color: #080D1A !important;
+}
+
+/* Header & Sidebar Bars */
+html.dark header.bg-white,
+html.dark aside.bg-white {
+  background-color: #0B132B !important;
+  border-color: #1E293B !important;
+}
+
+/* Cards & Surfaces */
+html.dark .bg-white {
+  background-color: #0F1C36 !important;
+  border-color: #1E293B !important;
+  color: #F1F5F9 !important;
+}
+
+/* Secondary Panels & Sub-Cards */
+html.dark .bg-slate-50,
+html.dark .bg-blue-50,
+html.dark .bg-slate-100 {
+  background-color: #132244 !important;
+  border-color: #1E293B !important;
+}
+
+html.dark .bg-blue-50\/50,
+html.dark .bg-blue-50\/60,
+html.dark .bg-blue-50\/70,
+html.dark .bg-blue-50\/80,
+html.dark .bg-blue-50\/40,
+html.dark .bg-blue-50\/30,
+html.dark .bg-blue-50\/20,
+html.dark [class*="bg-blue-50/"],
+html.dark [class*="bg-slate-50/"],
+html.dark [class*="bg-slate-100/"] {
+  background-color: #15274D !important;
+  border-color: #1E293B !important;
+}
+
+/* Light blue / neutral background overlays in dark mode */
+html.dark .bg-\[\#F2F7FF\],
+html.dark .bg-\[\#F2F7FF\]\/50,
+html.dark .bg-\[\#F2F7FF\]\/60,
+html.dark .bg-\[\#F2F7FF\]\/70,
+html.dark .bg-\[\#F2F7FF\]\/80,
+html.dark .bg-\[\#F2F7FF\]\/30,
+html.dark .bg-\[\#F2F7FF\]\/40,
+html.dark .bg-\[\#ebf4fd\],
+html.dark .bg-\[\#f4f9ff\] {
+  background-color: #0B132B !important;
+  border-color: #1E293B !important;
+}
+
+/* Borders */
+html.dark .border-\[\#D6E6FA\],
+html.dark .border-blue-100,
+html.dark .border-blue-200,
+html.dark .border-slate-100,
+html.dark .border-slate-200 {
+  border-color: #1E293B !important;
+}
+
+/* Brand Primary Navy Text -> Crisp High Contrast White in Dark Mode */
+html.dark .text-\[\#08165B\],
+html.dark .text-\[\#0f2d59\],
+html.dark .text-\[\#0c2340\],
+html.dark .text-\[\#1e293b\],
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #FFFFFF !important;
+}
+
+/* Primary Action Emerald in Dark Mode -> High-Contrast Emerald */
+html.dark .text-\[\#1677E8\],
+html.dark .text-\[\#059669\],
+html.dark .text-blue-600 {
+  color: #34D399 !important;
+}
+
+/* Muted / Subtitle Text */
+html.dark .text-slate-700 {
+  color: #E2E8F0 !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #94A3B8 !important;
+}
+
+/* Deep Emerald / Navy Action Buttons in Dark Mode -> Vibrant Emerald */
+html.dark button.bg-\[\#08165B\],
+html.dark button.bg-\[\#059669\],
+html.dark .bg-\[\#08165B\]:not(aside):not(nav),
+html.dark .bg-\[\#059669\]:not(aside):not(nav) {
+  background-color: #059669 !important;
+  color: #FFFFFF !important;
+}
+
+html.dark button.bg-\[\#08165B\]:hover,
+html.dark button.bg-\[\#059669\]:hover {
+  background-color: #0F766E !important;
+}
+
+/* Soft Action Pills & Badges in Dark Mode */
+html.dark .bg-blue-50,
+html.dark .bg-\[\#EBF5F0\],
+html.dark .bg-\[\#F4F9F6\] {
+  background-color: rgba(13, 92, 58, 0.25) !important;
+  color: #6EE7B7 !important;
+}
+
+/* Border Contrasts */
+html.dark .border-slate-300,
+html.dark .border-slate-200 {
+  border-color: #334155 !important;
+}
+
+/* Inputs, Selects, and Textareas */
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #0B132B !important;
+  color: #F1F5F9 !important;
+  border-color: #334155 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748B !important;
+}
+
+/* Tables in Admin Portal (Document Library, User Management, etc.) */
+html.dark table {
+  border-color: #1E293B !important;
+}
+
+html.dark thead {
+  background-color: #132244 !important;
+  color: #CBD5E1 !important;
+}
+
+html.dark tr.border-b {
+  border-color: #1E293B !important;
+}
+
+html.dark tbody tr:hover {
+  background-color: #162952 !important;
+}
+
+/* Modals & Dialogs */
+html.dark .shadow-2xl,
+html.dark .shadow-xl {
+  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Dropdown menus & Popovers */
+html.dark .bg-white.rounded-xl,
+html.dark .bg-white.rounded-2xl {
+  background-color: #0F1C36 !important;
+  border-color: #1E293B !important;
+}
+
+/* Hover highlights */
+html.dark .hover\:bg-blue-50:hover,
+html.dark .hover\:bg-\[\#EBF5F0\]:hover,
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: #1E2E55 !important;
+}
+
+/* Missing animation & scrollbar utilities used by modals and horizontal chips */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar,
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+/* Global Accent Theme Overrides (Sea Green, Cherry Red, Maroon, Pink, Lilac) */
+:root[data-accent]:not([data-accent="seagreen"]) .bg-\[\#059669\],
+:root[data-accent]:not([data-accent="seagreen"]) .bg-\[\#2E8B57\],
+:root[data-accent]:not([data-accent="seagreen"]) .bg-\[\#08665e\] {
+  background-color: var(--theme-primary) !important;
+}
+
+:root[data-accent]:not([data-accent="seagreen"]) .hover\:bg-\[\#047857\]:hover,
+:root[data-accent]:not([data-accent="seagreen"]) .hover\:bg-\[\#247147\]:hover {
+  background-color: var(--theme-primary-hover) !important;
+}
+
+:root[data-accent]:not([data-accent="seagreen"]) .text-\[\#059669\],
+:root[data-accent]:not([data-accent="seagreen"]) .text-\[\#2E8B57\],
+:root[data-accent]:not([data-accent="seagreen"]) .text-\[\#08665e\] {
+  color: var(--theme-primary) !important;
+}
+
+:root[data-accent]:not([data-accent="seagreen"]) .bg-\[\#EBF5F0\],
+:root[data-accent]:not([data-accent="seagreen"]) .bg-\[\#F4F9F6\],
+:root[data-accent]:not([data-accent="seagreen"]) .bg-\[\#eaf6f2\] {
+  background-color: var(--theme-soft-bg) !important;
+}
+
+:root[data-accent]:not([data-accent="seagreen"]) .border-emerald-200,
+:root[data-accent]:not([data-accent="seagreen"]) .border-emerald-100 {
+  border-color: var(--theme-border) !important;
+}
