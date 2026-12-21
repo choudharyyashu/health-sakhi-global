@@ -30,7 +30,7 @@ export default function DoctorProfileSection({ onStartAssessment }) {
             <div className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left">
               <div className="relative w-60 sm:w-72 rounded-2xl overflow-hidden border-2 border-white/90 ring-4 ring-emerald-200/25 shadow-xl bg-white shrink-0">
                 <img
-                  src="/assets/dr_pratap_founder_square.jpg"
+                  src="/assets/healthsakhi/dr-pratap-founder.jpg"
                   alt={FOUNDER_INFO.name}
                   className="w-full h-auto block"
                   style={{ imageRendering: '-webkit-optimize-contrast' }}

@@ -480,7 +480,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
                 <div className="lg:col-span-4 flex flex-col items-center text-center p-5 rounded-2xl bg-white/80 dark:bg-[#0B132B]/70 border border-white/60 dark:border-slate-800 shadow-2xs">
                   <div className="w-28 h-28 rounded-2xl overflow-hidden border-2 border-white shadow-sm mb-3 bg-white shrink-0">
                     <img
-                      src="/assets/dr_pratap_founder_square.jpg"
+                      src="/assets/healthsakhi/dr-pratap-founder.jpg"
                       alt="Dr. Pratap Madhukar"
                       className="w-full h-full object-cover object-top"
                       loading="eager"

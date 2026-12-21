@@ -1,7 +1,8 @@
-import React, { useRef } from 'react';
+import React, { useState, useRef } from 'react';
+import { Volume2 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
-import { getVideoData } from '../config/demoVideos';
+import { DEMO_VIDEOS } from '../config/demoVideos';
 
 // Landing sections arranged as in the HealthSakhi web design (v4):
 // Explore Your Health (10 tiles) → Health at Every Stage of Life (6 cards)
@@ -62,9 +63,19 @@ const scrollToId = (id) => {
 
 export default function HealthSakhiSections({ onSelectCategory }) {
   const { isDark } = useTheme();
-  const { t, currentLang } = useLanguage();
-  const videoRef = useRef(null);
-  const video = getVideoData(currentLang);
+  const { t } = useLanguage();
+  const [selectedAudioLang, setSelectedAudioLang] = useState('EN');
+  const audioRef = useRef(null);
+  const audioLangCodes = ['EN', 'HI', 'MR', 'GU', 'BN', 'AR'];
+  const activeAudio = DEMO_VIDEOS[selectedAudioLang] || DEMO_VIDEOS.EN;
+
+  const handleAudioLangChange = (code) => {
+    setSelectedAudioLang(code);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  };
 
   const deep = isDark ? '#ffffff' : 'var(--theme-primary-hover, #247147)';
   const line = isDark ? '#1e293b' : 'var(--theme-border, #b5d6ce)';
@@ -74,13 +85,6 @@ export default function HealthSakhiSections({ onSelectCategory }) {
     if (typeof onSelectCategory === 'function') {
       onSelectCategory({ id: categoryId, title, name: title });
     }
-  };
-
-  const playVideo = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    v.play().catch(() => {});
   };
 
   return (
@@ -152,43 +156,65 @@ export default function HealthSakhiSections({ onSelectCategory }) {
           </div>
         </section>
 
-        {/* 1 Minute with Founder & HealthSakhi */}
+        {/* 1 Minute with Founder & HealthSakhi (Photo + Multilingual MP3 Audio) */}
         <section
           style={{ borderColor: line, backgroundColor: isDark ? '#0F1C36' : '#ffffff' }}
-          className="mt-6 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-3 md:gap-5 items-center border rounded-2xl p-3"
+          className="mt-6 grid grid-cols-1 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)] gap-4 md:gap-6 items-center border rounded-2xl p-4 sm:p-5"
         >
-          <video
-            ref={videoRef}
-            controls
-            preload="metadata"
-            playsInline
-            poster="/assets/founder-video.jpg"
-            src={video.videoSrc}
-            aria-label={t('landing', 'videoAria', 'Dr Pratap health video')}
-            className="w-full aspect-video bg-[#222] rounded-[10px] block"
+          <img
+            src="/assets/healthsakhi/dr-pratap-founder.jpg"
+            alt="Dr. Pratap Madhukar"
+            loading="lazy"
+            className="w-full max-w-[280px] mx-auto aspect-square object-cover rounded-xl border border-emerald-100 dark:border-slate-800 shadow-xs block"
           />
-          <div>
-            <h2 style={{ color: deep }} className="text-lg sm:text-[22px] font-bold tracking-[-0.5px] mb-3">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider mb-1.5" style={{ color: 'var(--theme-primary, #2E8B57)' }}>
+              <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Founder Audio Message</span>
+            </div>
+            <h2 style={{ color: deep }} className="text-lg sm:text-[22px] font-bold tracking-[-0.5px] mb-1.5">
               {t('landing', 'videoTitle', '1 Minute with Founder & HealthSakhi')}
             </h2>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={playVideo}
-                style={{ backgroundColor: 'var(--theme-primary, #2E8B57)' }}
-                className="px-4 py-2.5 rounded-xl text-white text-[13px] font-bold shadow-sm hover:opacity-95 cursor-pointer"
-              >
-                ▶ {t('landing', 'watchVideo', 'Watch video')}
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToId('resources')}
-                style={{ borderColor: line, color: 'var(--theme-primary, #2E8B57)' }}
-                className="px-3 py-2 rounded-[9px] border bg-white dark:bg-[#0B132B] text-xs font-bold cursor-pointer"
-              >
-                {t('landing', 'videoTopics', 'Video topics')}
-              </button>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-3">
+              {activeAudio.description || "Listen to Dr. Pratap Madhukar's welcome message in your preferred language."}
+            </p>
+
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              {audioLangCodes.map((code) => {
+                const item = DEMO_VIDEOS[code];
+                if (!item) return null;
+                const isSelected = selectedAudioLang === code;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => handleAudioLangChange(code)}
+                    style={
+                      isSelected
+                        ? { backgroundColor: 'var(--theme-primary, #2E8B57)', borderColor: 'var(--theme-primary, #2E8B57)' }
+                        : { borderColor: line }
+                    }
+                    className={`px-3 py-1.5 rounded-full border text-xs font-bold transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'text-white shadow-xs'
+                        : 'bg-white dark:bg-[#0B132B] text-slate-700 dark:text-slate-200 hover:opacity-85'
+                    }`}
+                  >
+                    {item.nativeName} ({code})
+                  </button>
+                );
+              })}
             </div>
+
+            <audio
+              ref={audioRef}
+              key={activeAudio.audioSrc}
+              controls
+              preload="metadata"
+              src={activeAudio.audioSrc}
+              aria-label={`Dr. Pratap Madhukar audio in ${activeAudio.language}`}
+              className="w-full max-w-md"
+            />
           </div>
         </section>
       </div>
@@ -201,10 +227,10 @@ export default function HealthSakhiSections({ onSelectCategory }) {
       >
         <div className="max-w-7xl mx-auto flex flex-wrap sm:flex-nowrap items-center gap-3 px-3 sm:px-5 py-4">
           <img
-            src="/assets/healthsakhi/founder-portrait.webp"
+            src="/assets/healthsakhi/dr-pratap-founder.jpg"
             alt="Dr. Pratap Madhukar"
             loading="lazy"
-            className="w-[69px] h-[69px] sm:w-[85px] sm:h-[85px] object-cover object-[center_34%] rounded-xl shrink-0"
+            className="w-[69px] h-[69px] sm:w-[85px] sm:h-[85px] object-cover object-top rounded-xl shrink-0"
           />
           <div className="flex-1 min-w-0">
             <h3 style={{ color: deep }} className="text-[15px] font-bold">
