@@ -31,7 +31,7 @@ export default function HealthCardShowcase({
   initialCardId = null,
   showCardSelector = true 
 }) {
-  const { t, currentLang } = useLanguage();
+  const { t, currentLang, tx, tf } = useLanguage();
   const [activeTab, setActiveTab] = useState('answer');
   const activeCatalog = getLocalizedCatalog(currentLang);
   const [selectedCardId, setSelectedCardId] = useState(() => {
@@ -91,8 +91,8 @@ export default function HealthCardShowcase({
       .map(item => item.label);
 
     const symptomString = selectedLabels.length > 0
-      ? `${activeCard.title} [${activeCard.id}] with flagged symptoms: ${selectedLabels.join(', ')}`
-      : `${activeCard.title} [${activeCard.id}] clinical inquiry`;
+      ? tf('{title} [{id}] with flagged symptoms: {symptoms}', { title: activeCard.title, id: activeCard.id, symptoms: selectedLabels.join(', ') })
+      : tf('{title} [{id}] clinical inquiry', { title: activeCard.title, id: activeCard.id });
 
     if (onPrepareVisit) {
       onPrepareVisit(symptomString);
@@ -145,11 +145,11 @@ export default function HealthCardShowcase({
         <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 flex-wrap">
           <Home className="w-3.5 h-3.5 text-[#059669]" />
           <ChevronRight className="w-3 h-3 text-slate-400" />
-          <span className="hover:text-[#059669] cursor-pointer">{activeCard.category}</span>
+          <span className="hover:text-[#059669] cursor-pointer">{tx(activeCard.category)}</span>
           <ChevronRight className="w-3 h-3 text-slate-400" />
           <span className="hover:text-[#059669] cursor-pointer">{activeCard.subcategory}</span>
           <ChevronRight className="w-3 h-3 text-slate-400" />
-          <span className="text-[#059669] dark:text-emerald-400 font-bold">{activeCard.title}</span>
+          <span className="text-[#059669] dark:text-emerald-400 font-bold">{tx(activeCard.title)}</span>
         </div>
 
         {/* Hero Banner: Illustration/Photo + Title + At a Glance Box matching Image 2 */}
@@ -162,7 +162,7 @@ export default function HealthCardShowcase({
                 src={activeCard.image}
                 srcSet={`${activeCard.image} 1x, ${activeCard.image} 2x`}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 240px, 320px"
-                alt={activeCard.title}
+                alt={tx(activeCard.title)}
                 className="w-full h-full object-cover object-center"
                 style={{ imageRendering: '-webkit-optimize-contrast' }}
                 loading="eager"
@@ -178,7 +178,7 @@ export default function HealthCardShowcase({
             </div>
 
             <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-[#059669] dark:text-emerald-400 tracking-tight">
-              {activeCard.title}
+              {tx(activeCard.title)}
             </h2>
 
             <p className="text-xs sm:text-sm font-bold text-[#9F1239] dark:text-rose-400 leading-snug">
@@ -193,7 +193,7 @@ export default function HealthCardShowcase({
                 <img
                   src={activeCard.illustration}
                   srcSet={`${activeCard.illustration} 1x, ${activeCard.illustration} 2x`}
-                  alt="Anatomy illustration"
+                  alt={tx("Anatomy illustration")}
                   className="w-full h-full object-contain"
                   style={{ imageRendering: '-webkit-optimize-contrast' }}
                   loading="eager"
@@ -236,7 +236,7 @@ export default function HealthCardShowcase({
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
+                <span>{tx(tab.label)}</span>
               </button>
             );
           })}
@@ -317,7 +317,7 @@ export default function HealthCardShowcase({
                     {activeCard.emergencyRed.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-1">
                         <span>•</span>
-                        <span>{item}</span>
+                        <span>{tx(item)}</span>
                       </li>
                     ))}
                   </ul>
@@ -332,7 +332,7 @@ export default function HealthCardShowcase({
                     {activeCard.doctorSoonYellow.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-1">
                         <span>•</span>
-                        <span>{item}</span>
+                        <span>{tx(item)}</span>
                       </li>
                     ))}
                   </ul>
@@ -352,7 +352,7 @@ export default function HealthCardShowcase({
                   {activeCard.safeSteps.map((step, idx) => (
                     <li key={idx} className="flex items-start gap-1">
                       <span className="text-emerald-600 font-bold">•</span>
-                      <span>{step}</span>
+                      <span>{tx(step)}</span>
                     </li>
                   ))}
                 </ul>
@@ -368,7 +368,7 @@ export default function HealthCardShowcase({
                   {activeCard.doNotDo.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-1">
                       <span className="text-rose-600 font-bold">•</span>
-                      <span>{item}</span>
+                      <span>{tx(item)}</span>
                     </li>
                   ))}
                 </ul>
@@ -457,7 +457,7 @@ export default function HealthCardShowcase({
                   onChange={() => handleCheckboxToggle(item.id)}
                   className="w-3.5 h-3.5 rounded text-[#059669] focus:ring-[#059669]"
                 />
-                <span>{item.label}</span>
+                <span>{tx(item.label)}</span>
               </label>
             ))}
           </div>

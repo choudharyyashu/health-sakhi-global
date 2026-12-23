@@ -1,0 +1,87 @@
+/* HealthSakhi app preview (v4 design). Everything is scoped under .hsapp and keeps
+   its own sky-blue palette, whatever website colour is selected. */
+.hsapp{--a:#147eb6;--d:#155e91;--s:#e0f3ff;--w:#f3faff;--l:#cfe6f5;--i:#202235;color:var(--i);width:100%;max-width:346px;margin:0 auto;padding:8px;background:#171821;border:3px solid #59545d;border-radius:36px;box-shadow:0 13px 28px #382c332f}
+.hsapp *{box-sizing:border-box}
+.hsapp button{cursor:pointer}
+.hsapp button:disabled{cursor:not-allowed;opacity:.5}
+.hsapp button:focus-visible,.hsapp input:focus-visible,.hsapp-screen:focus-visible,.hsapp-policy:focus-visible{outline:3px solid #dfa34d;outline-offset:2px}
+.hsapp-screen{height:760px;overflow:auto;border-radius:26px;background:#eaf7ff;scrollbar-width:thin;position:relative;display:flex;flex-direction:column}
+.hsapp-status{display:flex;justify-content:space-between;align-items:center;padding:9px 18px 3px;font-size:11px;font-weight:750;background:#eaf7ff;color:#24435a;position:sticky;top:0;z-index:2}
+.hsapp-view{padding:13px 15px 18px;flex:1 0 auto}
+.hsapp-onboard{text-align:center;background:radial-gradient(circle at 0 0,#c9e9fc,transparent 40%),radial-gradient(circle at 100% 100%,#d7f2ff,transparent 48%),linear-gradient(145deg,#f1fbff,#dcefff);color:#203e55}
+.hsapp-onboard .hsapp-lotus{width:70px;height:70px;margin:3px auto 11px}
+.hsapp-lotus{display:block;border-radius:50%;object-fit:cover}
+.hsapp-name{font:700 24px Georgia,serif;letter-spacing:3px;color:var(--d)}
+.hsapp-tag{font-size:11px;font-weight:700;margin:4px 0 12px}
+.hsapp-family{font-size:13px;line-height:1.5;margin:0 0 13px}
+.hsapp-family strong{color:var(--d)}
+.hsapp-women{display:block;width:100%;height:auto;aspect-ratio:379/286;object-fit:contain;border:1px solid #e5bc59;border-radius:17px;box-shadow:0 5px 18px #87502615;margin:0 auto 14px}
+.hsapp-what-title{font-size:20px;font-weight:700;color:var(--d);margin:9px 0 7px}
+.hsapp-what{font-size:13px;line-height:1.5;text-align:start;margin-bottom:12px}
+.hsapp-warning{font-size:11px;line-height:1.45;color:#6e472e;background:#fffaf0;border:1px solid #e9dac2;padding:8px;border-radius:10px;margin:8px 0;text-align:start}
+.hsapp-primary{display:block;width:100%;background:linear-gradient(120deg,var(--a),var(--d));color:#fff;border-radius:24px;padding:11px 16px;font-size:14px;font-weight:750;margin-top:8px}
+.hsapp-auth{width:100%;border:1px solid #cfdde8;padding:9px;margin:8px 0 0;border-radius:22px;background:#fff;color:#202235;font-size:12px;font-weight:700}
+.hsapp-auth.is-dark{background:#101b30;color:#fff;border-color:#101b30}
+.hsapp-note{color:#4c5a68;font-size:12px;line-height:1.5;margin-top:10px}
+.hsapp-legal{background:linear-gradient(145deg,#edfaff,#d0eaff)}
+.hsapp-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--d)}
+.hsapp-head h3{font:700 21px Georgia,serif}
+.hsapp-back{background:#fff;border-radius:50%;width:34px;height:34px;font-size:21px;line-height:1;flex:none}
+.hsapp-intro{padding:12px;border-radius:13px;background:#ffffffc9;font-size:13px;margin-bottom:10px;line-height:1.45}
+.hsapp-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.hsapp-tabs button{background:#fff;border:1px solid var(--l);border-radius:7px;padding:7px 9px;font-size:11px;color:var(--d);font-weight:650}
+.hsapp-tabs button[aria-pressed=true]{background:var(--a);color:#fff;border-color:var(--a)}
+.hsapp-policy{font-size:13px;line-height:1.55;color:#353342;max-height:270px;overflow:auto;background:#fff;border-radius:12px;padding:13px;margin-bottom:10px;overflow-wrap:anywhere}
+.hsapp-policy h4{font-size:14px;font-weight:700;color:var(--d);margin:12px 0 4px}
+.hsapp-checks{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.hsapp-checks label{display:flex;align-items:flex-start;gap:7px;font-size:11px;line-height:1.4;color:#34303d;cursor:pointer}
+.hsapp-checks input{accent-color:var(--a);margin:2px 0 0;flex:none}
+.hsapp-personal{background:linear-gradient(150deg,var(--w),var(--s));text-align:center}
+.hsapp-personal>p{font-size:13px;line-height:1.5;margin:14px 0;color:#4c5a68}
+.hsapp-choices{display:grid;gap:8px;margin:20px 0}
+.hsapp-choices button{border:1px solid var(--l);background:#fff;border-radius:12px;padding:13px;text-align:start;color:var(--d);font-weight:650;font-size:14px}
+.hsapp-choices button[aria-pressed=true]{background:var(--s);border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}
+.hsapp-plain{display:block;width:100%;background:#fff;border:1px solid var(--l);border-radius:9px;font-size:12px;color:var(--d);padding:9px 12px;font-weight:700;margin-top:10px}
+.hsapp-home{padding:0;background:#eaf7ff}
+.hsapp-top{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--l)}
+.hsapp-brand{display:flex;align-items:center;gap:6px;text-align:center;color:var(--d)}
+.hsapp-brand .hsapp-lotus{width:30px;height:30px}
+.hsapp-brand b{display:block;font-size:24px;font-weight:680;letter-spacing:-.8px;line-height:1.1}
+.hsapp-brand small{display:block;font-size:9px;color:var(--i)}
+.hsapp-top .hsapp-plain{width:auto;margin:0;padding:6px 12px;font-size:11px}
+.hsapp-entry{padding:9px 12px;font-size:11px;background:#fff9ed;color:#644314;border-bottom:1px solid #f0dfc1}
+.hsapp-entry button{color:#63410f;font-weight:750;text-decoration:underline}
+.hsapp-hero{padding:20px 12px 15px;text-align:center;background:linear-gradient(145deg,#f3fbff,#d9f0ff);border-bottom:1px solid var(--l)}
+.hsapp-hero h3{font-size:30px;font-weight:720;letter-spacing:-1.2px;line-height:1.08;color:var(--d);margin-bottom:9px}
+.hsapp-hero h3 span{display:block}
+.hsapp-hero p{font-size:12px;font-weight:650;line-height:1.45;margin-bottom:13px;color:var(--d)}
+.hsapp-search{display:flex;gap:6px}
+.hsapp-search input{flex:1;min-width:0;border:1px solid var(--a);background:#fff;color:var(--i);border-radius:28px;padding:9px 12px;font-size:12px}
+.hsapp-search .hsapp-primary{width:auto;margin:0;font-size:12px;padding:8px 13px}
+.hsapp-content{padding:13px 10px}
+.hsapp-content h3{font-size:16px;font-weight:700;color:var(--d);margin-bottom:9px}
+.hsapp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.hsapp-tile{min-height:68px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border-radius:8px;color:var(--d)}
+.hsapp-tile svg{width:25px;height:25px}
+.hsapp-tile strong{font-size:11px;line-height:1.2;color:var(--i)}
+.hsapp-tile.is-emergency,.hsapp-tile.is-emergency strong{color:#912c2c}
+.hsapp-ages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:13px}
+.hsapp-age{display:flex;flex-direction:column;background:var(--s);border:1px solid var(--l);border-radius:12px;overflow:hidden;text-align:center}
+.hsapp-age img{display:block;width:100%;aspect-ratio:1.5;object-fit:cover;object-position:center top}
+.hsapp-age strong{flex:1;display:grid;place-items:center;font-size:10px;line-height:1.25;padding:6px 2px}
+.hsapp-founder{display:flex;align-items:center;gap:10px;border:1px solid var(--l);background:var(--w);border-radius:15px;padding:8px}
+.hsapp-founder img{width:84px;height:84px;object-fit:cover;object-position:center top;border-radius:10px;flex:none}
+.hsapp-founder h3{font-size:13px;margin:0}
+.hsapp-founder .hsapp-primary{font-size:11px;padding:8px 10px}
+.hsapp-links{display:flex;flex-wrap:wrap;gap:9px 14px;padding:12px 10px;background:var(--s);border-top:1px solid var(--l)}
+.hsapp-links button{color:var(--d);text-decoration:underline;font-size:11px;font-weight:650}
+.hsapp-nav{position:sticky;bottom:0;display:flex;justify-content:space-around;gap:2px;background:#fff;border-top:1px solid var(--l);padding:8px 0;z-index:2}
+.hsapp-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--d);font-size:10px;padding:2px 4px}
+.hsapp-nav svg{width:18px;height:18px}
+/* Desktop: the phone sits beside the page and stays in view below the fixed 136px site
+   header. The page-wide overflow-x:hidden would stop that, so clip is used instead,
+   only while this preview is on the page. */
+@media(min-width:1280px){
+  html:has(.hsapp) body,html:has(.hsapp) #root{overflow-x:clip}
+  .hsapp-screen{height:clamp(440px,calc(100vh - 190px),760px)}
+}

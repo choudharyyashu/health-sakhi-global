@@ -1,15 +1,16 @@
-import React, { useState, useRef } from 'react';
-import { Volume2 } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Volume2, X, Award, ShieldCheck } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { DEMO_VIDEOS } from '../config/demoVideos';
+import { FOUNDER_INFO } from '../config/company';
 
 // Landing sections arranged as in the HealthSakhi web design (v4):
 // Explore Your Health (10 tiles) → Health at Every Stage of Life (6 cards)
 // → 1 Minute with Founder & HealthSakhi (audio) → About the Founder strip.
 // Every tile opens an existing category route through onSelectCategory.
 
-const Icon = ({ children }) => (
+export const Icon = ({ children }) => (
   <svg
     className="w-[30px] h-[30px] shrink-0"
     viewBox="0 0 24 24"
@@ -24,7 +25,7 @@ const Icon = ({ children }) => (
   </svg>
 );
 
-const HEALTH_TILES = [
+export const HEALTH_TILES = [
   { key: 'symptoms', categoryId: 'symptoms', bg: '#d8f6ef', title: 'Symptoms Explained', sub: 'Causes and warning signs',
     icon: <path d="M3 12h4l3-7 4 14 3-7h4" /> },
   { key: 'personal', categoryId: 'personal-health', bg: '#d8f1fd', title: 'My Personal Health', sub: 'Everyday health and prevention',
@@ -47,7 +48,7 @@ const HEALTH_TILES = [
     icon: <><path d="M12 3 2 20h20z" /><path d="M12 10v4m0 3h.01" /></> },
 ];
 
-const LIFE_STAGES = [
+export const LIFE_STAGES = [
   { key: 'baby', categoryId: 'parenting', img: '/assets/healthsakhi/age-baby-child.png', title: 'Baby & Child' },
   { key: 'teen', categoryId: 'life-stages', img: '/assets/healthsakhi/age-teenage.png', title: 'Teenage Health' },
   { key: 'women', categoryId: 'womens-health', img: '/assets/healthsakhi/age-women.png', title: 'Women’s Health' },
@@ -61,13 +62,20 @@ const scrollToId = (id) => {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
-export default function HealthSakhiSections({ onSelectCategory }) {
+export function FounderMessageCard() {
   const { isDark } = useTheme();
-  const { t } = useLanguage();
-  const [selectedAudioLang, setSelectedAudioLang] = useState('EN');
+  const { t, tx, currentLang } = useLanguage();
+  const [selectedAudioLang, setSelectedAudioLang] = useState(currentLang);
   const audioRef = useRef(null);
+
+  // The founder audio follows the site language; the buttons below still pick any language.
+  useEffect(() => {
+    setSelectedAudioLang(currentLang);
+  }, [currentLang]);
   const audioLangCodes = ['EN', 'HI', 'MR', 'GU', 'BN', 'AR'];
   const activeAudio = DEMO_VIDEOS[selectedAudioLang] || DEMO_VIDEOS.EN;
+  const deep = isDark ? '#ffffff' : 'var(--theme-primary-hover, #247147)';
+  const line = isDark ? '#1e293b' : 'var(--theme-border, #b5d6ce)';
 
   const handleAudioLangChange = (code) => {
     setSelectedAudioLang(code);
@@ -76,6 +84,87 @@ export default function HealthSakhiSections({ onSelectCategory }) {
       audioRef.current.currentTime = 0;
     }
   };
+
+  return (
+    <section
+      id="founder-audio"
+      style={{ borderColor: line, backgroundColor: isDark ? '#0F1C36' : '#ffffff' }}
+      className="scroll-mt-20 w-full max-w-[360px] mx-auto border rounded-2xl p-3 shadow-xs space-y-2.5"
+    >
+      <div className="flex items-center gap-3">
+        <img
+          src="/assets/healthsakhi/dr-pratap-founder.jpg"
+          alt={tx("Dr. Pratap Madhukar")}
+          loading="lazy"
+          className="w-16 h-16 object-cover rounded-xl border border-emerald-100 dark:border-slate-800 shrink-0"
+        />
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--theme-primary, #2E8B57)' }}>
+            <Volume2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+            <span>{tx("Founder Audio Message")}</span>
+          </div>
+          <h2 style={{ color: deep }} className="text-base font-bold leading-tight mt-0.5">
+            {t('landing', 'founderMessageTitle', 'Founder Message')}
+          </h2>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug line-clamp-2 mt-0.5">
+            {tx(activeAudio.description) || tx("Listen to Dr. Pratap Madhukar's welcome message.")}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1">
+        {audioLangCodes.map((code) => {
+          const item = DEMO_VIDEOS[code];
+          if (!item) return null;
+          const isSelected = selectedAudioLang === code;
+          return (
+            <button
+              key={code}
+              type="button"
+              onClick={() => handleAudioLangChange(code)}
+              style={
+                isSelected
+                  ? { backgroundColor: 'var(--theme-primary, #2E8B57)', borderColor: 'var(--theme-primary, #2E8B57)' }
+                  : { borderColor: line }
+              }
+              className={`px-2 py-0.5 rounded-full border text-[10.5px] font-bold transition-colors cursor-pointer ${
+                isSelected
+                  ? 'text-white shadow-xs'
+                  : 'bg-white dark:bg-[#0B132B] text-slate-700 dark:text-slate-200 hover:opacity-85'
+              }`}
+            >
+              {item.nativeName} ({code})
+            </button>
+          );
+        })}
+      </div>
+
+      <audio
+        ref={audioRef}
+        key={activeAudio.audioSrc}
+        controls
+        preload="metadata"
+        src={activeAudio.audioSrc}
+        aria-label={`Dr. Pratap Madhukar audio in ${activeAudio.language}`}
+        className="w-full h-8"
+      />
+    </section>
+  );
+}
+
+export default function HealthSakhiSections({ onSelectCategory }) {
+  const { isDark } = useTheme();
+  const { t, tx } = useLanguage();
+  const [showFounderModal, setShowFounderModal] = useState(false);
+
+  useEffect(() => {
+    if (!showFounderModal) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowFounderModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showFounderModal]);
 
   const deep = isDark ? '#ffffff' : 'var(--theme-primary-hover, #247147)';
   const line = isDark ? '#1e293b' : 'var(--theme-border, #b5d6ce)';
@@ -155,69 +244,6 @@ export default function HealthSakhiSections({ onSelectCategory }) {
             ))}
           </div>
         </section>
-
-        {/* 1 Minute with Founder & HealthSakhi (Photo + Multilingual MP3 Audio) */}
-        <section
-          id="founder-audio"
-          style={{ borderColor: line, backgroundColor: isDark ? '#0F1C36' : '#ffffff' }}
-          className="scroll-mt-20 mt-6 grid grid-cols-1 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)] gap-4 md:gap-6 items-center border rounded-2xl p-4 sm:p-5"
-        >
-          <img
-            src="/assets/healthsakhi/dr-pratap-founder.jpg"
-            alt="Dr. Pratap Madhukar"
-            loading="lazy"
-            className="w-full max-w-[280px] mx-auto aspect-square object-cover rounded-xl border border-emerald-100 dark:border-slate-800 shadow-xs block"
-          />
-          <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider mb-1.5" style={{ color: 'var(--theme-primary, #2E8B57)' }}>
-              <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Founder Audio Message</span>
-            </div>
-            <h2 style={{ color: deep }} className="text-lg sm:text-[22px] font-bold tracking-[-0.5px] mb-1.5">
-              {t('landing', 'videoTitle', '1 Minute with Founder & HealthSakhi')}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-3">
-              {activeAudio.description || "Listen to Dr. Pratap Madhukar's welcome message in your preferred language."}
-            </p>
-
-            <div className="flex flex-wrap gap-1.5 mb-3">
-              {audioLangCodes.map((code) => {
-                const item = DEMO_VIDEOS[code];
-                if (!item) return null;
-                const isSelected = selectedAudioLang === code;
-                return (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => handleAudioLangChange(code)}
-                    style={
-                      isSelected
-                        ? { backgroundColor: 'var(--theme-primary, #2E8B57)', borderColor: 'var(--theme-primary, #2E8B57)' }
-                        : { borderColor: line }
-                    }
-                    className={`px-3 py-1.5 rounded-full border text-xs font-bold transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'text-white shadow-xs'
-                        : 'bg-white dark:bg-[#0B132B] text-slate-700 dark:text-slate-200 hover:opacity-85'
-                    }`}
-                  >
-                    {item.nativeName} ({code})
-                  </button>
-                );
-              })}
-            </div>
-
-            <audio
-              ref={audioRef}
-              key={activeAudio.audioSrc}
-              controls
-              preload="metadata"
-              src={activeAudio.audioSrc}
-              aria-label={`Dr. Pratap Madhukar audio in ${activeAudio.language}`}
-              className="w-full max-w-md"
-            />
-          </div>
-        </section>
       </div>
 
       {/* About the Founder */}
@@ -229,7 +255,7 @@ export default function HealthSakhiSections({ onSelectCategory }) {
         <div className="max-w-7xl mx-auto flex flex-wrap sm:flex-nowrap items-center gap-3 px-3 sm:px-5 py-4">
           <img
             src="/assets/healthsakhi/dr-pratap-founder.jpg"
-            alt="Dr. Pratap Madhukar"
+            alt={tx("Dr. Pratap Madhukar")}
             loading="lazy"
             className="w-[69px] h-[69px] sm:w-[85px] sm:h-[85px] object-cover object-top rounded-xl shrink-0"
           />
@@ -243,14 +269,119 @@ export default function HealthSakhiSections({ onSelectCategory }) {
           </div>
           <button
             type="button"
-            onClick={() => scrollToId('founder-audio')}
+            onClick={() => setShowFounderModal(true)}
             style={{ borderColor: line, color: 'var(--theme-primary, #2E8B57)' }}
-            className="shrink-0 w-full sm:w-auto px-3 py-2 rounded-[9px] border bg-white dark:bg-[#0B132B] text-xs font-bold cursor-pointer"
+            className="shrink-0 w-full sm:w-auto px-3 py-2 rounded-[9px] border bg-white dark:bg-[#0B132B] text-xs font-bold cursor-pointer hover:opacity-90 transition-opacity"
           >
             {t('landing', 'readProfile', 'Read profile')}
           </button>
         </div>
       </section>
+
+      {/* Founder Profile Modal */}
+      {showFounderModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={tx("Founder Profile")}
+          onClick={() => setShowFounderModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ borderColor: line }}
+            className={`w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden max-h-[90vh] flex flex-col ${
+              isDark ? 'bg-[#0F1C36] text-slate-100' : 'bg-white text-slate-800'
+            }`}
+          >
+            {/* Modal Header */}
+            <div
+              style={{ borderColor: line, backgroundColor: isDark ? '#0B132B' : soft }}
+              className="flex items-center justify-between gap-3 px-5 py-3.5 border-b shrink-0"
+            >
+              <div className="flex items-center gap-2">
+                <Award className="w-4 h-4 shrink-0" style={{ color: 'var(--theme-primary, #2E8B57)' }} />
+                <span style={{ color: deep }} className="text-sm font-bold">
+                  {t('landing', 'founderTitle', 'About the Founder')}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowFounderModal(false)}
+                aria-label={tx("Close")}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-5 sm:p-6 overflow-y-auto space-y-5">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+                <img
+                  src="/assets/healthsakhi/dr-pratap-founder.jpg"
+                  alt={tx(FOUNDER_INFO.name)}
+                  className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover object-top border border-emerald-200 dark:border-slate-700 shadow-sm shrink-0"
+                />
+                <div className="text-center sm:text-left space-y-1.5 min-w-0">
+                  <h3 style={{ color: deep }} className="text-xl font-extrabold tracking-tight">
+                    {tx(FOUNDER_INFO.name)}
+                  </h3>
+                  <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--theme-primary, #2E8B57)' }}>
+                    {tx(FOUNDER_INFO.role)} • {tx(FOUNDER_INFO.experience)}
+                  </p>
+                  <p className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+                    {tx(FOUNDER_INFO.credentials)}
+                  </p>
+                  <p className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-0.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>{tx(FOUNDER_INFO.registrationStatus)} • {tx(FOUNDER_INFO.registrationNumber)}</span>
+                  </p>
+                </div>
+              </div>
+
+              <blockquote
+                style={{ borderColor: 'var(--theme-primary, #2E8B57)', backgroundColor: isDark ? '#0B132B' : soft }}
+                className="border-l-4 rounded-r-xl p-4 text-xs sm:text-sm italic leading-relaxed text-slate-700 dark:text-slate-200"
+              >
+                "{tx(FOUNDER_INFO.quote)}"
+              </blockquote>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {FOUNDER_INFO.pillars.map((pillar) => (
+                  <div
+                    key={pillar.title}
+                    style={{ borderColor: line }}
+                    className={`p-3 rounded-xl border ${isDark ? 'bg-[#0B132B]' : 'bg-[#F8FAF9]'}`}
+                  >
+                    <div style={{ color: deep }} className="text-xs font-extrabold">
+                      {tx(pillar.title)}
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 leading-snug">
+                      {tx(pillar.desc)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div
+              style={{ borderColor: line }}
+              className={`px-5 py-3 border-t flex justify-end shrink-0 ${isDark ? 'bg-[#0B132B]' : 'bg-slate-50'}`}
+            >
+              <button
+                type="button"
+                onClick={() => setShowFounderModal(false)}
+                style={{ backgroundColor: 'var(--theme-primary, #2E8B57)' }}
+                className="px-4 py-2 rounded-xl text-white text-xs font-bold hover:opacity-95 transition-opacity cursor-pointer"
+              >
+                {tx("Close")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

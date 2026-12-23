@@ -18,6 +18,7 @@ import {
 import Header from './Header';
 import Footer from './Footer';
 import { BRAND } from '../config/brand';
+import { useLanguage } from '../context/LanguageContext';
 
 const WORKFLOW_STEPS = [
   {
@@ -108,6 +109,7 @@ export default function WorkflowStepPage({
   onOpenDisclaimer,
   onOpenAgeGate
 }) {
+  const { tx } = useLanguage();
   const activeStep =
     WORKFLOW_STEPS.find((s) => s.id === stepId) || WORKFLOW_STEPS[0];
   const ActiveIcon = activeStep.icon;
@@ -144,7 +146,7 @@ export default function WorkflowStepPage({
             className="inline-flex items-center gap-2 self-start px-4 py-2 rounded-full bg-white border border-emerald-200 text-xs sm:text-sm font-bold text-[#059669] hover:bg-emerald-50 transition-colors shadow-2xs cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Home</span>
+            <span>{tx("Back to Home")}</span>
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -166,7 +168,7 @@ export default function WorkflowStepPage({
                   }`}
                 >
                   <span className="font-mono opacity-80">{step.number}</span>
-                  <span>{step.shortTitle}</span>
+                  <span>{tx(step.shortTitle)}</span>
                 </button>
               );
             })}
@@ -182,20 +184,20 @@ export default function WorkflowStepPage({
               </div>
               <div>
                 <div className="text-xs font-black uppercase tracking-wider text-emerald-700">
-                  Step {activeStep.number} • {BRAND.name} Clinical Workflow
+                  {tx("Step")} {activeStep.number} • {tx(BRAND.name)} {tx("Clinical Workflow")}
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                  {activeStep.title}
+                  {tx(activeStep.title)}
                 </h1>
               </div>
             </div>
             <span className={`text-xs font-black px-3.5 py-1.5 rounded-full border ${activeStep.badgeBg}`}>
-              {activeStep.tag}
+              {tx(activeStep.tag)}
             </span>
           </div>
 
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-medium max-w-3xl">
-            {activeStep.subtitle}
+            {tx(activeStep.subtitle)}
           </p>
 
           {/* Step 01 Content */}
@@ -205,35 +207,35 @@ export default function WorkflowStepPage({
                 <div className="p-5 rounded-2xl bg-[#F8FAF9] border border-emerald-100 space-y-2">
                   <div className="flex items-center gap-2 text-sm font-black text-slate-900">
                     <Languages className="w-4 h-4 text-[#059669]" />
-                    <span>6-Language Text & Voice</span>
+                    <span>{tx("6-Language Text & Voice")}</span>
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Type or dictate naturally in English, Hindi, Marathi, Gujarati, Bengali, or Arabic (RTL supported).
+                    {tx("Type or dictate naturally in English, Hindi, Marathi, Gujarati, Bengali, or Arabic (RTL supported).")}
                   </p>
                 </div>
                 <div className="p-5 rounded-2xl bg-[#F8FAF9] border border-emerald-100 space-y-2">
                   <div className="flex items-center gap-2 text-sm font-black text-slate-900">
                     <Mic className="w-4 h-4 text-[#059669]" />
-                    <span>Voice Dictation</span>
+                    <span>{tx("Voice Dictation")}</span>
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Hands-free speech input converts everyday symptom descriptions without requiring medical terminology.
+                    {tx("Hands-free speech input converts everyday symptom descriptions without requiring medical terminology.")}
                   </p>
                 </div>
                 <div className="p-5 rounded-2xl bg-[#F8FAF9] border border-emerald-100 space-y-2">
                   <div className="flex items-center gap-2 text-sm font-black text-slate-900">
                     <FileText className="w-4 h-4 text-[#D81B60]" />
-                    <span>Lab Report Context</span>
+                    <span>{tx("Lab Report Context")}</span>
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Attach blood test PDFs or clinical snapshots so guidance accounts for your report values.
+                    {tx("Attach blood test PDFs or clinical snapshots so guidance accounts for your report values.")}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-3">
                 <h2 className="text-sm font-black uppercase tracking-wider text-slate-700">
-                  Example Symptom Inputs
+                  {tx("Example Symptom Inputs")}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {EXAMPLE_INPUTS.map((ex) => (
@@ -242,9 +244,9 @@ export default function WorkflowStepPage({
                       className="p-4 rounded-2xl bg-[#F4F9F6] border border-emerald-200/70 space-y-1.5"
                     >
                       <span className="text-[11px] font-black text-[#059669] uppercase tracking-wide">
-                        {ex.label}
+                        {tx(ex.label)}
                       </span>
-                      <p className="text-xs font-semibold text-slate-800 leading-relaxed">{ex.text}</p>
+                      <p className="text-xs font-semibold text-slate-800 leading-relaxed">{tx(ex.text)}</p>
                     </div>
                   ))}
                 </div>
@@ -258,7 +260,7 @@ export default function WorkflowStepPage({
               <div className="flex items-center gap-2 text-xs font-bold text-[#0F766E] bg-[#F0FDFA] border border-teal-200 px-4 py-2.5 rounded-2xl">
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>
-                  Zero-Hallucination Clinical Guard: Curated against 1,000+ conditions & ICMR/WHO emergency red-flag criteria.
+                  {tx("Zero-Hallucination Clinical Guard: Curated against 1,000+ conditions & ICMR/WHO emergency red-flag criteria.")}
                 </span>
               </div>
 
@@ -270,12 +272,12 @@ export default function WorkflowStepPage({
                   >
                     <div className="space-y-2">
                       <span className={`inline-block text-[11px] font-black px-2.5 py-1 rounded-full ${tier.badge}`}>
-                        {tier.level}
+                        {tx(tier.level)}
                       </span>
-                      <p className="text-xs font-bold text-slate-900 leading-relaxed">{tier.action}</p>
+                      <p className="text-xs font-bold text-slate-900 leading-relaxed">{tx(tier.action)}</p>
                     </div>
                     <p className="text-[11px] text-slate-600 leading-relaxed">
-                      <strong>Examples:</strong> {tier.examples}
+                      <strong>{tx("Examples:")}</strong> {tx(tier.examples)}
                     </p>
                   </div>
                 ))}
@@ -290,14 +292,14 @@ export default function WorkflowStepPage({
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="text-xs font-black uppercase tracking-wider text-[#059669] flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4" />
-                    ~100-Word Clinical Briefing Overview
+                    {tx("~100-Word Clinical Briefing Overview")}
                   </span>
                   <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-800">
-                    Structured & Non-Diagnostic
+                    {tx("Structured & Non-Diagnostic")}
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
-                  Every assessment summarizes likely clinical context in ~100 calm, jargon-free words—highlighting immediate urgency, supportive home-care, harmful actions to avoid, and targeted questions for your doctor.
+                  {tx("Every assessment summarizes likely clinical context in ~100 calm, jargon-free words—highlighting immediate urgency, supportive home-care, harmful actions to avoid, and targeted questions for your doctor.")}
                 </p>
               </div>
 
@@ -305,24 +307,24 @@ export default function WorkflowStepPage({
                 <div className="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
                   <div className="flex items-center gap-2 text-sm font-black text-emerald-900">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    <span>Safe Home-Care Steps</span>
+                    <span>{tx("Safe Home-Care Steps")}</span>
                   </div>
                   <ul className="text-xs text-slate-700 space-y-1.5 list-disc pl-4 font-medium">
-                    <li>Rest in a quiet, dimly lit room with a cool compress if light-sensitive.</li>
-                    <li>Maintain steady oral hydration (ORS or plain water) in small sips.</li>
-                    <li>Track symptom frequency and triggers until your consultation.</li>
+                    <li>{tx("Rest in a quiet, dimly lit room with a cool compress if light-sensitive.")}</li>
+                    <li>{tx("Maintain steady oral hydration (ORS or plain water) in small sips.")}</li>
+                    <li>{tx("Track symptom frequency and triggers until your consultation.")}</li>
                   </ul>
                 </div>
 
                 <div className="p-5 rounded-2xl bg-rose-50/60 border border-rose-200 space-y-2.5">
                   <div className="flex items-center gap-2 text-sm font-black text-rose-900">
                     <XCircle className="w-4 h-4 text-rose-600" />
-                    <span>What NOT To Do</span>
+                    <span>{tx("What NOT To Do")}</span>
                   </div>
                   <ul className="text-xs text-slate-700 space-y-1.5 list-disc pl-4 font-medium">
-                    <li>Do not take repeated over-the-counter painkillers without checking blood pressure.</li>
-                    <li>Do not ignore sudden neurological red flags (vision loss, weakness, confusion).</li>
-                    <li>Do not start leftover antibiotics or prescription drugs without medical review.</li>
+                    <li>{tx("Do not take repeated over-the-counter painkillers without checking blood pressure.")}</li>
+                    <li>{tx("Do not ignore sudden neurological red flags (vision loss, weakness, confusion).")}</li>
+                    <li>{tx("Do not start leftover antibiotics or prescription drugs without medical review.")}</li>
                   </ul>
                 </div>
               </div>
@@ -332,10 +334,10 @@ export default function WorkflowStepPage({
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-2 text-sm font-black text-slate-900">
                     <ClipboardList className="w-4 h-4 text-[#059669]" />
-                    <span>Interactive Doctor Visit Preparation Checklist</span>
+                    <span>{tx("Interactive Doctor Visit Preparation Checklist")}</span>
                   </div>
                   <span className="text-[11px] font-bold text-[#059669]">
-                    {checklist.filter((c) => c.checked).length} / {checklist.length} ready
+                    {checklist.filter((c) => c.checked).length} / {checklist.length} {tx("ready")}
                   </span>
                 </div>
                 <div className="space-y-2">
@@ -355,7 +357,7 @@ export default function WorkflowStepPage({
                           item.checked ? 'line-through text-slate-400' : 'text-slate-800'
                         }`}
                       >
-                        {item.label}
+                        {tx(item.label)}
                       </span>
                     </label>
                   ))}
@@ -368,14 +370,14 @@ export default function WorkflowStepPage({
           <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
               <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-              <span>Educational clinical guidance only — not a medical diagnosis.</span>
+              <span>{tx("Educational clinical guidance only — not a medical diagnosis.")}</span>
             </div>
             <button
               type="button"
               onClick={goToCategories}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-black shadow-sm transition-all cursor-pointer"
             >
-              <span>Try Live Symptom Categories</span>
+              <span>{tx("Try Live Symptom Categories")}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

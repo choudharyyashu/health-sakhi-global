@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { trackEvent } from './utils/analytics';
 import Header from './components/Header';
 import Hero from './components/Hero';
-import HealthSakhiSections from './components/HealthSakhiSections';
+import HealthSakhiSections, { FounderMessageCard } from './components/HealthSakhiSections';
+import AppPreview from './components/AppPreview';
 import DPDPSection from './components/DPDPSection';
 import FeedbackCard from './components/FeedbackCard';
 import DisclaimerModal from './components/DisclaimerModal';
@@ -354,8 +355,9 @@ function MainRouter() {
       {/* 1. Header / Navigation Bar matching reference Image 1 */}
       <Header onNavigate={navigate} />
 
-      {/* Main Page Layout */}
-      <main>
+      {/* Main Page Layout: website, with the app preview beside it on desktop and below it on smaller screens */}
+      <main className="xl:grid xl:grid-cols-[minmax(0,1fr)_378px] xl:items-start">
+        <div className="min-w-0">
         {/* 1. HealthSakhi V4 Hero + Primary Symptom Chat & Categories */}
         <Hero
           onOpenDisclaimer={() => setShowDisclaimer(true)}
@@ -368,6 +370,20 @@ function MainRouter() {
         />
         {/* HealthSakhi v4 layout: Explore tiles, life stages, founder audio & founder strip */}
         <HealthSakhiSections onSelectCategory={handleSelectCategory} />
+        </div>
+        <div className="px-3 py-6 xl:px-4 xl:pt-4 xl:pb-4 xl:sticky xl:top-[136px] space-y-4">
+          <FounderMessageCard />
+          <AppPreview
+            onSelectCategory={handleSelectCategory}
+            onNavigate={navigate}
+            onOpenPolicies={(id) => navigate(id ? `/policies/${id}` : '/policies')}
+            onSearch={(text) => {
+              setInitialSymptom(text || '');
+              setInitialCategory(null);
+              navigate('/category/symptoms');
+            }}
+          />
+        </div>
       </main>
 
       {/* 12. Footer Integration */}

@@ -24,7 +24,7 @@ const soft = 'var(--theme-soft-bg, #eaf6f2)';
 const line = 'var(--theme-border, #b5d6ce)';
 
 export default function Footer({ onOpenDisclaimer, onOpenAgeGate, onOpenPrivacyCentre, onOpenPolicies, onNavigate }) {
-  const { currentLang, setLanguage, supportedLanguages, t } = useLanguage();
+  const { currentLang, setLanguage, supportedLanguages, t, tx } = useLanguage();
   const [emergencyNumber, setEmergencyNumber] = useState('112');
 
   const handleScrollTo = (e, targetId) => {
@@ -107,7 +107,7 @@ export default function Footer({ onOpenDisclaimer, onOpenAgeGate, onOpenPrivacyC
                 <span style={{ color: deep }} className="text-2xl font-semibold tracking-[-0.8px] leading-none">
                   {BRAND_NAME}
                 </span>
-                <small className="text-[11px] font-medium text-slate-700 mt-1">{BRAND_TAGLINE}</small>
+                <small className="text-[11px] font-medium text-slate-700 mt-1">{tx(BRAND_TAGLINE)}</small>
               </span>
             </button>
 
@@ -119,10 +119,10 @@ export default function Footer({ onOpenDisclaimer, onOpenAgeGate, onOpenPrivacyC
             <div style={{ borderColor: line }} className="p-3 rounded-xl bg-white/80 border space-y-1">
               <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
                 <ShieldCheck className="w-4 h-4" style={{ color: primary }} />
-                <span>{t('footer', 'clinicalEditor', 'Clinical Editor:')} {FOUNDER_INFO.name}</span>
+                <span>{t('footer', 'clinicalEditor', 'Clinical Editor:')} {tx(FOUNDER_INFO.name)}</span>
               </div>
               <p className="text-[11px] text-slate-500">
-                {FOUNDER_INFO.credentials} • {FOUNDER_INFO.experience}
+                {tx(FOUNDER_INFO.credentials)} • {tx(FOUNDER_INFO.experience)}
               </p>
             </div>
 
@@ -172,7 +172,7 @@ export default function Footer({ onOpenDisclaimer, onOpenAgeGate, onOpenPrivacyC
                   onClick={() => (onOpenPrivacyCentre ? onOpenPrivacyCentre() : handleScrollTo(null, 'privacy-dpdp'))}
                   className={linkClass}
                 >
-                  My Privacy Centre (Data Rights)
+                  {tx("My Privacy Centre (Data Rights)")}
                 </button>
               </li>
               <li>
@@ -181,7 +181,7 @@ export default function Footer({ onOpenDisclaimer, onOpenAgeGate, onOpenPrivacyC
                   onClick={() => (onOpenPolicies ? onOpenPolicies('privacy-policy') : onNavigate && onNavigate('/policies'))}
                   className={linkClass}
                 >
-                  Privacy, Terms & 15 Policies
+                  {tx("Privacy, Terms & 15 Policies")}
                 </button>
               </li>
               <li>
@@ -262,7 +262,7 @@ export default function Footer({ onOpenDisclaimer, onOpenAgeGate, onOpenPrivacyC
                     className="flex-1 min-w-0 text-[11px] rounded-md border bg-white px-1.5 py-1 text-slate-800"
                   >
                     {EMERGENCY_NUMBERS.map((n) => (
-                      <option key={n.value} value={n.value}>{n.label}</option>
+                      <option key={n.value} value={n.value}>{tx(n.label)}</option>
                     ))}
                   </select>
                 </label>
@@ -281,10 +281,10 @@ export default function Footer({ onOpenDisclaimer, onOpenAgeGate, onOpenPrivacyC
         {/* Bottom Sub-footer */}
         <div className="pt-7 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="text-center lg:text-left">
-            © {new Date().getFullYear()} {BRAND_NAME}. {t('footer', 'allRightsReserved', 'All rights reserved.')} · {FOUNDER_INFO.name || BRAND.founderCredit}
+            © {new Date().getFullYear()} {BRAND_NAME}. {t('footer', 'allRightsReserved', 'All rights reserved.')} · {tx(FOUNDER_INFO.name) || BRAND.founderCredit}
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-6 text-center sm:text-left">
-            <span>{COMPANY_INFO.compliance}</span>
+            <span>{tx(COMPANY_INFO.compliance)}</span>
             <span>{t('footer', 'madeWith', 'Made with')} <Heart className="w-3.5 h-3.5 text-rose-500 inline fill-rose-500" /> {t('footer', 'forIndia', 'for India & the World')}</span>
           </div>
         </div>

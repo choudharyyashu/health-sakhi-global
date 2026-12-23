@@ -40,6 +40,7 @@ import {
 } from '../../data/healthKnowledgeBase';
 import { getCategoryChatConfig } from '../../data/categoryChatConfigs';
 import { useLanguage } from '../../context/LanguageContext';
+import { toEnglish } from '../../i18n/textLookup';
 
 export default function FloatingHealthChatbot({
   user,
@@ -55,7 +56,7 @@ export default function FloatingHealthChatbot({
   externalPrompt = null,
   onSaveReport = null
 }) {
-  const { currentLang, t } = useLanguage();
+  const { currentLang, t, tx, tf, txd } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
@@ -89,16 +90,20 @@ export default function FloatingHealthChatbot({
   const [isListening, setIsListening] = useState(false);
   const [showUploadMenu, setShowUploadMenu] = useState(false);
   const [savedReportIds, setSavedReportIds] = useState({});
-  const categoryTitle = activeCategory?.title || activeCategory?.name;
-  const categoryConfig = getCategoryChatConfig(activeCategory?.id);
+  const categoryTitle = tx(activeCategory?.title || activeCategory?.name);
+  const categoryConfig = txd(getCategoryChatConfig(activeCategory?.id));
 
   const buildWelcomeText = () => {
-    const firstName = user?.name ? user.name.split(' ')[0] : 'there';
+    const firstName = user?.name ? user.name.split(' ')[0] : tx('there');
     if (categoryConfig?.welcomePrefix) {
-      return `Hello ${firstName}! 👋 ${categoryConfig.welcomePrefix}`;
+      return tf('Hello {name}! 👋 {text}', { name: firstName, text: categoryConfig.welcomePrefix });
     }
     if (categoryTitle) {
-      return `Hello ${firstName}! 👋 Welcome to **${categoryTitle}**. ${activeCategory?.desc || activeCategory?.description || ''} Ask any question or tap a topic below for instant, clinically grounded guidance supervised by Dr. Pratap Madhukar.`;
+      return tf('Hello {name}! 👋 Welcome to **{title}**. {desc} Ask any question or tap a topic below for instant, clinically grounded guidance supervised by Dr. Pratap Madhukar.', {
+        name: firstName,
+        title: categoryTitle,
+        desc: tx(activeCategory?.desc || activeCategory?.description || ''),
+      });
     }
     return t('chat', 'welcome', `Hello ${firstName}! 👋 I am Dr. Pratap Madhukar. Tell me what you're experiencing or ask any health question, and I'll walk you through safe, clinically grounded guidance.`);
   };
@@ -275,7 +280,7 @@ export default function FloatingHealthChatbot({
 
   const handleVoiceInput = () => {
     if (!SpeechRecognition) {
-      alert('Voice dictation is not supported in this browser. Please type your query.');
+      alert(tx("Voice dictation is not supported in this browser. Please type your query."));
       return;
     }
 
@@ -322,7 +327,7 @@ export default function FloatingHealthChatbot({
     if (file) {
       const isAllowed = file.type.startsWith('image/') || file.name.match(/\.(pdf|docx?|txt)$/i);
       if (!isAllowed) {
-        alert('Only images (JPG, PNG, WebP) and documents (PDF, DOC, DOCX, TXT) are allowed.');
+        alert(tx("Only images (JPG, PNG, WebP) and documents (PDF, DOC, DOCX, TXT) are allowed."));
         return;
       }
       setAttachedFile(file);
@@ -333,10 +338,10 @@ export default function FloatingHealthChatbot({
   const handleWhatsAppShare = () => {
     const conversation = messages
       .slice(-4)
-      .map(m => `${m.sender === 'ai' ? 'HealthSakhi Clinical Assistant' : 'User'}: ${m.text}`)
+      .map(m => `${m.sender === 'ai' ? tx('HealthSakhi Clinical Assistant') : tx('User')}: ${m.text}`)
       .join('\n\n');
 
-    const shareText = `*HealthSakhi — Clinical Guidance Summary*\n\n${conversation}\n\n_Note: For health education only. WhatsApp is not an emergency service._`;
+    const shareText = `*${tx('HealthSakhi — Clinical Guidance Summary')}*\n\n${conversation}\n\n_${tx('Note: For health education only. WhatsApp is not an emergency service.')}_`;
     trackEvent('share_initiated', import.meta.env);
     setWhatsappPreviewText(shareText);
   };
@@ -348,7 +353,7 @@ export default function FloatingHealthChatbot({
     if (!popup && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: 'HealthSakhi — Clinical Guidance Summary',
+          title: tx('HealthSakhi — Clinical Guidance Summary'),
           text: whatsappPreviewText,
         });
       } catch {
@@ -362,7 +367,7 @@ export default function FloatingHealthChatbot({
     if (!whatsappPreviewText || typeof navigator === 'undefined' || typeof navigator.share !== 'function') return;
     try {
       await navigator.share({
-        title: 'HealthSakhi — Clinical Guidance Summary',
+        title: tx('HealthSakhi — Clinical Guidance Summary'),
         text: whatsappPreviewText,
       });
       setWhatsappPreviewText(null);
@@ -399,7 +404,7 @@ export default function FloatingHealthChatbot({
 
   // Quick prompt suggestions dynamically translated or tailored to active button
   const quickPrompts = customQuickPrompts && customQuickPrompts.length > 0
-    ? customQuickPrompts
+    ? customQuickPrompts.map(tx)
     : categoryConfig?.quickPrompts && categoryConfig.quickPrompts.length > 0
       ? categoryConfig.quickPrompts
       : [
@@ -423,7 +428,7 @@ export default function FloatingHealthChatbot({
     const isEmergency = detectEmergencyRedFlags(text);
     const unavailableMessages = {
       EN: "Our clinical assistant is currently experiencing high demand and couldn't complete this response right away. Please try again in a moment, or explore our verified Health Cards below.\n\nIf you are experiencing severe or urgent symptoms (such as chest pain, difficulty breathing, or sudden weakness), please seek immediate medical care or call local emergency services.",
-      HI: 'लाइव AI सेवा अभी अस्थायी रूप से उपलब्ध नहीं है। कृपया थोड़ी देर बाद अपना प्रश्न फिर से भेजें।',
+      HI: 'लाइव AI सेवा अभी अस्थायी रूप से उपलब्ध नहीं है। कृपया थोड़ी देर बाद अपना प्रश्न फिर से भेजें।\n\nयदि आपको गंभीर लक्षण हैं (जैसे सीने में दर्द, सांस लेने में तकलीफ या अचानक कमज़ोरी), तो तुरंत चिकित्सा सहायता लें या 108 / 112 पर कॉल करें।',
       MR: 'थेट AI सेवा सध्या तात्पुरती उपलब्ध नाही. कृपया थोड्या वेळाने तुमचा प्रश्न पुन्हा पाठवा.',
       GU: 'લાઇવ AI સેવા હાલમાં અસ્થાયી રૂપે ઉપલબ્ધ નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.',
       BN: 'লাইভ AI পরিষেবাটি সাময়িকভাবে উপলব্ধ নয়। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।',
@@ -439,7 +444,7 @@ export default function FloatingHealthChatbot({
     };
 
     if (currentAttachment) {
-      return `${unavailableMessages[currentLang] || unavailableMessages.EN} File attachments ("${currentAttachment.name}") are not yet analyzed by live AI.`;
+      return `${unavailableMessages[currentLang] || unavailableMessages.EN} ${tf('File attachments ("{name}") are not yet analyzed by live AI.', { name: currentAttachment.name })}`;
     }
 
     const baseMsg = unavailableMessages[currentLang] || unavailableMessages.EN;
@@ -452,7 +457,7 @@ export default function FloatingHealthChatbot({
 
     let messageText = text;
     if (attachedFile && !text) {
-      messageText = `Uploaded ${attachedFile.type.startsWith('image/') ? 'clinical image' : 'medical document'}: ${attachedFile.name}`;
+      messageText = tf(attachedFile.type.startsWith('image/') ? 'Uploaded clinical image: {name}' : 'Uploaded medical document: {name}', { name: attachedFile.name });
     }
 
     const currentAttachment = attachedFile;
@@ -473,14 +478,20 @@ export default function FloatingHealthChatbot({
     setInputMessage('');
     setAttachedFile(null);
 
-    const redFlagType = checkRedFlag(messageText);
-    const draftEval = redFlagType ? null : evaluateDraftEmergencyRules(messageText);
+    // Suggested questions shown in another language also carry their English meaning,
+    // so red-flag checks and the English medical documents work the same way.
+    const englishText = toEnglish(messageText);
+    const apiText = text && englishText !== messageText ? `${text}\n(${englishText})` : text;
+
+    const redFlagType = checkRedFlag(messageText) || checkRedFlag(englishText);
+    const draftFirst = redFlagType ? null : evaluateDraftEmergencyRules(messageText);
+    const draftEval = redFlagType || draftFirst?.matched ? draftFirst : evaluateDraftEmergencyRules(englishText);
     const effectiveEmergencyType = redFlagType || (draftEval?.matched ? draftEval.categoryId : null);
     const countryCode = detectCountry();
     const countryEmergency = EMERGENCY[countryCode] || EMERGENCY.DEFAULT;
     const emergencyNumberText = countryEmergency.main
-      ? `Call ${countryEmergency.ambulance && countryEmergency.ambulance !== countryEmergency.main ? `${countryEmergency.ambulance} / ${countryEmergency.main}` : countryEmergency.main} now`
-      : 'Call your local emergency number or go to the nearest emergency department immediately';
+      ? tf('Call {numbers} now', { numbers: countryEmergency.ambulance && countryEmergency.ambulance !== countryEmergency.main ? `${countryEmergency.ambulance} / ${countryEmergency.main}` : countryEmergency.main })
+      : tx('Call your local emergency number or go to the nearest emergency department immediately');
 
     if (effectiveEmergencyType === 'selfharm' || effectiveEmergencyType === 'self_harm') {
       const crisisMsg = {
@@ -488,7 +499,7 @@ export default function FloatingHealthChatbot({
         sender: 'ai',
         isEmergency: true,
         urgency: 'RED',
-        text: `**This could be an emergency — Immediate Support Available**\n\nYou do not have to go through this alone. Please reach out to a trusted person or contact emergency/crisis support right now.\n\n• ${emergencyNumberText}.${countryEmergency.mental ? `\n• Mental health support: ${countryEmergency.mental}` : ''}`,
+        text: `${tf('**This could be an emergency — Immediate Support Available**\n\nYou do not have to go through this alone. Please reach out to a trusted person or contact emergency/crisis support right now.\n\n• {call}.', { call: emergencyNumberText })}${countryEmergency.mental ? `\n• ${tf('Mental health support: {number}', { number: countryEmergency.mental })}` : ''}`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
       setMessages(prev => [...prev, crisisMsg]);
@@ -502,7 +513,7 @@ export default function FloatingHealthChatbot({
         sender: 'ai',
         isEmergency: true,
         urgency: 'RED',
-        text: `**This could be an emergency**\n\nYour message mentions possible ${label} warning symptoms. ${emergencyNumberText}. Do not drive yourself.`,
+        text: tf('**This could be an emergency**\n\nYour message mentions possible {label} warning symptoms. {call}. Do not drive yourself.', { label: tx(label), call: emergencyNumberText }),
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
       setMessages(prev => [...prev, instantEmergencyMsg]);
@@ -518,7 +529,7 @@ export default function FloatingHealthChatbot({
       try {
         const fd = new FormData();
         fd.append('file', currentAttachment);
-        fd.append('message', text || `Please explain this attached report (${currentAttachment.name}).`);
+        fd.append('message', apiText || tf('Please explain this attached report ({name}).', { name: currentAttachment.name }));
         fd.append('language', currentLang || 'EN');
         fd.append('category', activeCategory?.id || 'symptoms');
         fd.append('history', JSON.stringify(recentHistory));
@@ -543,7 +554,7 @@ export default function FloatingHealthChatbot({
         setMessages(prev => [...prev, {
           id: (Date.now() + 1).toString(),
           sender: 'ai',
-          text: err?.message || 'Unable to analyze attachment right now.',
+          text: err?.message || tx('Unable to analyze attachment right now.'),
           urgency: detectEmergencyRedFlags(text) ? 'RED' : null,
           sources: [],
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -563,9 +574,9 @@ export default function FloatingHealthChatbot({
           headers: { 'Content-Type': 'application/json' },
           signal: controller.signal,
           body: JSON.stringify({
-            message: text,
+            message: apiText,
             language: currentLang || 'EN',
-            category: activeCategory?.title || activeCategory?.id || 'symptoms',
+            category: toEnglish(activeCategory?.title) || activeCategory?.id || 'symptoms',
             history: recentHistory
           })
         });
@@ -606,13 +617,13 @@ export default function FloatingHealthChatbot({
       }]);
     } catch {
       trackEvent('chat_unavailable', import.meta.env);
-      const isEmergency = Boolean(redFlagType) || detectEmergencyRedFlags(text);
+      const isEmergency = Boolean(redFlagType) || detectEmergencyRedFlags(englishText || text);
       setMessages(prev => [...prev, {
         id: (Date.now() + 1).toString(),
         sender: 'ai',
         isServiceUnavailable: true,
         retryText: text,
-        text: buildUnavailableReply(text, null),
+        text: buildUnavailableReply(englishText || text, null),
         urgency: isEmergency ? 'YELLOW' : null,
         sources: [],
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -635,7 +646,7 @@ export default function FloatingHealthChatbot({
         id: 'welcome-reset',
         sender: 'ai',
         timestamp: 'Just now',
-        text: 'Chat cleared! Feel free to ask any health question or describe new symptoms.',
+        text: tx('Chat cleared! Feel free to ask any health question or describe new symptoms.'),
         urgency: null
       }
     ]);
@@ -695,35 +706,35 @@ export default function FloatingHealthChatbot({
                   <div className={`flex items-center justify-between gap-2 pb-2 mb-2 flex-wrap border-b ${isDarkBoard ? 'border-emerald-900/10' : 'border-slate-100'
                     }`}>
                     <span className="text-[11px] font-black text-[#059669] uppercase tracking-wider">
-                      HealthSakhi Clinical Assistant
+                      {tx("HealthSakhi Clinical Assistant")}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => navigator.clipboard?.writeText(msg.text || '')}
                         className="min-h-[36px] sm:min-h-[28px] text-[11px] font-semibold px-2.5 py-1 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-                        title="Copy clinical response"
+                        title={tx("Copy clinical response")}
                       >
-                        Copy
+                        {tx("Copy")}
                       </button>
                     {msg.urgency && (
                       <div>
                         {msg.urgency === 'RED' && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-300 text-[10.5px] font-black">
                             <AlertCircle className="w-3 h-3 text-rose-600" />
-                            RED ALERT • Immediate Emergency Care
+                            {tx("RED ALERT • Immediate Emergency Care")}
                           </span>
                         )}
                         {msg.urgency === 'YELLOW' && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-[10.5px] font-black">
                             <AlertTriangle className="w-3 h-3 text-amber-600" />
-                            YELLOW CAUTION • Consult Doctor (24–48h)
+                            {tx("YELLOW CAUTION • Consult Doctor (24–48h)")}
                           </span>
                         )}
                         {msg.urgency === 'GREEN' && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10.5px] font-black">
                             <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                            GREEN NORMAL • Home Care & Monitoring
+                            {tx("GREEN NORMAL • Home Care & Monitoring")}
                           </span>
                         )}
                       </div>
@@ -739,7 +750,7 @@ export default function FloatingHealthChatbot({
                     <div className="truncate flex-1 text-left">
                       <div className="font-semibold truncate text-[11px]">{msg.attachment.name}</div>
                       <div className="text-[9.5px] text-emerald-200/80">
-                        {(msg.attachment.size / 1024).toFixed(1)} KB • Medical Document / Image
+                        {(msg.attachment.size / 1024).toFixed(1)} {tx("KB • Medical Document / Image")}
                       </div>
                     </div>
                   </div>
@@ -761,7 +772,7 @@ export default function FloatingHealthChatbot({
                           {sections.map((sec, sIdx) => (
                             <div key={sIdx} className="p-2.5 rounded-xl bg-slate-50/80 border border-slate-200/80">
                               <div className="text-[11px] font-black uppercase tracking-wide text-[#059669] mb-1">
-                                {sec.title}
+                                {tx(sec.title)}
                               </div>
                               <div>{renderFormattedText(sec.body)}</div>
                             </div>
@@ -780,11 +791,11 @@ export default function FloatingHealthChatbot({
                   <details className={`mt-3 pt-2.5 border-t text-[10.5px] ${isDarkBoard ? 'border-emerald-900/10 text-slate-600' : 'border-slate-100 text-slate-600'}`}>
                     <summary className="flex items-center gap-1.5 cursor-pointer font-semibold text-[#059669] select-none">
                       <ShieldCheck className="w-3.5 h-3.5 text-[#059669] shrink-0" />
-                      <span>Sources &amp; References ({msg.sources.length})</span>
+                      <span>{tx("Sources & References (")}{msg.sources.length})</span>
                     </summary>
                     <ul className="mt-1.5 pl-5 list-disc space-y-0.5 text-[10px] text-slate-600">
                       {msg.sources.map((s, sIdx) => (
-                        <li key={sIdx}>{typeof s === 'string' ? s : s?.title || s?.institution || 'Clinical Reference'}</li>
+                        <li key={sIdx}>{typeof s === 'string' ? tx(s) : tx(s?.title) || s?.institution || tx("Clinical Reference")}</li>
                       ))}
                     </ul>
                   </details>
@@ -801,7 +812,7 @@ export default function FloatingHealthChatbot({
                       }}
                       className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer"
                     >
-                      Browse Symptom Cards
+                      {tx("Browse Symptom Cards")}
                     </button>
                     {msg.retryText && (
                       <button
@@ -809,7 +820,7 @@ export default function FloatingHealthChatbot({
                         onClick={() => handleSend(msg.retryText)}
                         className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition-colors cursor-pointer"
                       >
-                        Try Again
+                        {tx("Try Again")}
                       </button>
                     )}
                     <button
@@ -817,7 +828,7 @@ export default function FloatingHealthChatbot({
                       onClick={handleWhatsAppShare}
                       className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-[#059669] hover:bg-emerald-50 transition-colors cursor-pointer"
                     >
-                      Share on WhatsApp
+                      {tx("Share on WhatsApp")}
                     </button>
                   </div>
                 )}
@@ -831,7 +842,7 @@ export default function FloatingHealthChatbot({
                         onClick={() => handleSend(q)}
                         className="text-left text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#EDF5F1] hover:bg-emerald-100 text-[#064E3B] border border-emerald-200/80 transition-colors cursor-pointer"
                       >
-                        {q}
+                        {tx(q)}
                       </button>
                     ))}
                   </div>
@@ -851,8 +862,8 @@ export default function FloatingHealthChatbot({
                           id: `rep-${Date.now()}`,
                           title: prevUser?.text
                             ? (prevUser.text.length > 48 ? `${prevUser.text.slice(0, 48)}...` : prevUser.text)
-                            : `${categoryTitle || 'Clinical'} Guidance Summary`,
-                          category: categoryTitle || 'General Guidance',
+                            : tf('{title} Guidance Summary', { title: categoryTitle || tx('Clinical') }),
+                          category: categoryTitle || tx('General Guidance'),
                           urgency: msg.isEmergency ? 'RED' : 'GREEN',
                           date: new Date().toISOString(),
                           summary: msg.text,
@@ -867,7 +878,7 @@ export default function FloatingHealthChatbot({
                           : 'bg-slate-100 hover:bg-[#EBF5F0] text-slate-600 hover:text-[#059669] border border-slate-200'
                       }`}
                     >
-                      {savedReportIds[msg.id] ? 'Saved to Library' : 'Save to Library'}
+                      {savedReportIds[msg.id] ? tx("Saved to Library") : tx("Save to Library")}
                     </button>
                   </div>
                 )}
@@ -875,7 +886,7 @@ export default function FloatingHealthChatbot({
             </div>
 
             <span className="text-[9.5px] mt-1 px-10 text-slate-400">
-              {msg.timestamp}
+              {tx(msg.timestamp)}
             </span>
           </div>
         );
@@ -914,7 +925,7 @@ export default function FloatingHealthChatbot({
               : 'bg-[#F2F8F5] hover:bg-[#EBF5F0] text-[#059669] hover:text-[#047857] border-emerald-200/80'
               }`}
           >
-            {q}
+            {tx(q)}
           </button>
         ))}
       </div>
@@ -946,7 +957,7 @@ export default function FloatingHealthChatbot({
             type="button"
             onClick={() => setAttachedFile(null)}
             className="p-0.5 rounded-full hover:bg-emerald-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
-            title="Remove attachment"
+            title={tx("Remove attachment")}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -972,7 +983,7 @@ export default function FloatingHealthChatbot({
               ? 'bg-emerald-100 text-[#059669] ring-1 ring-[#059669]'
               : 'text-slate-500 hover:text-[#059669] hover:bg-emerald-50'
               }`}
-            title="Upload medical report or image"
+            title={tx("Upload medical report or image")}
           >
             <Paperclip className="w-4 h-4" />
           </button>
@@ -1073,7 +1084,7 @@ export default function FloatingHealthChatbot({
             ? 'text-rose-600 bg-rose-50 animate-pulse ring-1 ring-rose-400'
             : 'text-slate-500 hover:text-[#059669] hover:bg-emerald-50'
             }`}
-          title={isListening ? "Listening... Click to stop" : "Voice search / speak query"}
+          title={isListening ? tx("Listening... Click to stop") : tx("Voice search / speak query")}
         >
           <Mic className={`w-4 h-4 ${isListening ? 'animate-bounce text-rose-600' : ''}`} />
         </button>
@@ -1086,7 +1097,7 @@ export default function FloatingHealthChatbot({
           onChange={(e) => setInputMessage(e.target.value)}
           onFocus={() => { if (typeof window !== 'undefined' && window.innerWidth < 768) setIsMaximized(true); }}
           onKeyDown={handleKeyDown}
-          placeholder={isListening ? "Listening... Speak now..." : t('chat', 'placeholder', "Consult Dr. Pratap: Describe your symptom or health question...")}
+          placeholder={isListening ? tx("Listening... Speak now...") : t('chat', 'placeholder', "Consult Dr. Pratap: Describe your symptom or health question...")}
           className="flex-1 min-w-0 bg-transparent px-1.5 sm:px-2 py-1 text-xs text-slate-900 placeholder-slate-400 focus:outline-none"
         />
 
@@ -1095,7 +1106,7 @@ export default function FloatingHealthChatbot({
           type="button"
           onClick={handleWhatsAppShare}
           className="inline-flex p-1.5 rounded-lg text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer shrink-0"
-          title="Share consultation to WhatsApp"
+          title={tx("Share consultation to WhatsApp")}
         >
           <WhatsAppIcon className="w-4 h-4" />
         </button>
@@ -1105,7 +1116,7 @@ export default function FloatingHealthChatbot({
           type="submit"
           disabled={(!inputMessage.trim() && !attachedFile) || isTyping}
           className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] disabled:opacity-40 text-white font-bold text-xs flex items-center gap-1 transition-all cursor-pointer shrink-0 shadow-xs"
-          title="Send message"
+          title={tx("Send message")}
         >
           <span className="inline">{t('chat', 'sendBtn', 'Send')}</span>
           <Send className="w-3.5 h-3.5" />
@@ -1129,13 +1140,13 @@ export default function FloatingHealthChatbot({
           <div className="px-4 py-3 bg-slate-800 text-white flex items-center justify-between border-b border-white/10">
             <div className="flex items-center gap-2">
               <Camera className="w-4 h-4 text-emerald-400" />
-              <span className="text-xs font-bold">Scan Prescription / Medical Document</span>
+              <span className="text-xs font-bold">{tx("Scan Prescription / Medical Document")}</span>
             </div>
             <button
               type="button"
               onClick={stopCamera}
               className="p-1 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition-colors cursor-pointer"
-              title="Close camera"
+              title={tx("Close camera")}
             >
               <X className="w-4 h-4" />
             </button>
@@ -1154,7 +1165,7 @@ export default function FloatingHealthChatbot({
             {/* Framing Box */}
             <div className="absolute inset-6 border-2 border-dashed border-emerald-400/70 rounded-2xl pointer-events-none flex items-end justify-center pb-2">
               <span className="text-[10px] text-white/90 bg-black/60 px-2.5 py-0.5 rounded-full backdrop-blur-xs font-medium">
-                Align prescription or report in frame
+                {tx("Align prescription or report in frame")}
               </span>
             </div>
           </div>
@@ -1166,7 +1177,7 @@ export default function FloatingHealthChatbot({
               onClick={stopCamera}
               className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer"
             >
-              Cancel
+              {tx("Cancel")}
             </button>
 
             {/* Circular Shutter Button */}
@@ -1174,7 +1185,7 @@ export default function FloatingHealthChatbot({
               type="button"
               onClick={capturePhoto}
               className="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 border-4 border-white flex items-center justify-center shadow-lg active:scale-95 transition-all cursor-pointer group"
-              title="Capture Photo"
+              title={tx("Capture Photo")}
             >
               <Camera className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
             </button>
@@ -1190,9 +1201,9 @@ export default function FloatingHealthChatbot({
                 }
               }}
               className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-medium transition-colors cursor-pointer"
-              title="Open file chooser"
+              title={tx("Open file chooser")}
             >
-              Browse
+              {tx("Browse")}
             </button>
           </div>
         </div>
@@ -1232,8 +1243,8 @@ export default function FloatingHealthChatbot({
               <div className="flex items-center gap-1.5 leading-tight flex-wrap">
                 <h3 className="text-xs font-black tracking-tight truncate">
                   {categoryTitle
-                    ? `Dr. Pratap AI Guidance • ${categoryTitle}`
-                    : 'Dr. Pratap AI Guidance'}
+                    ? `${tx('Dr. Pratap AI Guidance')} • ${categoryTitle}`
+                    : tx("Dr. Pratap AI Guidance")}
                 </h3>
                 <span className="text-[8.5px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/40">
                   {t('chat', 'live', 'Live')}
@@ -1241,8 +1252,8 @@ export default function FloatingHealthChatbot({
               </div>
               <p className="text-[9.5px] text-emerald-200/80 font-medium truncate">
                 {categoryTitle
-                  ? (activeCategory?.desc || activeCategory?.description || 'AI-powered clinical knowledge and decision-support assistant.')
-                  : 'AI-powered clinical knowledge and decision-support assistant.'}
+                  ? (tx(activeCategory?.desc) || tx(activeCategory?.description) || tx("AI-powered clinical knowledge and decision-support assistant."))
+                  : tx("AI-powered clinical knowledge and decision-support assistant.")}
               </p>
             </div>
           </div>
@@ -1252,7 +1263,7 @@ export default function FloatingHealthChatbot({
               type="button"
               onClick={handleClearChat}
               className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-emerald-200 text-[10px] font-semibold border border-white/10 transition-colors cursor-pointer"
-              title="Clear conversation"
+              title={tx("Clear conversation")}
             >
               <RotateCcw className="w-2.5 h-2.5" />
               <span>{t('chat', 'clear', 'Clear')}</span>
@@ -1260,20 +1271,20 @@ export default function FloatingHealthChatbot({
             {onClose ? (
               <button
                 type="button"
-                aria-label="Close Chatboard"
+                aria-label={tx("Close Chatboard")}
                 onClick={() => { setIsMaximized(false); onClose(); }}
                 className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-emerald-100 hover:text-white transition-colors cursor-pointer"
-                title="Close chatboard"
+                title={tx("Close chatboard")}
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             ) : isMaximized ? (
               <button
                 type="button"
-                aria-label="Minimize Chatboard"
+                aria-label={tx("Minimize Chatboard")}
                 onClick={() => setIsMaximized(false)}
                 className="md:hidden p-2 rounded-full bg-white/10 hover:bg-white/20 text-emerald-100 hover:text-white transition-colors cursor-pointer"
-                title="Minimize chat"
+                title={tx("Minimize chat")}
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -1293,7 +1304,7 @@ export default function FloatingHealthChatbot({
         <div className="px-4 py-2.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="text-left">
             <p className="text-[11px] font-bold text-slate-800">
-              Hello! Welcome to HealthSakhi. <span className="font-normal text-slate-600">How would you like to use HealthSakhi?</span>
+              {tx("Hello! Welcome to HealthSakhi.")} <span className="font-normal text-slate-600">{tx("How would you like to use HealthSakhi?")}</span>
             </p>
           </div>
           <div className="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 shrink-0 self-start sm:self-auto">
@@ -1306,7 +1317,7 @@ export default function FloatingHealthChatbot({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Patient
+              {tx("Patient")}
             </button>
             <button
               type="button"
@@ -1317,7 +1328,7 @@ export default function FloatingHealthChatbot({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Healthcare Professional
+              {tx("Healthcare Professional")}
             </button>
           </div>
         </div>
@@ -1330,28 +1341,28 @@ export default function FloatingHealthChatbot({
                   {
                     label: 'Clinical Summary',
                     onClick: () => {
-                      setInputMessage('Please provide a structured clinical summary (Key Findings, Differential Considerations, Missing Info, Next Steps) for: ');
+                      setInputMessage(tx('Please provide a structured clinical summary (Key Findings, Differential Considerations, Missing Info, Next Steps) for: '));
                       inputRef.current?.focus();
                     },
                   },
                   {
                     label: 'Differential Considerations',
                     onClick: () => {
-                      setInputMessage('List possible differential diagnoses and red flags to rule out for: ');
+                      setInputMessage(tx('List possible differential diagnoses and red flags to rule out for: '));
                       inputRef.current?.focus();
                     },
                   },
                   {
                     label: 'Search Approved Docs',
                     onClick: () => {
-                      setInputMessage('Search approved clinical documents and cite exact sources/pages for: ');
+                      setInputMessage(tx('Search approved clinical documents and cite exact sources/pages for: '));
                       inputRef.current?.focus();
                     },
                   },
                   {
                     label: 'Export Clinical Note',
                     onClick: () => {
-                      const note = messages.map((m) => `[${m.sender === 'ai' ? 'HealthSakhi Clinical Assistant' : 'Clinician'}] ${m.text}`).join('\n\n');
+                      const note = messages.map((m) => `[${m.sender === 'ai' ? tx('HealthSakhi Clinical Assistant') : tx('Clinician')}] ${m.text}`).join('\n\n');
                       const blob = new Blob([note], { type: 'text/plain;charset=utf-8' });
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement('a');
@@ -1366,7 +1377,7 @@ export default function FloatingHealthChatbot({
                   {
                     label: 'Check Symptoms',
                     onClick: () => {
-                      setInputMessage('I have these symptoms: ');
+                      setInputMessage(tx('I have these symptoms: '));
                       inputRef.current?.focus();
                     },
                   },
@@ -1377,14 +1388,14 @@ export default function FloatingHealthChatbot({
                   {
                     label: 'Explain a Medical Term',
                     onClick: () => {
-                      setInputMessage('Please explain this medical term in simple language: ');
+                      setInputMessage(tx('Please explain this medical term in simple language: '));
                       inputRef.current?.focus();
                     },
                   },
                   {
                     label: 'General Health Info',
                     onClick: () => {
-                      setInputMessage('I have a general health question about: ');
+                      setInputMessage(tx('I have a general health question about: '));
                       inputRef.current?.focus();
                     },
                   },
@@ -1396,7 +1407,7 @@ export default function FloatingHealthChatbot({
                 onClick={action.onClick}
                 className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#EDF5F1] hover:bg-emerald-100 text-[#064E3B] border border-emerald-200/80 transition-colors cursor-pointer"
               >
-                {action.label}
+                {tx(action.label)}
               </button>
             ))}
           </div>
@@ -1476,8 +1487,8 @@ export default function FloatingHealthChatbot({
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           className="group relative flex items-center gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3.5 rounded-full bg-[#059669] hover:bg-[#047857] text-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border border-emerald-400/40"
-          aria-label="Open Health AI Chatbot"
-          title="Open HealthSakhi Assistant"
+          aria-label={tx("Open Health AI Chatbot")}
+          title={tx("Open HealthSakhi Assistant")}
         >
           {/* Animated online ring */}
           <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
@@ -1521,13 +1532,13 @@ export default function FloatingHealthChatbot({
               </div>
               <div className="leading-tight">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs sm:text-sm font-black">HealthSakhi</span>
+                  <span className="text-xs sm:text-sm font-black">{tx("HealthSakhi")}</span>
                   <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/40">
                     {t('chat', 'live', 'Live')}
                   </span>
                 </div>
                 <div className="text-[10px] text-emerald-200/90 font-medium">
-                  Clinically Grounded • Instant Guidance
+                  {tx("Clinically Grounded • Instant Guidance")}
                 </div>
               </div>
             </div>
@@ -1537,7 +1548,7 @@ export default function FloatingHealthChatbot({
                 type="button"
                 onClick={handleClearChat}
                 className="p-1.5 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition-colors cursor-pointer"
-                title="Clear conversation"
+                title={tx("Clear conversation")}
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -1545,7 +1556,7 @@ export default function FloatingHealthChatbot({
                 type="button"
                 onClick={() => { setIsMaximized(false); setIsOpen(false); }}
                 className="p-2 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition-colors cursor-pointer"
-                title="Close chat"
+                title={tx("Close chat")}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1555,8 +1566,8 @@ export default function FloatingHealthChatbot({
           {/* Context Banner */}
           {activeCategory && (
             <div className="px-3.5 py-1.5 bg-[#F2F8F5] border-b border-emerald-100 text-[11px] font-semibold text-[#059669] flex items-center justify-between">
-              <span className="truncate">Active Topic: {activeCategory.name}</span>
-              <span className="text-[9.5px] text-slate-400">Contextual Mode</span>
+              <span className="truncate">{tx("Active Topic:")} {tx(activeCategory.name)}</span>
+              <span className="text-[9.5px] text-slate-400">{tx("Contextual Mode")}</span>
             </div>
           )}
 
@@ -1568,7 +1579,7 @@ export default function FloatingHealthChatbot({
         <div className="px-4 py-2.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="text-left">
             <p className="text-[11px] font-bold text-slate-800">
-              Hello! Welcome to HealthSakhi. <span className="font-normal text-slate-600">How would you like to use HealthSakhi?</span>
+              {tx("Hello! Welcome to HealthSakhi.")} <span className="font-normal text-slate-600">{tx("How would you like to use HealthSakhi?")}</span>
             </p>
           </div>
           <div className="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 shrink-0 self-start sm:self-auto">
@@ -1581,7 +1592,7 @@ export default function FloatingHealthChatbot({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Patient
+              {tx("Patient")}
             </button>
             <button
               type="button"
@@ -1592,7 +1603,7 @@ export default function FloatingHealthChatbot({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Healthcare Professional
+              {tx("Healthcare Professional")}
             </button>
           </div>
         </div>
@@ -1605,28 +1616,28 @@ export default function FloatingHealthChatbot({
                   {
                     label: 'Clinical Summary',
                     onClick: () => {
-                      setInputMessage('Please provide a structured clinical summary (Key Findings, Differential Considerations, Missing Info, Next Steps) for: ');
+                      setInputMessage(tx('Please provide a structured clinical summary (Key Findings, Differential Considerations, Missing Info, Next Steps) for: '));
                       inputRef.current?.focus();
                     },
                   },
                   {
                     label: 'Differential Considerations',
                     onClick: () => {
-                      setInputMessage('List possible differential diagnoses and red flags to rule out for: ');
+                      setInputMessage(tx('List possible differential diagnoses and red flags to rule out for: '));
                       inputRef.current?.focus();
                     },
                   },
                   {
                     label: 'Search Approved Docs',
                     onClick: () => {
-                      setInputMessage('Search approved clinical documents and cite exact sources/pages for: ');
+                      setInputMessage(tx('Search approved clinical documents and cite exact sources/pages for: '));
                       inputRef.current?.focus();
                     },
                   },
                   {
                     label: 'Export Clinical Note',
                     onClick: () => {
-                      const note = messages.map((m) => `[${m.sender === 'ai' ? 'HealthSakhi Clinical Assistant' : 'Clinician'}] ${m.text}`).join('\n\n');
+                      const note = messages.map((m) => `[${m.sender === 'ai' ? tx('HealthSakhi Clinical Assistant') : tx('Clinician')}] ${m.text}`).join('\n\n');
                       const blob = new Blob([note], { type: 'text/plain;charset=utf-8' });
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement('a');
@@ -1641,7 +1652,7 @@ export default function FloatingHealthChatbot({
                   {
                     label: 'Check Symptoms',
                     onClick: () => {
-                      setInputMessage('I have these symptoms: ');
+                      setInputMessage(tx('I have these symptoms: '));
                       inputRef.current?.focus();
                     },
                   },
@@ -1652,14 +1663,14 @@ export default function FloatingHealthChatbot({
                   {
                     label: 'Explain a Medical Term',
                     onClick: () => {
-                      setInputMessage('Please explain this medical term in simple language: ');
+                      setInputMessage(tx('Please explain this medical term in simple language: '));
                       inputRef.current?.focus();
                     },
                   },
                   {
                     label: 'General Health Info',
                     onClick: () => {
-                      setInputMessage('I have a general health question about: ');
+                      setInputMessage(tx('I have a general health question about: '));
                       inputRef.current?.focus();
                     },
                   },
@@ -1671,7 +1682,7 @@ export default function FloatingHealthChatbot({
                 onClick={action.onClick}
                 className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#EDF5F1] hover:bg-emerald-100 text-[#064E3B] border border-emerald-200/80 transition-colors cursor-pointer"
               >
-                {action.label}
+                {tx(action.label)}
               </button>
             ))}
           </div>
@@ -1696,18 +1707,18 @@ export default function FloatingHealthChatbot({
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-slate-900">Share on WhatsApp — Preview</h3>
+              <h3 className="text-sm font-black text-slate-900">{tx("Share on WhatsApp — Preview")}</h3>
               <button
                 type="button"
                 onClick={() => setWhatsappPreviewText(null)}
                 className="text-slate-400 hover:text-slate-700 cursor-pointer"
-                aria-label="Close preview"
+                aria-label={tx("Close preview")}
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <p className="text-[11px] text-slate-600">
-              Review or edit the summary below before sharing. WhatsApp is not an emergency service.
+              {tx("Review or edit the summary below before sharing. WhatsApp is not an emergency service.")}
             </p>
             <textarea
               rows={6}
@@ -1721,7 +1732,7 @@ export default function FloatingHealthChatbot({
                 onClick={() => setWhatsappPreviewText(null)}
                 className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
-                Cancel
+                {tx("Cancel")}
               </button>
               {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
                 <button
@@ -1729,7 +1740,7 @@ export default function FloatingHealthChatbot({
                   onClick={handleNativeShare}
                   className="px-3 py-1.5 rounded-lg border border-emerald-300 text-xs font-bold text-[#059669] hover:bg-emerald-50 cursor-pointer"
                 >
-                  Share via Device
+                  {tx("Share via Device")}
                 </button>
               )}
               <button
@@ -1737,7 +1748,7 @@ export default function FloatingHealthChatbot({
                 onClick={confirmWhatsAppShare}
                 className="px-3.5 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold cursor-pointer"
               >
-                Share on WhatsApp
+                {tx("Share on WhatsApp")}
               </button>
             </div>
           </div>

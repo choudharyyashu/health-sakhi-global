@@ -1,5 +1,6 @@
 import React from 'react';
 import { BRAND } from '../../config/brand';
+import { useLanguage } from '../../context/LanguageContext';
 
 /**
  * CardFooter — HealthSakhi Brand & Medical Content Standard v1.2
@@ -14,19 +15,20 @@ export default function CardFooter({
   locale = 'en',
   className = '',
 }) {
+  const { tx } = useLanguage();
   const isApproved = reviewStatus === 'approved' && Boolean(reviewDate);
   const statusLabel = isApproved ? `Medically reviewed: ${reviewDate}` : 'Review pending';
 
   return (
     <footer className={`mt-4 pt-3 border-t border-slate-200 text-[11px] leading-relaxed text-slate-600 space-y-1 ${className}`}>
       <p className="font-semibold text-[#164E3B]">
-        {BRAND.fullName} · {BRAND.editorialSignature}
+        {tx(BRAND.fullName)} · {tx(BRAND.editorialSignature)}
       </p>
-      <p>Medical content developed under the editorial guidance of Dr. Pratap Madhukar.</p>
-      <p>For health education only. Not a substitute for medical consultation, diagnosis or treatment.</p>
-      <p>In an emergency, call your local emergency number or go to the nearest emergency department.</p>
+      <p>{tx("Medical content developed under the editorial guidance of Dr. Pratap Madhukar.")}</p>
+      <p>{tx("For health education only. Not a substitute for medical consultation, diagnosis or treatment.")}</p>
+      <p>{tx("In an emergency, call your local emergency number or go to the nearest emergency department.")}</p>
       <p className="font-medium text-slate-700">
-        Content ID: {contentId} · Version: {version} · {statusLabel} · Locale: {locale.toUpperCase()}
+        {tx("Content ID:")} {contentId} {tx("· Version:")} {version} · {tx(statusLabel)} {tx("· Locale:")} {locale.toUpperCase()}
       </p>
     </footer>
   );

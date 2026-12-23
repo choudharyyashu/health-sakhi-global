@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { ShieldCheck, AlertTriangle, X } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function PreSearchConsentModal({ isOpen, onConfirm, onCancel, onOpenPolicies }) {
+  const { tx } = useLanguage();
   const [isAdult, setIsAdult] = useState(false);
   const [consentProcessing, setConsentProcessing] = useState(false);
   const [optionalMarketing, setOptionalMarketing] = useState(false);
@@ -16,13 +18,13 @@ export default function PreSearchConsentModal({ isOpen, onConfirm, onCancel, onO
         <div className="px-6 py-4 bg-[#F4F9F6] border-b border-emerald-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-[#2E8B57]" />
-            <h2 className="text-base font-black text-slate-900">Your Privacy Matters</h2>
+            <h2 className="text-base font-black text-slate-900">{tx("Your Privacy Matters")}</h2>
           </div>
           <button
             type="button"
             onClick={onCancel}
             className="p-1.5 rounded-full hover:bg-emerald-100 text-slate-500 cursor-pointer"
-            aria-label="Close Consent Screen"
+            aria-label={tx("Close Consent Screen")}
           >
             <X className="w-4 h-4" />
           </button>
@@ -30,13 +32,13 @@ export default function PreSearchConsentModal({ isOpen, onConfirm, onCancel, onO
 
         <div className="p-6 space-y-4 text-xs sm:text-sm text-slate-700">
           <p className="leading-relaxed">
-            HealthSakhi uses the information you enter to provide <strong>AI-assisted health education</strong>.
+            {tx("HealthSakhi uses the information you enter to provide")} <strong>{tx("AI-assisted health education")}</strong>.
           </p>
 
           <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-2 text-xs">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <span>
-              Please <strong>do not enter your name, Aadhaar number, address, or other identifying information</strong> in your health question.
+              {tx("Please")} <strong>{tx("do not enter your name, Aadhaar number, address, or other identifying information")}</strong> {tx("in your health question.")}
             </span>
           </div>
 
@@ -48,7 +50,7 @@ export default function PreSearchConsentModal({ isOpen, onConfirm, onCancel, onO
                 onChange={(e) => setIsAdult(e.target.checked)}
                 className="mt-0.5 accent-[#2E8B57]"
               />
-              <span>I am 18 years of age or older.</span>
+              <span>{tx("I am 18 years of age or older.")}</span>
             </label>
 
             <label className="flex items-start gap-2.5 cursor-pointer">
@@ -58,7 +60,7 @@ export default function PreSearchConsentModal({ isOpen, onConfirm, onCancel, onO
                 onChange={(e) => setConsentProcessing(e.target.checked)}
                 className="mt-0.5 accent-[#2E8B57]"
               />
-              <span>I consent to the processing of my health question for the stated educational purpose.</span>
+              <span>{tx("I consent to the processing of my health question for the stated educational purpose.")}</span>
             </label>
 
             <label className="flex items-start gap-2.5 cursor-pointer text-slate-500">
@@ -68,7 +70,7 @@ export default function PreSearchConsentModal({ isOpen, onConfirm, onCancel, onO
                 onChange={(e) => setOptionalMarketing(e.target.checked)}
                 className="mt-0.5 accent-[#2E8B57]"
               />
-              <span>(Optional) I would like to receive general health education updates.</span>
+              <span>{tx("(Optional) I would like to receive general health education updates.")}</span>
             </label>
           </div>
 
@@ -80,7 +82,7 @@ export default function PreSearchConsentModal({ isOpen, onConfirm, onCancel, onO
               }}
               className="text-xs font-bold text-[#2E8B57] hover:underline cursor-pointer"
             >
-              Read Privacy Notice & Data Rights
+              {tx("Read Privacy Notice & Data Rights")}
             </button>
 
             <button
@@ -100,7 +102,7 @@ export default function PreSearchConsentModal({ isOpen, onConfirm, onCancel, onO
                   : 'bg-slate-200 text-slate-400 cursor-not-allowed'
               }`}
             >
-              Confirm & Continue
+              {tx("Confirm & Continue")}
             </button>
           </div>
         </div>

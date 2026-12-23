@@ -3,7 +3,7 @@ import { Globe, ChevronDown, Check } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 export default function LanguageSelector({ className = '', align = 'right', compact = false }) {
-  const { currentLang, setLanguage, supportedLanguages } = useLanguage();
+  const { currentLang, setLanguage, supportedLanguages, tx } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
 
@@ -30,7 +30,7 @@ export default function LanguageSelector({ className = '', align = 'right', comp
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-emerald-200/90 dark:border-slate-700 bg-[#F4F9F6] dark:bg-slate-800 text-xs font-bold text-[#059669] dark:text-emerald-300 hover:bg-[#EBF5F0] dark:hover:bg-slate-700 transition-all cursor-pointer shadow-2xs select-none"
         title="Select Language / भाषा चुनें"
-        aria-label="Select Language"
+        aria-label={tx("Select Language")}
       >
         <Globe className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400 shrink-0" />
         <span className="font-semibold text-[11px] sm:text-xs">
@@ -44,7 +44,7 @@ export default function LanguageSelector({ className = '', align = 'right', comp
           className={`absolute ${align === 'left' ? 'left-0' : 'right-0'} mt-1.5 w-48 sm:w-52 bg-white dark:bg-[#0B132B] rounded-2xl shadow-xl border border-emerald-100 dark:border-slate-800 p-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-150`}
         >
           <div className="px-2.5 py-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <span>Language</span>
+            <span>{tx("Language")}</span>
             <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-mono">i18n</span>
           </div>
 

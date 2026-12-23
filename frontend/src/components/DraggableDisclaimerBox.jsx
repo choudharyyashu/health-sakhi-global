@@ -28,7 +28,7 @@ export default function DraggableDisclaimerBox({
   isOpenExternal,
   onCloseExternal
 }) {
-  const { currentLang, t } = useLanguage();
+  const { currentLang, t, tx } = useLanguage();
   const boxRef = useRef(null);
 
   // Expanded / Collapsed state
@@ -218,7 +218,7 @@ export default function DraggableDisclaimerBox({
         }}
         className="fixed left-3 sm:left-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-xl border border-emerald-400/30 transition-transform hover:scale-105 cursor-pointer select-none max-w-[calc(100vw-1.5rem)]"
         style={{ bottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
-        title="Open DPDP Disclaimer"
+        title={tx("Open DPDP Disclaimer")}
       >
         <ShieldCheck className="w-4 h-4 text-emerald-300" />
         <span>{t('draggableDisclaimer', 'pillBtn', 'DPDP Disclaimer')}</span>
@@ -255,7 +255,7 @@ export default function DraggableDisclaimerBox({
             }
           }}
           className={`flex items-center justify-between px-3.5 py-2.5 bg-gradient-to-r from-[#059669] to-[#047857] text-white ${!isExpanded ? 'cursor-pointer' : 'cursor-grab'} active:cursor-grabbing border-b border-emerald-800`}
-          title={!isExpanded ? 'Click to open DPDP terms or drag anywhere' : 'Drag this box anywhere on your screen'}
+          title={!isExpanded ? tx("Click to open DPDP terms or drag anywhere") : tx("Drag this box anywhere on your screen")}
         >
           <div className="flex items-center gap-2">
             <GripVertical className="w-4 h-4 text-emerald-300 shrink-0 opacity-80" />
@@ -280,8 +280,8 @@ export default function DraggableDisclaimerBox({
                 if (!next && onCloseExternal) onCloseExternal();
               }}
               className="p-1 rounded-lg hover:bg-white/15 text-white/90 hover:text-white transition-colors cursor-pointer"
-              title={isExpanded ? 'Collapse' : 'Expand'}
-              aria-label="Toggle details"
+              title={isExpanded ? tx("Collapse") : tx("Expand")}
+              aria-label={tx("Toggle details")}
             >
               {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
             </button>
@@ -294,8 +294,8 @@ export default function DraggableDisclaimerBox({
                 if (onCloseExternal) onCloseExternal();
               }}
               className="p-1 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition-colors cursor-pointer"
-              title="Minimize to pill"
-              aria-label="Minimize"
+              title={tx("Minimize to pill")}
+              aria-label={tx("Minimize")}
             >
               <X className="w-4 h-4" />
             </button>
@@ -315,7 +315,7 @@ export default function DraggableDisclaimerBox({
               }
             }}
             className="p-3 text-xs space-y-2 bg-gradient-to-b from-[#F4F9F6] to-white cursor-pointer hover:from-[#EBF5F0] transition-colors"
-            title="Click to read full DPDP & Clinical Safety terms"
+            title={tx("Click to read full DPDP & Clinical Safety terms")}
           >
             <div className="flex items-start gap-2 text-slate-700">
               <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
@@ -343,7 +343,7 @@ export default function DraggableDisclaimerBox({
             {erasureStatus && (
               <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center gap-1.5 animate-fadeIn">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>{erasureStatus}</span>
+                <span>{tx(erasureStatus)}</span>
               </div>
             )}
 
@@ -389,7 +389,7 @@ export default function DraggableDisclaimerBox({
                 type="button"
                 onClick={handlePurgeSessionData}
                 className="w-full py-2 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                title="Immediately erase all local symptom search caches"
+                title={tx("Immediately erase all local symptom search caches")}
               >
                 <Trash2 className="w-3.5 h-3.5 text-rose-600" />
                 <span>{t('draggableDisclaimer', 'purgeBtn', 'DPDP Right to Erasure: Purge Local Session Data')}</span>

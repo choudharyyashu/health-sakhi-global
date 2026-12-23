@@ -4,7 +4,7 @@ import { BRAND } from '../config/brand';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function AgeVerificationModal({ isOpenManual, onCloseManual }) {
-  const { t } = useLanguage();
+  const { t, tx } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedAgeOption, setSelectedAgeOption] = useState('adult');
 
@@ -63,7 +63,7 @@ export default function AgeVerificationModal({ isOpenManual, onCloseManual }) {
             type="button"
             onClick={handleClose}
             className="absolute top-4 right-4 p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-            aria-label="Close"
+            aria-label={tx("Close")}
           >
             <X className="w-5 h-5" />
           </button>
@@ -74,7 +74,7 @@ export default function AgeVerificationModal({ isOpenManual, onCloseManual }) {
             </div>
             <div>
               <span className="text-[11px] font-bold tracking-widest uppercase text-emerald-200">
-                DPDP 2023 Child Safety Standard
+                {tx("DPDP 2023 Child Safety Standard")}
               </span>
               <h2 id="age-gate-title" className="text-xl font-black text-white">
                 {t('ageGate', 'title', 'Family Age Guidance')}
@@ -108,7 +108,7 @@ export default function AgeVerificationModal({ isOpenManual, onCloseManual }) {
                 {t('ageGate', 'adultOption', 'I am 18 years of age or older')}
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
-                Full access to clinical symptom guidance, health cards, and emergency protocols.
+                {tx("Full access to clinical symptom guidance, health cards, and emergency protocols.")}
               </span>
             </div>
           </label>
@@ -133,7 +133,7 @@ export default function AgeVerificationModal({ isOpenManual, onCloseManual }) {
                 {t('ageGate', 'minorOption', 'I am under 18 (Parental Guidance Advised)')}
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
-                For educational reading with consent and guidance from a parent or doctor.
+                {tx("For educational reading with consent and guidance from a parent or doctor.")}
               </span>
             </div>
           </label>
@@ -154,7 +154,7 @@ export default function AgeVerificationModal({ isOpenManual, onCloseManual }) {
             onClick={handleClose}
             className="w-full sm:w-auto px-4 py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
           >
-            Dismiss
+            {tx("Dismiss")}
           </button>
           <button
             type="button"

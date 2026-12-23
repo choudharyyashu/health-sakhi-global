@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { toEnglish } from '../i18n/textLookup';
 import MinimalSidebar from './dashboard/MinimalSidebar';
 import WorkspaceTopBar from './dashboard/WorkspaceTopBar';
 import HealthCardShowcase from './HealthCardShowcase';
@@ -29,7 +30,7 @@ import {
 export default function UserDashboard({ onNavigate, initialSymptom = '', initialCategory = null }) {
   const { user, logout } = useAuth();
   const { isDark } = useTheme();
-  const { t } = useLanguage();
+  const { currentLang, t, tx } = useLanguage();
 
   const dashboardCategories = getClientCategories(t).map((cat) => ({
     ...cat,
@@ -69,7 +70,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
   // Active severity toggle for AI guidance demo: 'GREEN' | 'YELLOW' | 'RED'
   const [activeSeverity, setActiveSeverity] = useState(() => {
     if (initialSymptom && initialSymptom.trim()) {
-      const lower = initialSymptom.toLowerCase();
+      const lower = toEnglish(initialSymptom).toLowerCase();
       if (lower.includes('chest pain') || lower.includes('breathing') || lower.includes('blood') || lower.includes('severe') || lower.includes('unconscious')) {
         return 'RED';
       } else if (lower.includes('fever') || lower.includes('cough') || lower.includes('days') || lower.includes('headache') || lower.includes('sugar') || lower.includes('pain')) {
@@ -100,7 +101,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
   useEffect(() => {
     if (initialSymptom && initialSymptom.trim()) {
       setPromptText(initialSymptom);
-      const lower = initialSymptom.toLowerCase();
+      const lower = toEnglish(initialSymptom).toLowerCase();
       if (lower.includes('chest pain') || lower.includes('breathing') || lower.includes('blood') || lower.includes('severe') || lower.includes('unconscious')) {
         setActiveSeverity('RED');
       } else if (lower.includes('fever') || lower.includes('cough') || lower.includes('days') || lower.includes('headache') || lower.includes('sugar') || lower.includes('pain')) {
@@ -171,7 +172,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
     if (e) e.preventDefault();
     if (!promptText.trim()) return;
 
-    const lower = promptText.toLowerCase();
+    const lower = toEnglish(promptText).toLowerCase();
     // Intelligent guidance detection
     if (lower.includes('chest pain') || lower.includes('breathing') || lower.includes('blood') || lower.includes('severe') || lower.includes('unconscious')) {
       setActiveSeverity('RED');
@@ -199,7 +200,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
   // Example Prompt Chips click
   const handleSelectPromptChip = (chipText) => {
     setPromptText(chipText);
-    const lower = chipText.toLowerCase();
+    const lower = toEnglish(chipText).toLowerCase();
     if (lower.includes('chest pain') || lower.includes('breathing')) {
       setActiveSeverity('RED');
     } else if (lower.includes('fever') || lower.includes('cough') || lower.includes('sugar') || lower.includes('triglycerides')) {
@@ -212,12 +213,12 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
   // Voice dictation
   const handleVoiceInput = () => {
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-      alert('Voice dictation is supported in modern Chrome and Edge browsers.');
+      alert(tx("Voice dictation is supported in modern Chrome and Edge browsers."));
       return;
     }
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
-    recognition.lang = 'en-US';
+    recognition.lang = currentLang === 'HI' ? 'hi-IN' : 'en-US';
     recognition.interimResults = false;
 
     setIsListening(true);
@@ -243,14 +244,14 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
   };
 
   const handleDeleteReport = (reportId) => {
-    if (!window.confirm('Delete this saved report?')) return;
+    if (!window.confirm(tx("Delete this saved report?"))) return;
     setPortalError('');
     const updated = userPortalStorage.deleteReport(effectiveUser?.email, reportId, (err) => setPortalError(err));
     setReports(updated);
   };
 
   const handleDeleteConversation = (convId) => {
-    if (!window.confirm('Delete this saved conversation?')) return;
+    if (!window.confirm(tx("Delete this saved conversation?"))) return;
     setPortalError('');
     const updated = userPortalStorage.deleteConversation(effectiveUser?.email, convId, (err) => setPortalError(err));
     setConversations(updated);
@@ -296,16 +297,16 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
           <div className="w-12 h-12 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center mx-auto border border-teal-100">
             <Lock className="w-5 h-5 stroke-[2.2]" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900">Sign In Required</h2>
+          <h2 className="text-xl font-bold text-slate-900">{tx("Sign In Required")}</h2>
           <p className="text-xs text-slate-500 leading-relaxed">
-            Please sign in to access your personal HealthSakhi workspace.
+            {tx("Please sign in to access your personal HealthSakhi workspace.")}
           </p>
           <div className="pt-2">
             <button
               onClick={() => onNavigate ? onNavigate('/login') : (window.location.pathname = '/login')}
               className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
             >
-              Sign In to Continue
+              {tx("Sign In to Continue")}
             </button>
           </div>
         </div>
@@ -420,13 +421,13 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
                     style={{ color: isDark ? '#34d399' : 'var(--theme-primary, #08665e)' }}
                     className="inline-block text-[11px] font-extrabold uppercase tracking-[0.16em]"
                   >
-                    DOCTOR-LED HEALTH EDUCATION
+                    {tx("DOCTOR-LED HEALTH EDUCATION")}
                   </span>
                   <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-[#163b45] dark:text-white">
-                    Your Health.<br />Our Medical Wisdom.
+                    {tx("Your Health.")}<br />{tx("Our Medical Wisdom.")}
                   </h1>
                   <p className="text-sm text-[#526b68] dark:text-slate-300 max-w-xl">
-                    Your health questions. Simple answers. In your own language.
+                    {tx("Your health questions. Simple answers. In your own language.")}
                   </p>
 
                   {/* Quick Explore Form */}
@@ -442,8 +443,8 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
                       type="text"
                       value={promptText}
                       onChange={(e) => setPromptText(e.target.value)}
-                      placeholder="What is your health concern?"
-                      aria-label="Health question"
+                      placeholder={tx("What is your health concern?")}
+                      aria-label={tx("Health question")}
                       style={{ borderColor: isDark ? '#334155' : 'var(--theme-border, #b5d6ce)' }}
                       className="flex-1 min-w-0 px-4 py-3 rounded-xl border bg-white dark:bg-[#0B132B] text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:ring-2 focus:ring-emerald-500/30"
                     />
@@ -452,7 +453,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
                       style={{ backgroundColor: 'var(--theme-primary, #08665e)' }}
                       className="px-5 py-3 rounded-xl text-white font-bold text-sm shadow-xs hover:opacity-95 transition-opacity flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                     >
-                      <span>Explore</span>
+                      <span>{tx("Explore")}</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </form>
@@ -464,8 +465,8 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
                         key={idx}
                         type="button"
                         onClick={() => {
-                          setPromptText(chip);
-                          setExternalPrompt({ text: chip, nonce: Date.now() });
+                          setPromptText(tx(chip));
+                          setExternalPrompt({ text: tx(chip), nonce: Date.now() });
                         }}
                         style={{
                           color: isDark ? '#e2e8f0' : 'var(--theme-primary, #08665e)',
@@ -473,7 +474,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
                         }}
                         className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#0B132B] border text-xs font-semibold hover:opacity-90 transition-all cursor-pointer text-left"
                       >
-                        {chip}
+                        {tx(chip)}
                       </button>
                     ))}
                   </div>
@@ -484,16 +485,16 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
                   <div className="w-28 h-28 rounded-2xl overflow-hidden border-2 border-white shadow-sm mb-3 bg-white shrink-0">
                     <img
                       src="/assets/healthsakhi/dr-pratap-founder.jpg"
-                      alt="Dr. Pratap Madhukar"
+                      alt={tx("Dr. Pratap Madhukar")}
                       className="w-full h-full object-cover object-top"
                       loading="eager"
                     />
                   </div>
                   <h3 className="text-sm font-bold text-[#163b45] dark:text-white">
-                    Dr. Pratap Madhukar
+                    {tx("Dr. Pratap Madhukar")}
                   </h3>
                   <p className="text-xs text-[#526b68] dark:text-slate-400 mt-1">
-                    38 Years of Frontline Clinical Practice
+                    {tx("38 Years of Frontline Clinical Practice")}
                   </p>
                   <span
                     style={{
@@ -502,7 +503,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
                     }}
                     className="mt-3 px-3 py-1 rounded-full text-[11px] font-bold"
                   >
-                    Physician-Curated AI
+                    {tx("Physician-Curated AI")}
                   </span>
                 </div>
               </section>
@@ -511,7 +512,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
               <section className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h2 className="text-base sm:text-lg font-extrabold text-[#163b45] dark:text-white">
-                    Explore Your Health
+                    {tx("Explore Your Health")}
                   </h2>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -529,8 +530,8 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
                       key={card.title}
                       type="button"
                       onClick={() => {
-                        setPromptText(card.prompt);
-                        setExternalPrompt({ text: card.prompt, nonce: Date.now() });
+                        setPromptText(tx(card.prompt));
+                        setExternalPrompt({ text: tx(card.prompt), nonce: Date.now() });
                       }}
                       style={{
                         backgroundColor: isDark ? '#0F1C36' : 'var(--theme-soft-bg, #eaf6f2)',
@@ -542,10 +543,10 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
                         style={{ color: isDark ? '#34d399' : 'var(--theme-primary, #08665e)' }}
                         className="text-xs sm:text-sm font-extrabold group-hover:underline"
                       >
-                        {card.title}
+                        {tx(card.title)}
                       </div>
                       <p className="text-[11px] sm:text-xs text-[#526b68] dark:text-slate-400 mt-1 leading-snug">
-                        {card.desc}
+                        {tx(card.desc)}
                       </p>
                     </button>
                   ))}
@@ -555,7 +556,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
               {/* Hero-Themed Interactive Clinical Chatboard */}
               {portalError && (
                 <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium flex items-center justify-between">
-                  <span>{portalError}</span>
+                  <span>{tx(portalError)}</span>
                   <button type="button" onClick={() => setPortalError('')} className="text-amber-700 font-bold ml-2 cursor-pointer">×</button>
                 </div>
               )}
@@ -601,7 +602,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
                   }}
                   onMessageSent={(msgText) => {
                     setPromptText(msgText);
-                    const lower = msgText.toLowerCase();
+                    const lower = toEnglish(msgText).toLowerCase();
                     let nextSev = 'GREEN';
                     if (lower.includes('chest pain') || lower.includes('breathing') || lower.includes('blood') || lower.includes('severe') || lower.includes('unconscious')) {
                       nextSev = 'RED';
@@ -656,7 +657,7 @@ export default function UserDashboard({ onNavigate, initialSymptom = '', initial
                           {getCategoryName(cat)}
                         </span>
                         <span className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
-                          {cat.description}
+                          {tx(cat.description)}
                         </span>
                       </button>
                     );

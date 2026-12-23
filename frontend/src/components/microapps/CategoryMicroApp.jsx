@@ -30,8 +30,10 @@ import {
   FAMILY_PROFILES,
   BEAUTY_CONCERNS
 } from '../../data/categoryMicroApps';
+import { useLanguage } from '../../context/LanguageContext';
 
 function AskAIButton({ label = 'Analyze with Dr. Pratap AI', onClick, variant = 'emerald' }) {
+  const { tx, tf } = useLanguage();
   const styles =
     variant === 'pink'
       ? 'bg-gradient-to-r from-[#D81B60] to-[#BE185D] hover:from-[#BE185D] hover:to-[#9D174D]'
@@ -43,31 +45,32 @@ function AskAIButton({ label = 'Analyze with Dr. Pratap AI', onClick, variant = 
       className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer ${styles}`}
     >
       <Send className="w-3.5 h-3.5" />
-      <span>{label}</span>
+      <span>{tx(label)}</span>
     </button>
   );
 }
 
 /* 1. MY SYMPTOMS MICRO-APP */
 function SymptomsMicroApp({ onAskAI }) {
+  const { tx, tf } = useLanguage();
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 bg-pink-50/70 dark:bg-pink-950/30 border border-pink-200/80 dark:border-pink-900/50 rounded-2xl px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-[#D81B60] animate-pulse" />
           <span className="text-xs sm:text-sm font-black text-[#BE185D] dark:text-pink-300">
-            Interactive Symptom Guidance & Clinical Health Cards Micro-App
+            {tx("Interactive Symptom Guidance & Clinical Health Cards Micro-App")}
           </span>
         </div>
         <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-          Select a card, check your symptoms, and prepare your visit summary
+          {tx("Select a card, check your symptoms, and prepare your visit summary")}
         </span>
       </div>
 
       <HealthCardShowcase
         showCardSelector={true}
         onPrepareVisit={(symptomSummary) =>
-          onAskAI(`Please evaluate my symptom card summary and guide safe next steps: ${symptomSummary}`)
+          onAskAI(tf('Please evaluate my symptom card summary and guide safe next steps: {summary}', { summary: symptomSummary }))
         }
       />
     </div>
@@ -76,6 +79,7 @@ function SymptomsMicroApp({ onAskAI }) {
 
 /* 2. MY PERSONAL HEALTH MICRO-APP (Live Vitals, BP, Sugar, BMI Checker) */
 function PersonalHealthMicroApp({ onAskAI }) {
+  const { tx, tf } = useLanguage();
   const [sys, setSys] = useState(124);
   const [dia, setDia] = useState(80);
   const [fbs, setFbs] = useState(96);
@@ -127,11 +131,11 @@ function PersonalHealthMicroApp({ onAskAI }) {
         <div className="flex items-center gap-2">
           <Heart className="w-5 h-5 text-[#059669]" />
           <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-            Vitals & Metabolic Risk Micro-App
+            {tx("Vitals & Metabolic Risk Micro-App")}
           </h3>
         </div>
         <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-[#059669] border border-emerald-200">
-          Live Clinical Calculator
+          {tx("Live Clinical Calculator")}
         </span>
       </div>
 
@@ -139,12 +143,12 @@ function PersonalHealthMicroApp({ onAskAI }) {
         {/* Blood Pressure Box */}
         <div className="p-4 rounded-2xl bg-[#F4F9F6] dark:bg-slate-900/60 border border-emerald-100 dark:border-slate-700 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black text-[#059669] uppercase">Blood Pressure</span>
+            <span className="text-xs font-black text-[#059669] uppercase">{tx("Blood Pressure")}</span>
             <span className="text-xs font-bold text-slate-500">mmHg</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-              Systolic (Top)
+              {tx("Systolic (Top)")}
               <input
                 type="number"
                 value={sys}
@@ -153,7 +157,7 @@ function PersonalHealthMicroApp({ onAskAI }) {
               />
             </label>
             <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-              Diastolic (Bottom)
+              {tx("Diastolic (Bottom)")}
               <input
                 type="number"
                 value={dia}
@@ -163,19 +167,19 @@ function PersonalHealthMicroApp({ onAskAI }) {
             </label>
           </div>
           <div className={`px-3 py-2 rounded-xl border text-xs font-bold ${badgeClass(bpStatus.tone)}`}>
-            {sys}/{dia} mmHg — {bpStatus.label}
+            {sys}/{dia} mmHg — {tx(bpStatus.label)}
           </div>
         </div>
 
         {/* Blood Sugar / HbA1c Box */}
         <div className="p-4 rounded-2xl bg-[#F4F9F6] dark:bg-slate-900/60 border border-emerald-100 dark:border-slate-700 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black text-[#059669] uppercase">Sugar & HbA1c</span>
-            <span className="text-xs font-bold text-slate-500">Metabolic</span>
+            <span className="text-xs font-black text-[#059669] uppercase">{tx("Sugar & HbA1c")}</span>
+            <span className="text-xs font-bold text-slate-500">{tx("Metabolic")}</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-              Fasting (mg/dL)
+              {tx("Fasting (mg/dL)")}
               <input
                 type="number"
                 value={fbs}
@@ -195,19 +199,19 @@ function PersonalHealthMicroApp({ onAskAI }) {
             </label>
           </div>
           <div className={`px-3 py-2 rounded-xl border text-xs font-bold ${badgeClass(sugarStatus.tone)}`}>
-            {sugarStatus.label}
+            {tx(sugarStatus.label)}
           </div>
         </div>
 
         {/* BMI Box */}
         <div className="p-4 rounded-2xl bg-[#F4F9F6] dark:bg-slate-900/60 border border-emerald-100 dark:border-slate-700 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black text-[#059669] uppercase">Body Mass Index</span>
+            <span className="text-xs font-black text-[#059669] uppercase">{tx("Body Mass Index")}</span>
             <span className="text-xs font-bold text-slate-500">BMI: {bmiInfo.val}</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-              Height (cm)
+              {tx("Height (cm)")}
               <input
                 type="number"
                 value={heightCm}
@@ -216,7 +220,7 @@ function PersonalHealthMicroApp({ onAskAI }) {
               />
             </label>
             <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-              Weight (kg)
+              {tx("Weight (kg)")}
               <input
                 type="number"
                 value={weightKg}
@@ -226,20 +230,22 @@ function PersonalHealthMicroApp({ onAskAI }) {
             </label>
           </div>
           <div className={`px-3 py-2 rounded-xl border text-xs font-bold ${badgeClass(bmiInfo.tone)}`}>
-            BMI {bmiInfo.val} — {bmiInfo.cat}
+            BMI {bmiInfo.val} — {tx(bmiInfo.cat)}
           </div>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Educational reference only. Confirm readings with calibrated clinic devices.
+          {tx("Educational reference only. Confirm readings with calibrated clinic devices.")}
         </p>
         <AskAIButton
           label="Interpret My Vitals with AI"
           onClick={() =>
             onAskAI(
-              `My vitals are BP ${sys}/${dia} mmHg (${bpStatus.label}), Fasting Sugar ${fbs} mg/dL, HbA1c ${hba1c}% (${sugarStatus.label}), and BMI ${bmiInfo.val} (${bmiInfo.cat}). What preventive steps should I take?`
+              tf('My vitals are BP {sys}/{dia} mmHg ({bp}), Fasting Sugar {fbs} mg/dL, HbA1c {hba1c}% ({sugar}), and BMI {bmi} ({cat}). What preventive steps should I take?', {
+                sys, dia, fbs, hba1c, bp: tx(bpStatus.label), sugar: tx(sugarStatus.label), bmi: bmiInfo.val, cat: tx(bmiInfo.cat),
+              })
             )
           }
         />
@@ -250,6 +256,7 @@ function PersonalHealthMicroApp({ onAskAI }) {
 
 /* 3. MY FAMILY MICRO-APP */
 function FamilyMicroApp({ onAskAI }) {
+  const { tx, tf } = useLanguage();
   const [profileKey, setProfileKey] = useState('senior');
   const [checked, setChecked] = useState({});
   const active = FAMILY_PROFILES[profileKey];
@@ -262,7 +269,7 @@ function FamilyMicroApp({ onAskAI }) {
         <div className="flex items-center gap-2">
           <Users className="w-5 h-5 text-[#059669]" />
           <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-            Multigenerational Family Care Micro-App
+            {tx("Multigenerational Family Care Micro-App")}
           </h3>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -277,7 +284,7 @@ function FamilyMicroApp({ onAskAI }) {
                   : 'bg-[#F2F8F5] text-slate-700 hover:bg-emerald-100'
               }`}
             >
-              {item.label}
+              {tx(item.label)}
             </button>
           ))}
         </div>
@@ -285,11 +292,11 @@ function FamilyMicroApp({ onAskAI }) {
 
       <div className="p-3.5 rounded-2xl bg-[#F4F9F6] dark:bg-slate-900/60 border border-emerald-100 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="text-xs font-black text-[#059669] uppercase">Focus Area</div>
-          <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{active.focus}</div>
+          <div className="text-xs font-black text-[#059669] uppercase">{tx("Focus Area")}</div>
+          <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{tx(active.focus)}</div>
         </div>
         <span className="px-3 py-1 rounded-full bg-white text-[#059669] border border-emerald-200 text-xs font-black">
-          {completedCount} / {active.checklist.length} Checked
+          {completedCount} / {active.checklist.length} {tx("Checked")}
         </span>
       </div>
 
@@ -312,7 +319,7 @@ function FamilyMicroApp({ onAskAI }) {
                 onChange={() => setChecked((prev) => ({ ...prev, [k]: !prev[k] }))}
                 className="mt-0.5 w-4 h-4 rounded text-[#059669]"
               />
-              <span className="text-xs sm:text-sm font-semibold leading-snug">{item.text}</span>
+              <span className="text-xs sm:text-sm font-semibold leading-snug">{tx(item.text)}</span>
             </label>
           );
         })}
@@ -320,19 +327,22 @@ function FamilyMicroApp({ onAskAI }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
         <span className="text-xs text-slate-500">
-          Tailored guidance for {active.label}
+          {tx("Tailored guidance for")} {tx(active.label)}
         </span>
         <AskAIButton
-          label={`Ask AI for ${active.label}`}
-          onClick={() => onAskAI(active.prompt)}
+          label={tf('Ask AI for {label}', { label: tx(active.label) })}
+          onClick={() => onAskAI(tx(active.prompt))}
         />
       </div>
     </div>
   );
 }
 
+const AGE_GROUP_LABELS = { under3m: 'Under 3 Months', '3-12m': '3–12 Months', '1-5y': '1–5 Years', '5y+': '5+ Years' };
+
 /* 4. MY PARENTING MICRO-APP (Pediatric Fever & Red-Flag Guidance) */
 function ParentingMicroApp({ onAskAI }) {
+  const { tx, tf } = useLanguage();
   const [ageGroup, setAgeGroup] = useState('1-5y');
   const [tempF, setTempF] = useState(100.4);
   const [flags, setFlags] = useState({
@@ -384,24 +394,19 @@ function ParentingMicroApp({ onAskAI }) {
         <div className="flex items-center gap-2">
           <Baby className="w-5 h-5 text-[#0F766E]" />
           <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-            Pediatric Fever & Child Care Micro-App
+            {tx("Pediatric Fever & Child Care Micro-App")}
           </h3>
         </div>
         <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-teal-50 text-[#0F766E] border border-teal-200">
-          Parent Safety Guidance
+          {tx("Parent Safety Guidance")}
         </span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-4 rounded-2xl bg-[#F4F9F6] space-y-3 border border-teal-100">
-          <div className="text-xs font-black text-[#0F766E] uppercase">1. Child Age Group</div>
+          <div className="text-xs font-black text-[#0F766E] uppercase">{tx("1. Child Age Group")}</div>
           <div className="grid grid-cols-2 gap-2">
-            {[
-              { id: 'under3m', label: 'Under 3 Months' },
-              { id: '3-12m', label: '3–12 Months' },
-              { id: '1-5y', label: '1–5 Years' },
-              { id: '5y+', label: '5+ Years' }
-            ].map((ag) => (
+            {Object.entries(AGE_GROUP_LABELS).map(([id, label]) => ({ id, label })).map((ag) => (
               <button
                 key={ag.id}
                 type="button"
@@ -412,14 +417,14 @@ function ParentingMicroApp({ onAskAI }) {
                     : 'bg-white text-slate-700 border-slate-200 hover:border-teal-300'
                 }`}
               >
-                {ag.label}
+                {tx(ag.label)}
               </button>
             ))}
           </div>
 
           <div className="pt-1">
             <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
-              <span className="flex items-center gap-1"><Thermometer className="w-3.5 h-3.5 text-[#0F766E]" /> Temperature</span>
+              <span className="flex items-center gap-1"><Thermometer className="w-3.5 h-3.5 text-[#0F766E]" /> {tx("Temperature")}</span>
               <span className="text-[#0F766E] font-black">{tempF}°F ({tempC}°C)</span>
             </div>
             <input
@@ -435,7 +440,7 @@ function ParentingMicroApp({ onAskAI }) {
         </div>
 
         <div className="p-4 rounded-2xl bg-[#F4F9F6] space-y-2.5 border border-teal-100">
-          <div className="text-xs font-black text-[#0F766E] uppercase">2. Warning Sign Check</div>
+          <div className="text-xs font-black text-[#0F766E] uppercase">{tx("2. Warning Sign Check")}</div>
           {[
             { key: 'lethargy', label: 'Unusual drowsiness, limpness, or inconsolable crying' },
             { key: 'breathing', label: 'Fast breathing, chest indrawing, or grunting' },
@@ -449,26 +454,30 @@ function ParentingMicroApp({ onAskAI }) {
                 onChange={() => setFlags((prev) => ({ ...prev, [f.key]: !prev[f.key] }))}
                 className="mt-0.5 w-4 h-4 rounded text-rose-600"
               />
-              <span>{f.label}</span>
+              <span>{tx(f.label)}</span>
             </label>
           ))}
         </div>
       </div>
 
       <div className={`p-4 rounded-2xl border ${triage.box} space-y-1`}>
-        <div className="text-xs sm:text-sm font-black">{triage.level}</div>
-        <p className="text-xs font-medium leading-relaxed">{triage.note}</p>
+        <div className="text-xs sm:text-sm font-black">{tx(triage.level)}</div>
+        <p className="text-xs font-medium leading-relaxed">{tx(triage.note)}</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <span className="text-xs text-slate-500">Never give Aspirin to children under 18.</span>
+        <span className="text-xs text-slate-500">{tx("Never give Aspirin to children under 18.")}</span>
         <AskAIButton
           label="Get Pediatric Guidance from AI"
           onClick={() =>
             onAskAI(
-              `Child age group ${ageGroup}, temperature ${tempF}°F (${tempC}°C). ${
-                hasAnyFlag ? 'Warning signs present.' : 'No emergency red flags checked.'
-              } Status: ${triage.level}. What safe home steps and pediatric advice apply?`
+              tf('Child age group {age}, temperature {f}°F ({c}°C). {flags} Status: {level}. What safe home steps and pediatric advice apply?', {
+                age: tx(AGE_GROUP_LABELS[ageGroup]),
+                f: tempF,
+                c: tempC,
+                flags: tx(hasAnyFlag ? 'Warning signs present.' : 'No emergency red flags checked.'),
+                level: tx(triage.level),
+              })
             )
           }
         />
@@ -479,6 +488,7 @@ function ParentingMicroApp({ onAskAI }) {
 
 /* 5. MY FOOD MICRO-APP */
 function FoodMicroApp({ onAskAI }) {
+  const { tx, tf } = useLanguage();
   const [goal, setGoal] = useState('diabetic');
   const [glasses, setGlasses] = useState(5);
   const plan = NUTRITION_PLANS[goal];
@@ -489,7 +499,7 @@ function FoodMicroApp({ onAskAI }) {
         <div className="flex items-center gap-2">
           <Apple className="w-5 h-5 text-[#059669]" />
           <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-            Therapeutic Meal Planner & Nutrition Micro-App
+            {tx("Therapeutic Meal Planner & Nutrition Micro-App")}
           </h3>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -502,22 +512,22 @@ function FoodMicroApp({ onAskAI }) {
                 goal === k ? 'bg-[#059669] text-white' : 'bg-[#F2F8F5] text-slate-700 hover:bg-emerald-100'
               }`}
             >
-              {v.label}
+              {tx(v.label)}
             </button>
           ))}
         </div>
       </div>
 
       <div className="p-4 rounded-2xl bg-[#F4F9F6] border border-emerald-100 space-y-1.5">
-        <div className="text-xs font-black text-[#059669] uppercase">{plan.badge} — Plate Rule</div>
-        <div className="text-sm font-bold text-slate-800">{plan.plateRule}</div>
+        <div className="text-xs font-black text-[#059669] uppercase">{tx(plan.badge)} {tx("— Plate Rule")}</div>
+        <div className="text-sm font-bold text-slate-800">{tx(plan.plateRule)}</div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {plan.swaps.map((s, idx) => (
           <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-            <div className="text-[11px] font-bold text-rose-600 line-through">{s.from}</div>
-            <div className="text-xs font-extrabold text-[#059669]">→ {s.to}</div>
+            <div className="text-[11px] font-bold text-rose-600 line-through">{tx(s.from)}</div>
+            <div className="text-xs font-extrabold text-[#059669]">→ {tx(s.to)}</div>
           </div>
         ))}
       </div>
@@ -525,7 +535,7 @@ function FoodMicroApp({ onAskAI }) {
       <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200">
         <div className="flex items-center gap-2">
           <Droplets className="w-4 h-4 text-sky-600" />
-          <span className="text-xs font-bold text-slate-800">Daily Hydration Tracker: {glasses} / 8 glasses</span>
+          <span className="text-xs font-bold text-slate-800">{tx("Daily Hydration Tracker:")} {glasses} {tx("/ 8 glasses")}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <button
@@ -546,11 +556,11 @@ function FoodMicroApp({ onAskAI }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <span className="text-xs text-slate-600 font-medium">Tip: {plan.tip}</span>
+        <span className="text-xs text-slate-600 font-medium">{tx("Tip:")} {tx(plan.tip)}</span>
         <AskAIButton
-          label={`Build ${plan.label} Meal Plan`}
+          label={tf('Build {label} Meal Plan', { label: tx(plan.label) })}
           onClick={() =>
-            onAskAI(`Create a practical 1-day Indian meal plan for ${plan.label} (${plan.plateRule}).`)
+            onAskAI(tf('Create a practical 1-day Indian meal plan for {label} ({rule}).', { label: tx(plan.label), rule: tx(plan.plateRule) }))
           }
         />
       </div>
@@ -560,6 +570,7 @@ function FoodMicroApp({ onAskAI }) {
 
 /* 6. MY MIND MICRO-APP (Interactive 4-7-8 Breathing Timer + Stress Check) */
 function MindMicroApp({ onAskAI }) {
+  const { tx, tf } = useLanguage();
   const [running, setRunning] = useState(false);
   const [phaseIdx, setPhaseIdx] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(4);
@@ -596,11 +607,11 @@ function MindMicroApp({ onAskAI }) {
         <div className="flex items-center gap-2">
           <Brain className="w-5 h-5 text-[#059669]" />
           <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-            Calm Breathing & Stress Check-In Micro-App
+            {tx("Calm Breathing & Stress Check-In Micro-App")}
           </h3>
         </div>
         <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-[#059669] border border-emerald-200">
-          4-7-8 Nervous System Reset
+          {tx("4-7-8 Nervous System Reset")}
         </span>
       </div>
 
@@ -609,7 +620,7 @@ function MindMicroApp({ onAskAI }) {
         <div className="p-4 rounded-2xl bg-[#F4F9F6] border border-emerald-100 flex flex-col items-center justify-center text-center space-y-3">
           <div className={`w-28 h-28 rounded-full ${currentPhase.color} text-white flex flex-col items-center justify-center shadow-md transition-colors duration-500`}>
             <span className="text-2xl font-black">{secondsLeft}s</span>
-            <span className="text-[11px] font-bold uppercase tracking-wide">{currentPhase.name}</span>
+            <span className="text-[11px] font-bold uppercase tracking-wide">{tx(currentPhase.name)}</span>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -618,7 +629,7 @@ function MindMicroApp({ onAskAI }) {
               className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#059669] text-white text-xs font-bold cursor-pointer"
             >
               {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              <span>{running ? 'Pause' : 'Start 4-7-8'}</span>
+              <span>{running ? tx("Pause") : tx("Start 4-7-8")}</span>
             </button>
             <button
               type="button"
@@ -630,14 +641,14 @@ function MindMicroApp({ onAskAI }) {
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset</span>
+              <span>{tx("Reset")}</span>
             </button>
           </div>
         </div>
 
         {/* Stress Check-in */}
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-          <div className="text-xs font-black text-slate-800 uppercase">Quick Stress & Burnout Check (0–3)</div>
+          <div className="text-xs font-black text-slate-800 uppercase">{tx("Quick Stress & Burnout Check (0–3)")}</div>
           {[
             { key: 'worry', label: 'Feeling overwhelmed or racing thoughts' },
             { key: 'sleep', label: 'Restlessness or waking up tense' },
@@ -645,7 +656,7 @@ function MindMicroApp({ onAskAI }) {
           ].map((q) => (
             <div key={q.key} className="space-y-1">
               <div className="flex justify-between text-xs font-semibold text-slate-700">
-                <span>{q.label}</span>
+                <span>{tx(q.label)}</span>
                 <span className="font-black text-[#059669]">{stressScore[q.key]}/3</span>
               </div>
               <input
@@ -659,18 +670,18 @@ function MindMicroApp({ onAskAI }) {
             </div>
           ))}
           <div className="p-2.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-[#059669]">
-            Check-In Level: {totalCheck >= 7 ? 'High Strain — Consider talking with a clinician' : totalCheck >= 4 ? 'Moderate Stress — Practice daily wind-down' : 'Mild / Balanced'}
+            {tx("Check-In Level:")} {totalCheck >= 7 ? tx("High Strain — Consider talking with a clinician") : totalCheck >= 4 ? tx("Moderate Stress — Practice daily wind-down") : tx("Mild / Balanced")}
           </div>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <span className="text-xs text-slate-500">5-4-3-2-1 Grounding: Name 5 things you see, 4 touch, 3 hear.</span>
+        <span className="text-xs text-slate-500">{tx("5-4-3-2-1 Grounding: Name 5 things you see, 4 touch, 3 hear.")}</span>
         <AskAIButton
           label="Get Coping Guide from AI"
           onClick={() =>
             onAskAI(
-              `My quick stress check score is ${totalCheck}/9. Give me practical, evidence-based grounding and burnout recovery steps.`
+              tf('My quick stress check score is {score}/9. Give me practical, evidence-based grounding and burnout recovery steps.', { score: totalCheck })
             )
           }
         />
@@ -681,6 +692,7 @@ function MindMicroApp({ onAskAI }) {
 
 /* 7. MY SLEEP MICRO-APP (Circadian 90-min Cycle Calculator & Apnea Check) */
 function SleepMicroApp({ onAskAI }) {
+  const { tx, tf } = useLanguage();
   const [wakeTime, setWakeTime] = useState('06:30');
   const [apneaFlags, setApneaFlags] = useState({ snoring: false, tired: false, gasp: false });
 
@@ -711,12 +723,12 @@ function SleepMicroApp({ onAskAI }) {
         <div className="flex items-center gap-2">
           <Bed className="w-5 h-5 text-[#0F766E]" />
           <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-            Circadian Bedtime Calculator & Sleep Apnea Micro-App
+            {tx("Circadian Bedtime Calculator & Sleep Apnea Micro-App")}
           </h3>
         </div>
         <label className="flex items-center gap-2 text-xs font-bold text-slate-700">
           <Clock className="w-4 h-4 text-[#0F766E]" />
-          <span>Wake-up Time:</span>
+          <span>{tx("Wake-up Time:")}</span>
           <input
             type="time"
             value={wakeTime}
@@ -735,16 +747,16 @@ function SleepMicroApp({ onAskAI }) {
             }`}
           >
             <div className="text-[11px] font-black text-[#0F766E] uppercase">
-              {b.cycles} REM Cycles ({b.hours} hrs) {b.cycles === 5 ? '• Optimal' : ''}
+              {b.cycles} {tx("REM Cycles (")}{b.hours} {tx("hrs)")} {b.cycles === 5 ? tx("• Optimal") : ''}
             </div>
             <div className="text-xl font-black text-slate-900 mt-1">{b.time}</div>
-            <div className="text-[11px] text-slate-500 mt-0.5">Includes 15m wind-down</div>
+            <div className="text-[11px] text-slate-500 mt-0.5">{tx("Includes 15m wind-down")}</div>
           </div>
         ))}
       </div>
 
       <div className="p-4 rounded-2xl bg-[#F4F9F6] border border-teal-100 space-y-2">
-        <div className="text-xs font-black text-[#0F766E] uppercase">Quick Snoring / Sleep Apnea Screen</div>
+        <div className="text-xs font-black text-[#0F766E] uppercase">{tx("Quick Snoring / Sleep Apnea Screen")}</div>
         <div className="flex flex-wrap gap-3">
           {[
             { k: 'snoring', l: 'Loud habitual snoring' },
@@ -758,24 +770,24 @@ function SleepMicroApp({ onAskAI }) {
                 onChange={() => setApneaFlags((p) => ({ ...p, [item.k]: !p[item.k] }))}
                 className="w-4 h-4 rounded text-[#0F766E]"
               />
-              <span>{item.l}</span>
+              <span>{tx(item.l)}</span>
             </label>
           ))}
         </div>
         {apneaCount >= 2 && (
           <div className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
-            2+ apnea indicators noted — consider consulting a physician for a sleep study evaluation.
+            {tx("2+ apnea indicators noted — consider consulting a physician for a sleep study evaluation.")}
           </div>
         )}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <span className="text-xs text-slate-500">Dim blue screens 45 minutes before target bedtime.</span>
+        <span className="text-xs text-slate-500">{tx("Dim blue screens 45 minutes before target bedtime.")}</span>
         <AskAIButton
           label="Get Sleep Protocol from AI"
           onClick={() =>
             onAskAI(
-              `My wake time is ${wakeTime} (optimal bedtime ${bedtimes[1].time}) and I checked ${apneaCount} snoring/fatigue flags. Suggest a circadian sleep protocol.`
+              tf('My wake time is {wake} (optimal bedtime {bed}) and I checked {count} snoring/fatigue flags. Suggest a circadian sleep protocol.', { wake: wakeTime, bed: bedtimes[1].time, count: apneaCount })
             )
           }
         />
@@ -786,6 +798,7 @@ function SleepMicroApp({ onAskAI }) {
 
 /* 8. MY BEAUTY MICRO-APP (Dermatology & Barrier Routine Builder) */
 function BeautyMicroApp({ onAskAI }) {
+  const { tx, tf } = useLanguage();
   const [concernKey, setConcernKey] = useState('acne');
   const data = BEAUTY_CONCERNS[concernKey];
 
@@ -795,7 +808,7 @@ function BeautyMicroApp({ onAskAI }) {
         <div className="flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-[#059669]" />
           <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-            Clinical Dermatology & Skin Barrier Micro-App
+            {tx("Clinical Dermatology & Skin Barrier Micro-App")}
           </h3>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -808,7 +821,7 @@ function BeautyMicroApp({ onAskAI }) {
                 concernKey === k ? 'bg-[#059669] text-white' : 'bg-[#F4F9F6] text-slate-700 hover:bg-emerald-100'
               }`}
             >
-              {v.label}
+              {tx(v.label)}
             </button>
           ))}
         </div>
@@ -816,38 +829,38 @@ function BeautyMicroApp({ onAskAI }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-4 rounded-2xl bg-[#F0FDF4] border border-emerald-200 space-y-2">
-          <div className="text-xs font-black text-[#059669] uppercase">Evidence-Backed Actives</div>
+          <div className="text-xs font-black text-[#059669] uppercase">{tx("Evidence-Backed Actives")}</div>
           <ul className="space-y-1 text-xs font-semibold text-slate-700">
             {data.safeIngredients.map((i) => (
-              <li key={i} className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />{i}</li>
+              <li key={i} className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />{tx(i)}</li>
             ))}
           </ul>
           <div className="pt-2 border-t border-emerald-200/70 text-xs text-slate-700">
-            <span className="font-black text-[#059669]">AM:</span> {data.amRoutine}
+            <span className="font-black text-[#059669]">{tx("AM:")}</span> {tx(data.amRoutine)}
           </div>
           <div className="text-xs text-slate-700">
-            <span className="font-black text-[#059669]">PM:</span> {data.pmRoutine}
+            <span className="font-black text-[#059669]">{tx("PM:")}</span> {tx(data.pmRoutine)}
           </div>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#FFF1F2] border border-rose-200 space-y-2">
-          <div className="text-xs font-black text-rose-800 uppercase">Irritants & Mistakes to Avoid</div>
+          <div className="text-xs font-black text-rose-800 uppercase">{tx("Irritants & Mistakes to Avoid")}</div>
           <ul className="space-y-1 text-xs font-semibold text-slate-700">
             {data.avoid.map((i) => (
-              <li key={i} className="flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />{i}</li>
+              <li key={i} className="flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />{tx(i)}</li>
             ))}
           </ul>
           <div className="mt-2 p-2.5 rounded-xl bg-white border border-rose-200 text-[11.5px] font-bold text-rose-800">
-            When to See a Dermatologist: {data.redFlag}
+            {tx("When to See a Dermatologist:")} {tx(data.redFlag)}
           </div>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <span className="text-xs text-slate-500">Patch-test any new active on inner forearm for 24–48 hours.</span>
+        <span className="text-xs text-slate-500">{tx("Patch-test any new active on inner forearm for 24–48 hours.")}</span>
         <AskAIButton
-          label={`Ask Dermatology AI (${data.label})`}
-          onClick={() => onAskAI(`Suggest a safe clinical routine and precautions for ${data.label}.`)}
+          label={tf('Ask Dermatology AI ({label})', { label: tx(data.label) })}
+          onClick={() => onAskAI(tf('Suggest a safe clinical routine and precautions for {label}.', { label: tx(data.label) }))}
         />
       </div>
     </div>
@@ -856,6 +869,7 @@ function BeautyMicroApp({ onAskAI }) {
 
 /* 9. MY LAB TESTS MICRO-APP (Interactive Biomarker Decoder) */
 function LabTestsMicroApp({ onAskAI }) {
+  const { tx, tf } = useLanguage();
   const [panelId, setPanelId] = useState('cbc');
   const [values, setValues] = useState(() => {
     const map = {};
@@ -883,7 +897,7 @@ function LabTestsMicroApp({ onAskAI }) {
         <div className="flex items-center gap-2">
           <FlaskConical className="w-5 h-5 text-[#059669]" />
           <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-            Interactive Lab Report Decoder Micro-App
+            {tx("Interactive Lab Report Decoder Micro-App")}
           </h3>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -896,7 +910,7 @@ function LabTestsMicroApp({ onAskAI }) {
                 panelId === p.id ? 'bg-[#059669] text-white' : 'bg-[#F2F8F5] text-slate-700 hover:bg-emerald-100'
               }`}
             >
-              {p.name}
+              {tx(p.name)}
             </button>
           ))}
         </div>
@@ -909,9 +923,9 @@ function LabTestsMicroApp({ onAskAI }) {
           return (
             <div key={m.key} className="p-3.5 rounded-2xl bg-[#F4F9F6] border border-emerald-100 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-black text-slate-800">{m.label}</span>
+                <span className="text-xs font-black text-slate-800">{tx(m.label)}</span>
                 <span className={`text-[11px] font-black px-2 py-0.5 rounded-full border ${status.cls}`}>
-                  {status.tag}
+                  {tx(status.tag)}
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -923,24 +937,24 @@ function LabTestsMicroApp({ onAskAI }) {
                   className="w-32 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900"
                 />
                 <span className="text-[11px] font-semibold text-slate-500">
-                  Ref: {m.min}–{m.max} {m.unit}
+                  {tx("Ref:")} {m.min}–{m.max} {m.unit}
                 </span>
               </div>
-              <p className="text-[11.5px] text-slate-600 leading-snug">{status.note}</p>
+              <p className="text-[11.5px] text-slate-600 leading-snug">{tx(status.note)}</p>
             </div>
           );
         })}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <span className="text-xs text-slate-500">Reference intervals can vary slightly by laboratory methodology.</span>
+        <span className="text-xs text-slate-500">{tx("Reference intervals can vary slightly by laboratory methodology.")}</span>
         <AskAIButton
-          label={`Explain My ${activePanel.name} with AI`}
+          label={tf('Explain My {name} with AI', { name: tx(activePanel.name) })}
           onClick={() => {
             const summary = activePanel.markers
               .map((m) => `${m.label}: ${values[m.key]} ${m.unit} (${getStatus(m, values[m.key]).tag})`)
               .join(', ');
-            onAskAI(`Please decode my ${activePanel.name} lab values: ${summary}. What follow-up questions should I ask my doctor?`);
+            onAskAI(tf('Please decode my {name} lab values: {summary}. What follow-up questions should I ask my doctor?', { name: tx(activePanel.name), summary }));
           }}
         />
       </div>
@@ -950,6 +964,7 @@ function LabTestsMicroApp({ onAskAI }) {
 
 /* 10. MY MEDICINES MICRO-APP (Drug Safety, Timing & Interaction Guide) */
 function MedicinesMicroApp({ onAskAI }) {
+  const { tx, tf } = useLanguage();
   const [medId, setMedId] = useState(MEDICINE_GUIDE_LIST[0].id);
   const med = MEDICINE_GUIDE_LIST.find((m) => m.id === medId) || MEDICINE_GUIDE_LIST[0];
 
@@ -959,7 +974,7 @@ function MedicinesMicroApp({ onAskAI }) {
         <div className="flex items-center gap-2">
           <Pill className="w-5 h-5 text-[#059669]" />
           <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-            Medication Safety & Timing Micro-App
+            {tx("Medication Safety & Timing Micro-App")}
           </h3>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -972,7 +987,7 @@ function MedicinesMicroApp({ onAskAI }) {
                 medId === m.id ? 'bg-[#059669] text-white' : 'bg-[#F2F8F5] text-slate-700 hover:bg-emerald-100'
               }`}
             >
-              {m.name.split('(')[0].trim()}
+              {tx(m.name.split('(')[0].trim())}
             </button>
           ))}
         </div>
@@ -981,46 +996,46 @@ function MedicinesMicroApp({ onAskAI }) {
       <div className="p-4 rounded-2xl bg-[#F4F9F6] border border-emerald-100 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-black text-[#059669] uppercase">{med.category}</div>
-            <div className="text-base font-black text-slate-900">{med.name}</div>
+            <div className="text-xs font-black text-[#059669] uppercase">{tx(med.category)}</div>
+            <div className="text-base font-black text-slate-900">{tx(med.name)}</div>
           </div>
           <ShieldCheck className="w-5 h-5 text-[#059669]" />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           <div className="p-3 rounded-xl bg-white border border-emerald-100">
-            <span className="font-black text-[#059669] block mb-0.5">Recommended Timing</span>
-            <span className="text-slate-700 font-medium">{med.timing}</span>
+            <span className="font-black text-[#059669] block mb-0.5">{tx("Recommended Timing")}</span>
+            <span className="text-slate-700 font-medium">{tx(med.timing)}</span>
           </div>
           <div className="p-3 rounded-xl bg-white border border-emerald-100">
-            <span className="font-black text-[#059669] block mb-0.5">Adult Safety Limit</span>
-            <span className="text-slate-700 font-medium">{med.maxDaily}</span>
+            <span className="font-black text-[#059669] block mb-0.5">{tx("Adult Safety Limit")}</span>
+            <span className="text-slate-700 font-medium">{tx(med.maxDaily)}</span>
           </div>
         </div>
 
         <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-          <span className="font-black block mb-0.5">Clinical Precaution</span>
-          {med.caution}
+          <span className="font-black block mb-0.5">{tx("Clinical Precaution")}</span>
+          {tx(med.caution)}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="font-black text-rose-700 flex items-center gap-1">
-            <AlertCircle className="w-3.5 h-3.5" /> Avoid if:
+            <AlertCircle className="w-3.5 h-3.5" /> {tx("Avoid if:")}
           </span>
           {med.avoidIf.map((a) => (
             <span key={a} className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200 font-semibold">
-              {a}
+              {tx(a)}
             </span>
           ))}
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <span className="text-xs text-slate-500">Never alter or stop prescribed chronic medicines without your doctor.</span>
+        <span className="text-xs text-slate-500">{tx("Never alter or stop prescribed chronic medicines without your doctor.")}</span>
         <AskAIButton
-          label={`Check ${med.name.split('(')[0].trim()} Interactions with AI`}
+          label={tf('Check {name} Interactions with AI', { name: tx(med.name.split('(')[0].trim()) })}
           onClick={() =>
-            onAskAI(`Explain safe usage rules, food timing, and drug interactions for ${med.name}.`)
+            onAskAI(tf('Explain safe usage rules, food timing, and drug interactions for {name}.', { name: tx(med.name) }))
           }
         />
       </div>
@@ -1030,30 +1045,31 @@ function MedicinesMicroApp({ onAskAI }) {
 
 /* FALLBACK MICRO-APP FOR ADDITIONAL PORTAL CATEGORIES */
 function GenericCategoryMicroApp({ category, onAskAI }) {
+  const { tx, tf } = useLanguage();
   const [notes, setNotes] = useState('');
   return (
     <div className="bg-white dark:bg-[#0F1C36] rounded-3xl border border-emerald-200/90 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4">
       <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
         <Activity className="w-5 h-5 text-[#059669]" />
         <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-          {category?.title || 'Clinical Guidance'} Interactive Micro-App
+          {tx(category?.title) || tx("Clinical Guidance")} {tx("Interactive Micro-App")}
         </h3>
       </div>
       <p className="text-xs sm:text-sm text-slate-600">
-        {category?.desc || category?.description}
+        {tx(category?.desc) || tx(category?.description)}
       </p>
       <div className="flex flex-col sm:flex-row gap-2">
         <input
           type="text"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder={`Describe your question for ${category?.title || 'this specialty'}...`}
+          placeholder={tf('Describe your question for {title}...', { title: tx(category?.title || 'this specialty') })}
           className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm"
         />
         <AskAIButton
           label="Ask Dr. Pratap AI"
           onClick={() =>
-            onAskAI(notes.trim() || category?.examplePrompt || `Guide me on ${category?.title}`)
+            onAskAI(notes.trim() || tx(category?.examplePrompt) || tf('Guide me on {title}', { title: tx(category?.title) }))
           }
         />
       </div>

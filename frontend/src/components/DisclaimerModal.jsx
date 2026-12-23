@@ -133,7 +133,7 @@ const DISCLAIMER_LOCALIZATIONS = {
 };
 
 export default function DisclaimerModal({ isOpen, onClose }) {
-  const { currentLang: globalLang, supportedLanguages } = useLanguage();
+  const { currentLang: globalLang, supportedLanguages, tx } = useLanguage();
 
   // Local state strictly scoped to this modal:
   // Switching language here translates ONLY this modal's content, leaving outer landing page intact
@@ -175,7 +175,7 @@ export default function DisclaimerModal({ isOpen, onClose }) {
             type="button"
             onClick={onClose}
             className={`absolute top-3.5 sm:top-4 ${isRtl ? 'left-3.5 sm:left-4' : 'right-3.5 sm:right-4'} p-1.5 sm:p-2 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white transition-all cursor-pointer`}
-            aria-label="Close"
+            aria-label={tx("Close")}
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>

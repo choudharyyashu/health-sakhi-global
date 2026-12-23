@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, Sparkles, Stethoscope } from 'lucide-react';
 import Header from './Header';
 import Footer from './Footer';
@@ -7,6 +7,7 @@ import CategoryMicroApp from './microapps/CategoryMicroApp';
 import { getClientCategories } from './ExploreCategories';
 import { PORTAL_CATEGORIES } from '../data/portalCategories';
 import { useLanguage } from '../context/LanguageContext';
+import { toEnglish } from '../i18n/textLookup';
 import { useAuth } from '../context/AuthContext';
 import { apiUrl } from '../config/api';
 
@@ -18,7 +19,7 @@ export default function CategoryChatPage({
   onOpenDisclaimer,
   onOpenAgeGate
 }) {
-  const { t } = useLanguage();
+  const { t, tx, tf } = useLanguage();
   const { user } = useAuth();
   const [externalPrompt, setExternalPrompt] = useState(() =>
     String(initialQuery || '').trim() ? { text: String(initialQuery).trim(), nonce: Date.now() } : null
@@ -86,7 +87,7 @@ export default function CategoryChatPage({
     );
     if (!apiMatch && subParent) {
       const sub = subParent.subItems.find((s) => String(s.id).toLowerCase() === cleanId);
-      const title = initialCategory?.title || sub.title;
+      const title = toEnglish(initialCategory?.title) || sub.title;
       return {
         ...subParent,
         id: sub.id,
@@ -102,8 +103,8 @@ export default function CategoryChatPage({
       return {
         ...customSource,
         id: customSource.id || cleanId || 'symptoms',
-        title: customSource.title || customSource.name || 'Health Guidance',
-        name: customSource.name || customSource.title || 'Health Guidance',
+        title: toEnglish(customSource.title || customSource.name) || 'Health Guidance',
+        name: toEnglish(customSource.name || customSource.title) || 'Health Guidance',
         desc: customSource.desc || customSource.description || '',
         badge: customSource.badge || 'Clinical Guide',
         tags: customSource.tags || [],
@@ -121,17 +122,39 @@ export default function CategoryChatPage({
   const categoryQuickPrompts = useMemo(() => {
     const prompts = [];
     if (resolvedCategory.examplePrompt) {
-      prompts.push(resolvedCategory.examplePrompt);
+      prompts.push(tx(resolvedCategory.examplePrompt));
     }
     if (Array.isArray(resolvedCategory.tags)) {
       resolvedCategory.tags.forEach((tag) => {
-        prompts.push(`Tell me about ${tag} in ${resolvedCategory.title}`);
+        prompts.push(tf('Tell me about {tag} in {title}', { tag: tx(tag), title: tx(resolvedCategory.title) }));
       });
     }
     return prompts;
-  }, [resolvedCategory]);
+  }, [resolvedCategory, tx, tf]);
 
   const Icon = resolvedCategory.icon || Stethoscope;
+
+  const CATEGORY_BANNER_IMAGES = {
+    symptoms: '/assets/healthsakhi/cat-symptoms.jpg',
+    'personal-health': '/assets/healthsakhi/cat-personal-health.jpg',
+    'private-health': '/assets/healthsakhi/cat-private-health.jpg',
+    'health-schemes-india': '/assets/healthsakhi/cat-health-schemes.jpg',
+    'nri-health': '/assets/healthsakhi/cat-nri-health.jpg',
+    'family-health': '/assets/healthsakhi/family-hero.jpg',
+    family: '/assets/healthsakhi/family-hero.jpg',
+    research: '/assets/healthsakhi/cat-research.jpg',
+    'womens-health': '/assets/healthsakhi/age-women.png',
+    'mens-health': '/assets/healthsakhi/age-men.png',
+    parenting: '/assets/healthsakhi/age-baby-child.png',
+    'life-stages': '/assets/healthsakhi/age-teenage.png',
+    'chronic-conditions': '/assets/healthsakhi/age-after-40.png',
+    medicines: '/assets/healthsakhi/cat-medicines.jpg',
+    'medicine-tests': '/assets/healthsakhi/cat-lab-tests.jpg',
+  };
+  const bannerImage =
+    resolvedCategory.image ||
+    CATEGORY_BANNER_IMAGES[String(resolvedCategory.id || '').toLowerCase()] ||
+    '/assets/healthsakhi/cat-symptoms.jpg';
 
   const handleTopicClick = (promptText) => {
     setExternalPrompt({ text: promptText, nonce: Date.now() });
@@ -160,7 +183,7 @@ export default function CategoryChatPage({
 
             <span className="text-xs font-semibold text-slate-500">
               {t('categories', 'title', 'Explore by Category')} /{' '}
-              <span className="font-bold text-slate-800">{resolvedCategory.title}</span>
+              <span className="font-bold text-slate-800">{tx(resolvedCategory.title)}</span>
             </span>
           </div>
 
@@ -170,14 +193,22 @@ export default function CategoryChatPage({
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-start gap-3 sm:gap-4">
                 <div
-                  className={`w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-white flex items-center justify-center shrink-0 shadow-xs ${resolvedCategory.iconColor || 'text-[#059669]'}`}
+                  className={`w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-white overflow-hidden flex items-center justify-center shrink-0 shadow-xs border border-white ${resolvedCategory.iconColor || 'text-[#059669]'}`}
                 >
-                  <Icon className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.2]" />
+                  {bannerImage ? (
+                    <img
+                      src={bannerImage}
+                      alt={tx(resolvedCategory.title)}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : (
+                    <Icon className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.2]" />
+                  )}
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <h1 className={`text-lg sm:text-2xl font-black tracking-tight ${resolvedCategory.textColor || 'text-[#059669]'}`}>
-                      {resolvedCategory.title}
+                      {tx(resolvedCategory.title)}
                     </h1>
                     {resolvedCategory.badge && (
                       <span
@@ -187,12 +218,12 @@ export default function CategoryChatPage({
                             : 'bg-white/90 text-slate-700 border border-slate-200/80'
                         }`}
                       >
-                        {resolvedCategory.badge}
+                        {tx(resolvedCategory.badge)}
                       </span>
                     )}
                   </div>
                   <p className="text-xs sm:text-sm text-slate-600 font-medium max-w-3xl">
-                    {resolvedCategory.desc || resolvedCategory.description}
+                    {tx(resolvedCategory.desc || resolvedCategory.description)}
                   </p>
                 </div>
               </div>
@@ -202,16 +233,16 @@ export default function CategoryChatPage({
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 mr-1">
                     <Sparkles className="w-3.5 h-3.5 text-[#059669]" />
-                    Topics:
+                    {tx("Topics:")}
                   </span>
                   {resolvedCategory.tags.map((tag) => (
                     <button
                       key={tag}
                       type="button"
-                      onClick={() => handleTopicClick(`Tell me about ${tag} in ${resolvedCategory.title}`)}
+                      onClick={() => handleTopicClick(tf('Tell me about {tag} in {title}', { tag: tx(tag), title: tx(resolvedCategory.title) }))}
                       className="px-2.5 py-1 rounded-full bg-white hover:bg-[#059669] text-slate-700 hover:text-white border border-slate-200 hover:border-[#059669] text-xs font-bold transition-colors cursor-pointer shadow-2xs"
                     >
-                      {tag}
+                      {tx(tag)}
                     </button>
                   ))}
                 </div>
@@ -233,7 +264,7 @@ export default function CategoryChatPage({
                         : 'bg-white/80 text-slate-600 hover:bg-white hover:text-[#059669] border border-slate-200/80'
                     }`}
                   >
-                    {cat.title}
+                    {tx(cat.title)}
                   </button>
                 );
               })}

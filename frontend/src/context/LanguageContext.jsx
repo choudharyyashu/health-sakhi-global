@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { SUPPORTED_LANGUAGES, TRANSLATIONS } from '../i18n/translations';
+import { rememberEnglish, translateData, translateTemplate, translateText } from '../i18n/textLookup';
 
 const LanguageContext = createContext();
 
@@ -41,16 +42,25 @@ export function LanguageProvider({ children }) {
     try {
       const sectionObj = TRANSLATIONS[currentLang]?.[section] || TRANSLATIONS.EN?.[section];
       if (sectionObj && sectionObj[key]) {
+        const english = TRANSLATIONS.EN?.[section]?.[key];
+        rememberEnglish(sectionObj[key], english);
         return sectionObj[key];
       }
     } catch {
       // ignore
     }
-    return fallback || TRANSLATIONS.EN?.[section]?.[key] || key;
+    return translateText(currentLang, fallback || TRANSLATIONS.EN?.[section]?.[key] || key);
   };
 
+  // tx: translate English text, tf: the same with {values}, txd: every string in a data object
+  const text = useMemo(() => ({
+    tx: (value) => translateText(currentLang, value),
+    tf: (template, vars) => translateTemplate(currentLang, template, vars),
+    txd: (data) => translateData(currentLang, data),
+  }), [currentLang]);
+
   return (
-    <LanguageContext.Provider value={{ currentLang, setLanguage, supportedLanguages: SUPPORTED_LANGUAGES, t, translations: TRANSLATIONS[currentLang] || TRANSLATIONS.EN }}>
+    <LanguageContext.Provider value={{ currentLang, setLanguage, supportedLanguages: SUPPORTED_LANGUAGES, t, translations: TRANSLATIONS[currentLang] || TRANSLATIONS.EN, ...text }}>
       {children}
     </LanguageContext.Provider>
   );

@@ -28,11 +28,13 @@ import LanguageSelector from './common/LanguageSelector';
 export default function LoginPage({ onNavigate, notice }) {
   const { login, loginWithGoogle, register } = useAuth();
   const { isDark } = useTheme();
-  const { t } = useLanguage();
+  const { t, tx } = useLanguage();
   const [googleLoading, setGoogleLoading] = useState(false);
 
   // Role: 'admin' | 'user'
-  const [selectedRole, setSelectedRole] = useState('user');
+  const [selectedRole, setSelectedRole] = useState(() =>
+    notice && notice.toLowerCase().includes('admin') ? 'admin' : 'user'
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -61,6 +63,10 @@ export default function LoginPage({ onNavigate, notice }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
+
+    if (selectedRole === 'user') {
+      return;
+    }
 
     if (!email.trim() || !password.trim()) {
       setErrorMessage('Please enter both email and password.');
@@ -244,13 +250,13 @@ export default function LoginPage({ onNavigate, notice }) {
                 <span className={`text-[24px] sm:text-[27px] font-black tracking-tight ${
                   isDark ? 'text-white' : 'text-[#059669]'
                 }`}>
-                  {BRAND.name}
+                  {tx(BRAND.name)}
                 </span>
               </div>
               <div className={`text-[9px] sm:text-[9.5px] font-bold tracking-wider uppercase mt-1 ${
                 isDark ? 'text-slate-300' : 'text-[#059669]'
               }`}>
-                {BRAND.tagline}
+                {tx(BRAND.tagline)}
               </div>
             </div>
           </div>
@@ -260,22 +266,22 @@ export default function LoginPage({ onNavigate, notice }) {
             <h1 className={`text-2xl sm:text-3xl lg:text-[38px] font-black tracking-tight leading-[1.15] ${
               isDark ? 'text-white' : 'text-slate-900'
             }`}>
-              Your Health, <br className="hidden sm:inline" />
+              {tx("Your Health,")} <br className="hidden sm:inline" />
               <span className={
                 isDark
                   ? 'text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-emerald-400'
                   : 'text-transparent bg-clip-text bg-gradient-to-r from-[#059669] via-[#0F766E] to-[#059669]'
               }>
-                Your Knowledge.
+                {tx("Our Knowledge.")}
               </span>
             </h1>
             <p className="text-base sm:text-lg font-bold text-[#F04B0A] tracking-tight">
-              Smarter Health Decisions Start Here.
+              {tx("Smarter Health Decisions Start Here.")}
             </p>
             <p className={`text-xs sm:text-[13px] leading-relaxed max-w-[500px] font-normal ${
               isDark ? 'text-slate-300' : 'text-slate-600'
             }`}>
-              A physician-curated, AI-powered symptom education and decision intelligence platform built on 38 years of frontline medical practice.
+              {tx("A physician-curated, AI-powered symptom education and decision intelligence platform built on 38 years of frontline medical practice.")}
             </p>
           </div>
 
@@ -294,18 +300,18 @@ export default function LoginPage({ onNavigate, notice }) {
                   <span className={`text-xs sm:text-[13px] font-bold tracking-tight ${
                     isDark ? 'text-white' : 'text-slate-900'
                   }`}>
-                    Clinical Knowledge Base
+                    {tx("Clinical Knowledge Base")}
                   </span>
                   <span className={`text-[9.5px] font-bold px-2 py-0.2 rounded-full border ${
                     isDark
                       ? 'bg-orange-500/20 text-orange-300 border-orange-500/40'
                       : 'bg-orange-50 text-[#F04B0A] border-orange-200'
                   }`}>
-                    38 Yrs Practice
+                    {tx("38 Yrs Practice")}
                   </span>
                 </div>
                 <div className={`text-[10.5px] font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                  Physician-curated medical intelligence for patients & families
+                  {tx("Physician-curated medical intelligence for patients & families")}
                 </div>
               </div>
             </div>
@@ -315,19 +321,19 @@ export default function LoginPage({ onNavigate, notice }) {
             }`}>
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Clinical Health Cards</span>
+                <span>{tx("Clinical Health Cards")}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400 shrink-0" />
-                <span>256-Bit SSL Encrypted</span>
+                <span>{tx("256-Bit SSL Encrypted")}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5 text-[#F04B0A] shrink-0" />
-                <span>38 Years Clinical Data</span>
+                <span>{tx("38 Years Clinical Data")}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Award className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span>Privacy-First & Encrypted</span>
+                <span>{tx("Privacy-First & Encrypted")}</span>
               </div>
             </div>
           </div>
@@ -350,19 +356,19 @@ export default function LoginPage({ onNavigate, notice }) {
               <h2 className={`text-xl sm:text-2xl font-black tracking-tight ${
                 isDark ? 'text-white' : 'text-slate-900'
               }`}>
-                Welcome Back!
+                {tx("Welcome Back!")}
               </h2>
               <p className={`text-xs font-medium mt-0.5 ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}>
-                Sign in to continue to HealthSakhi.
+                {tx("Sign in to continue to HealthSakhi.")}
               </p>
             </div>
 
             {notice && (
               <div className="mb-3.5 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-medium flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
-                <span>{notice}</span>
+                <span>{tx(notice)}</span>
               </div>
             )}
 
@@ -371,7 +377,7 @@ export default function LoginPage({ onNavigate, notice }) {
               <div className={`text-[10px] font-bold uppercase tracking-wider mb-1.5 ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}>
-                Select Portal Access:
+                {tx("Select Portal Access:")}
               </div>
               <div className={`grid grid-cols-2 gap-1.5 p-1 border rounded-xl backdrop-blur-md ${
                 isDark ? 'bg-slate-900/60 border-slate-700/80' : 'bg-[#F8FAF9] border-emerald-200/80'
@@ -421,14 +427,59 @@ export default function LoginPage({ onNavigate, notice }) {
                   <AlertCircle className="w-4 h-4" />
                 </div>
                 <div className="text-xs leading-snug">
-                  <div className="font-bold">Unable to sign in</div>
+                  <div className="font-bold">{tx("Unable to sign in")}</div>
                   <div className={`mt-0.5 font-medium ${isDark ? 'text-rose-200/90' : 'text-rose-700'}`}>
-                    {errorMessage}
+                    {tx(errorMessage)}
                   </div>
                 </div>
               </div>
             )}
 
+            {selectedRole === 'user' ? (
+              <div
+                className={`p-5 rounded-2xl border text-center space-y-3 ${
+                  isDark
+                    ? 'bg-[#0B132B] border-slate-700 text-slate-200'
+                    : 'bg-emerald-50/70 border-emerald-200 text-slate-800'
+                }`}
+              >
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[10.5px] font-extrabold uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{tx("Coming Soon • Future Release")}</span>
+                </div>
+                <h3 className={`text-base font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  {tx("Patient / Family Login")}
+                </h3>
+                <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                  {tx("Patient & Family Portal login is not enabled right now. This feature will be implemented in a future update.")}
+                </p>
+                <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  {tx("You can continue using health guidance on the public website, or switch to Administrator to sign in.")}
+                </p>
+                <div className="pt-2 space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => handleRoleChange('admin')}
+                    className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#059669] to-[#047857] text-white text-xs font-bold shadow-xs hover:opacity-95 transition-opacity cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>{tx("Switch to Administrator Login")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => (onNavigate ? onNavigate('/') : (window.location.pathname = '/'))}
+                    className={`w-full py-2 px-4 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                      isDark
+                        ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
+                        : 'border-emerald-200 bg-white text-[#059669] hover:bg-emerald-50'
+                    }`}
+                  >
+                    {tx("Return to Public Website")}
+                  </button>
+                </div>
+              </div>
+            ) : (
+            <>
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-3">
               
@@ -448,7 +499,7 @@ export default function LoginPage({ onNavigate, notice }) {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email"
+                    placeholder={tx("Enter your email")}
                     className={`w-full pl-9 pr-3 py-2 rounded-xl border text-xs font-medium outline-none transition-all shadow-2xs ${
                       isDark
                         ? 'bg-[#0B132B] border-slate-700 text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20'
@@ -474,7 +525,7 @@ export default function LoginPage({ onNavigate, notice }) {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
+                    placeholder={tx("Enter your password")}
                     className={`w-full pl-9 pr-9 py-2 rounded-xl border text-xs font-medium outline-none transition-all shadow-2xs ${
                       isDark
                         ? 'bg-[#0B132B] border-slate-700 text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20'
@@ -509,7 +560,7 @@ export default function LoginPage({ onNavigate, notice }) {
                   onClick={() => setErrorMessage('Self-service password recovery email is not configured. Please ask an administrator to reset your password in User Management.')}
                   className="font-semibold text-[#059669] dark:text-emerald-400 hover:underline transition-colors cursor-pointer"
                 >
-                  Forgot Password?
+                  {tx("Forgot Password?")}
                 </button>
               </div>
 
@@ -549,7 +600,7 @@ export default function LoginPage({ onNavigate, notice }) {
                     }`}
                   >
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Fill Demo Patient Credentials</span>
+                    <span>{tx("Fill Demo Patient Credentials")}</span>
                   </button>
                 )}
               </div>
@@ -612,13 +663,15 @@ export default function LoginPage({ onNavigate, notice }) {
                 {t('auth', 'createAccount', 'Register New User')}
               </button>
             </div>
+            </>
+            )}
 
             {/* Footer Trust Badge */}
             <div className={`mt-4 pt-3 border-t flex items-center justify-center gap-1.5 text-[10.5px] font-medium ${
               isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200/60 text-slate-500'
             }`}>
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Protected by 256-Bit SSL Encryption • Built around DPDP 2023 principles</span>
+              <span>{tx("Protected by 256-Bit SSL Encryption • Built around DPDP 2023 principles")}</span>
             </div>
 
           </div>
@@ -643,7 +696,7 @@ export default function LoginPage({ onNavigate, notice }) {
                 className={`p-1.5 rounded-full transition-colors cursor-pointer ${
                   isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
                 }`}
-                title="Close"
+                title={tx("Close")}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -653,17 +706,17 @@ export default function LoginPage({ onNavigate, notice }) {
             <div className="mb-4 pr-16">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-[#059669] dark:text-emerald-400 text-[10.5px] font-bold mb-2 border border-emerald-500/20">
                 <Sparkles className="w-3 h-3 text-[#D81B60]" />
-                <span>Instant Patient & Caregiver Access</span>
+                <span>{tx("Instant Patient & Caregiver Access")}</span>
               </div>
               <h3 className={`text-xl sm:text-2xl font-black tracking-tight ${
                 isDark ? 'text-white' : 'text-slate-900'
               }`}>
-                Create Your Account
+                {tx("Create Your Account")}
               </h3>
               <p className={`text-xs font-medium mt-0.5 ${
                 isDark ? 'text-slate-400' : 'text-slate-500'
               }`}>
-                Join HealthSakhi for verified clinical guidance.
+                {tx("Join HealthSakhi for verified clinical guidance.")}
               </p>
             </div>
 
@@ -671,14 +724,14 @@ export default function LoginPage({ onNavigate, notice }) {
             {regError && (
               <div className="mb-3 p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs font-semibold flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{regError}</span>
+                <span>{tx(regError)}</span>
               </div>
             )}
 
             {regSuccess && (
               <div className="mb-3 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 text-xs font-semibold flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>Account created successfully! Logging you in...</span>
+                <span>{tx("Account created successfully! Logging you in...")}</span>
               </div>
             )}
 
@@ -690,7 +743,7 @@ export default function LoginPage({ onNavigate, notice }) {
                 <label className={`block text-xs font-bold ${
                   isDark ? 'text-slate-200' : 'text-slate-800'
                 }`}>
-                  Full Name
+                  {tx("Full Name")}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -701,7 +754,7 @@ export default function LoginPage({ onNavigate, notice }) {
                     required
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
-                    placeholder="Enter your name"
+                    placeholder={tx("Enter your name")}
                     className={`w-full pl-9 pr-3 py-2 rounded-xl border text-xs focus:outline-none transition-all ${
                       isDark
                         ? 'bg-[#080D1A] border-slate-700 text-white placeholder-slate-500 focus:border-emerald-400'
@@ -716,7 +769,7 @@ export default function LoginPage({ onNavigate, notice }) {
                 <label className={`block text-xs font-bold ${
                   isDark ? 'text-slate-200' : 'text-slate-800'
                 }`}>
-                  Email Address
+                  {tx("Email Address")}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -743,7 +796,7 @@ export default function LoginPage({ onNavigate, notice }) {
                   <label className={`block text-xs font-bold ${
                     isDark ? 'text-slate-200' : 'text-slate-800'
                   }`}>
-                    Password
+                    {tx("Password")}
                   </label>
                   <div className="relative">
                     <input
@@ -751,7 +804,7 @@ export default function LoginPage({ onNavigate, notice }) {
                       required
                       value={regPassword}
                       onChange={(e) => setRegPassword(e.target.value)}
-                      placeholder="Min 6 chars"
+                      placeholder={tx("Min 6 chars")}
                       className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-none transition-all ${
                         isDark
                           ? 'bg-[#080D1A] border-slate-700 text-white placeholder-slate-500 focus:border-emerald-400'
@@ -765,7 +818,7 @@ export default function LoginPage({ onNavigate, notice }) {
                   <label className={`block text-xs font-bold ${
                     isDark ? 'text-slate-200' : 'text-slate-800'
                   }`}>
-                    Confirm Password
+                    {tx("Confirm Password")}
                   </label>
                   <div className="relative">
                     <input
@@ -773,7 +826,7 @@ export default function LoginPage({ onNavigate, notice }) {
                       required
                       value={regConfirmPassword}
                       onChange={(e) => setRegConfirmPassword(e.target.value)}
-                      placeholder="Repeat password"
+                      placeholder={tx("Repeat password")}
                       className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-none transition-all ${
                         isDark
                           ? 'bg-[#080D1A] border-slate-700 text-white placeholder-slate-500 focus:border-emerald-400'
@@ -794,11 +847,11 @@ export default function LoginPage({ onNavigate, notice }) {
                   {regLoading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin text-white" />
-                      <span>Creating Account...</span>
+                      <span>{tx("Creating Account...")}</span>
                     </>
                   ) : (
                     <>
-                      <span>Create Account & Get Started</span>
+                      <span>{tx("Create Account & Get Started")}</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -812,7 +865,7 @@ export default function LoginPage({ onNavigate, notice }) {
                   onClick={() => setShowRegisterModal(false)}
                   className={`text-xs font-semibold ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-[#059669]'}`}
                 >
-                  Already have an account? <span className="text-[#059669] dark:text-emerald-400 font-bold hover:underline">Sign In</span>
+                  {tx("Already have an account?")} <span className="text-[#059669] dark:text-emerald-400 font-bold hover:underline">{tx("Sign In")}</span>
                 </button>
               </div>
 

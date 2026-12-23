@@ -13,8 +13,10 @@ import {
 } from 'lucide-react';
 import { apiUrl } from '../config/api';
 import { COMPANY_INFO } from '../config/company';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpenPolicies }) {
+  const { tx, tf } = useLanguage();
   const [activeTab, setActiveTab] = useState('overview');
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -187,7 +189,7 @@ export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpen
       const data = await res.json();
       if (!res.ok || !data?.success) throw new Error(data?.error || 'Could not submit grievance.');
       setGrievanceDesc('');
-      setStatusMsg(`Privacy concern submitted (Reference ID: ${data.id}).`);
+      setStatusMsg(tf('Privacy concern submitted (Reference ID: {id}).', { id: data.id }));
     } catch (err) {
       setErrorMsg(err.message || 'Failed to submit grievance.');
     } finally {
@@ -202,15 +204,15 @@ export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpen
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-5 h-5 text-[#2E8B57]" />
             <div>
-              <h2 className="text-base font-black text-slate-900">My Privacy Centre</h2>
-              <p className="text-[11px] text-slate-500">Your information. Your choice. (DPDP Act 2023 Data Rights)</p>
+              <h2 className="text-base font-black text-slate-900">{tx("My Privacy Centre")}</h2>
+              <p className="text-[11px] text-slate-500">{tx("Your information. Your choice. (DPDP Act 2023 Data Rights)")}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-full hover:bg-emerald-100 text-slate-500 cursor-pointer"
-            aria-label="Close Privacy Centre"
+            aria-label={tx("Close Privacy Centre")}
           >
             <X className="w-4 h-4" />
           </button>
@@ -235,7 +237,7 @@ export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpen
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
-              {tab.label}
+              {tx(tab.label)}
             </button>
           ))}
         </div>
@@ -244,22 +246,22 @@ export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpen
           {statusMsg && (
             <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2 font-semibold">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{statusMsg}</span>
+              <span>{tx(statusMsg)}</span>
             </div>
           )}
           {errorMsg && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center gap-2 font-semibold">
               <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{errorMsg}</span>
+              <span>{tx(errorMsg)}</span>
             </div>
           )}
 
           {activeTab === 'overview' && (
             <div className="space-y-3">
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <div className="font-bold text-slate-900">What information do we collect?</div>
+                <div className="font-bold text-slate-900">{tx("What information do we collect?")}</div>
                 <p className="text-slate-600 leading-relaxed">
-                  Guest users can browse without registering. Registered accounts store only name, email, saved educational history, and optional nominee details. We never ask for Aadhaar, PAN, or residential address.
+                  {tx("Guest users can browse without registering. Registered accounts store only name, email, saved educational history, and optional nominee details. We never ask for Aadhaar, PAN, or residential address.")}
                 </p>
               </div>
 
@@ -272,9 +274,9 @@ export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpen
                 >
                   <div className="flex items-center gap-2 font-bold text-[#059669]">
                     <Download className="w-4 h-4" />
-                    <span>Request My Personal Information</span>
+                    <span>{tx("Request My Personal Information")}</span>
                   </div>
-                  <p className="text-[11px] text-slate-600">Download a JSON copy of your stored data.</p>
+                  <p className="text-[11px] text-slate-600">{tx("Download a JSON copy of your stored data.")}</p>
                 </button>
 
                 <button
@@ -287,9 +289,9 @@ export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpen
                 >
                   <div className="flex items-center gap-2 font-bold text-slate-800">
                     <Edit3 className="w-4 h-4 text-[#2E8B57]" />
-                    <span>Correct My Information</span>
+                    <span>{tx("Correct My Information")}</span>
                   </div>
-                  <p className="text-[11px] text-slate-600">Update your profile details in your dashboard.</p>
+                  <p className="text-[11px] text-slate-600">{tx("Update your profile details in your dashboard.")}</p>
                 </button>
 
                 <button
@@ -300,9 +302,9 @@ export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpen
                 >
                   <div className="flex items-center gap-2 font-bold text-amber-800">
                     <EyeOff className="w-4 h-4" />
-                    <span>Withdraw My Consent</span>
+                    <span>{tx("Withdraw My Consent")}</span>
                   </div>
-                  <p className="text-[11px] text-slate-600">Revoke AI processing consent for this session.</p>
+                  <p className="text-[11px] text-slate-600">{tx("Revoke AI processing consent for this session.")}</p>
                 </button>
 
                 <button
@@ -313,9 +315,9 @@ export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpen
                 >
                   <div className="flex items-center gap-2 font-bold text-rose-800">
                     <Trash2 className="w-4 h-4" />
-                    <span>Request Deletion of My Data</span>
+                    <span>{tx("Request Deletion of My Data")}</span>
                   </div>
-                  <p className="text-[11px] text-rose-700">Erase stored conversations, profile, and local cache.</p>
+                  <p className="text-[11px] text-rose-700">{tx("Erase stored conversations, profile, and local cache.")}</p>
                 </button>
               </div>
 
@@ -329,9 +331,9 @@ export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpen
               >
                 <span className="flex items-center gap-2">
                   <FileText className="w-4 h-4 text-[#2E8B57]" />
-                  View Data Retention & 15 Compliance Policies
+                  {tx("View Data Retention & 15 Compliance Policies")}
                 </span>
-                <span className="text-[#2E8B57]">Open →</span>
+                <span className="text-[#2E8B57]">{tx("Open →")}</span>
               </button>
             </div>
           )}
@@ -339,38 +341,38 @@ export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpen
           {activeTab === 'nomination' && (
             <form onSubmit={handleSaveNomination} className="space-y-3">
               <p className="text-slate-600">
-                Under the DPDP Act 2023, you may nominate an individual to exercise your data rights in the event of death or incapacity.
+                {tx("Under the DPDP Act 2023, you may nominate an individual to exercise your data rights in the event of death or incapacity.")}
               </p>
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Nominee Full Name</label>
+                <label className="block font-bold text-slate-700 mb-1">{tx("Nominee Full Name")}</label>
                 <input
                   type="text"
                   required
                   value={nomineeName}
                   onChange={(e) => setNomineeName(e.target.value)}
-                  placeholder="e.g. Anita Sharma"
+                  placeholder={tx("e.g. Anita Sharma")}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#2E8B57]"
                 />
               </div>
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Relationship</label>
+                <label className="block font-bold text-slate-700 mb-1">{tx("Relationship")}</label>
                 <input
                   type="text"
                   required
                   value={relationship}
                   onChange={(e) => setRelationship(e.target.value)}
-                  placeholder="e.g. Spouse / Parent / Adult Child"
+                  placeholder={tx("e.g. Spouse / Parent / Adult Child")}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#2E8B57]"
                 />
               </div>
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Nominee Email or Phone</label>
+                <label className="block font-bold text-slate-700 mb-1">{tx("Nominee Email or Phone")}</label>
                 <input
                   type="text"
                   required
                   value={nomineeContact}
                   onChange={(e) => setNomineeContact(e.target.value)}
-                  placeholder="e.g. nominee@example.com"
+                  placeholder={tx("e.g. nominee@example.com")}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#2E8B57]"
                 />
               </div>
@@ -380,7 +382,7 @@ export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpen
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E8B57] hover:bg-[#247147] text-white font-bold cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
-                <span>Save Statutory Nominee</span>
+                <span>{tx("Save Statutory Nominee")}</span>
               </button>
             </form>
           )}
@@ -388,31 +390,31 @@ export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpen
           {activeTab === 'grievance' && (
             <form onSubmit={handleSubmitGrievance} className="space-y-3">
               <p className="text-slate-600">
-                Report any privacy, consent, or data handling concern directly to our Data Protection & Grievance Officer ({COMPANY_INFO.grievanceEmail}).
+                {tx("Report any privacy, consent, or data handling concern directly to our Data Protection & Grievance Officer (")}{COMPANY_INFO.grievanceEmail}).
               </p>
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Concern Category</label>
+                <label className="block font-bold text-slate-700 mb-1">{tx("Concern Category")}</label>
                 <select
                   value={grievanceCategory}
                   onChange={(e) => setGrievanceCategory(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#2E8B57]"
                 >
-                  <option>Data Access / Correction</option>
-                  <option>Consent Withdrawal</option>
-                  <option>Data Deletion Request</option>
-                  <option>Children's Privacy</option>
-                  <option>Other Privacy Concern</option>
+                  <option value="Data Access / Correction">{tx("Data Access / Correction")}</option>
+                  <option value="Consent Withdrawal">{tx("Consent Withdrawal")}</option>
+                  <option value="Data Deletion Request">{tx("Data Deletion Request")}</option>
+                  <option value="Children's Privacy">{tx("Children's Privacy")}</option>
+                  <option value="Other Privacy Concern">{tx("Other Privacy Concern")}</option>
                 </select>
               </div>
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Description</label>
+                <label className="block font-bold text-slate-700 mb-1">{tx("Description")}</label>
                 <textarea
                   required
                   minLength={10}
                   rows={4}
                   value={grievanceDesc}
                   onChange={(e) => setGrievanceDesc(e.target.value)}
-                  placeholder="Describe your privacy concern (do not include sensitive medical records)..."
+                  placeholder={tx("Describe your privacy concern (do not include sensitive medical records)...")}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#2E8B57]"
                 />
               </div>
@@ -422,7 +424,7 @@ export default function PrivacyCentreModal({ isOpen, onClose, onNavigate, onOpen
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E8B57] hover:bg-[#247147] text-white font-bold cursor-pointer"
               >
                 <AlertCircle className="w-4 h-4" />
-                <span>{isSignedIn ? 'Submit Privacy Concern' : 'Email Grievance Officer'}</span>
+                <span>{isSignedIn ? tx("Submit Privacy Concern") : tx("Email Grievance Officer")}</span>
               </button>
             </form>
           )}
