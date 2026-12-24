@@ -174,29 +174,81 @@ export function FounderMessageCard() {
   );
 }
 
-const HOW_TO_USE_AUDIO = {
-  EN: {
+const HOW_TO_USE_AUDIO_LANGUAGES = [
+  {
     code: 'EN',
-    label: 'English (EN)',
     language: 'English',
+    nativeName: 'English',
     description: 'Step-by-step audio guide on how to use HealthSakhi in English.',
     audioSrc: '/assets/audio_samples/how-to-use-en.mp3',
   },
-  HI: {
+  {
     code: 'HI',
-    label: 'हिंदी (HI)',
     language: 'Hindi',
+    nativeName: 'हिंदी',
     description: 'हेल्थसखी का उपयोग कैसे करें — हिंदी में पूरी ऑडियो जानकारी सुनें।',
     audioSrc: '/assets/audio_samples/how-to-use-hi.mp3',
   },
-};
+  {
+    code: 'MR',
+    language: 'Marathi',
+    nativeName: 'मराठी',
+    description: 'हेल्थसखी कसे वापरावे — मराठीत संपूर्ण ऑडिओ मार्गदर्शन ऐका.',
+    audioSrc: null,
+  },
+  {
+    code: 'GU',
+    language: 'Gujarati',
+    nativeName: 'ગુજરાતી',
+    description: 'હેલ્થસખીનો ઉપયોગ કેવી રીતે કરવો — ગુજરાતીમાં સંપૂર્ણ ઓડિયો માર્ગદર્શન સાંભળો.',
+    audioSrc: null,
+  },
+  {
+    code: 'BN',
+    language: 'Bengali',
+    nativeName: 'বাংলা',
+    description: 'হেলথসখী কীভাবে ব্যবহার করবেন — বাংলায় সম্পূর্ণ অডিও গাইড শুনুন।',
+    audioSrc: null,
+  },
+  {
+    code: 'AR',
+    language: 'Arabic',
+    nativeName: 'العربية',
+    description: 'دليل صوتي خطوة بخطوة حول كيفية استخدام HealthSakhi باللغة العربية.',
+    audioSrc: null,
+  },
+  {
+    code: 'ML',
+    language: 'Malayalam',
+    nativeName: 'മലയാളം',
+    description: 'ഹെൽത്ത്സഖി എങ്ങനെ ഉപയോഗിക്കാം — മലയാളത്തിൽ പൂർണ്ണമായ ഓഡിയോ ഗൈഡ് കേൾക്കുക.',
+    audioSrc: null,
+  },
+  {
+    code: 'UR',
+    language: 'Urdu',
+    nativeName: 'اردو',
+    description: 'ہیلتھ سکھی استعمال کرنے کا طریقہ — اردو میں مکمل آڈیو رہنمائی سنیں۔',
+    audioSrc: null,
+  },
+];
 
 export function HowToUseAudioCard() {
   const { isDark } = useTheme();
-  const { t } = useLanguage();
-  const [selectedLang, setSelectedLang] = useState('EN');
+  const { t, tx, currentLang } = useLanguage();
+  const [selectedLang, setSelectedLang] = useState(
+    HOW_TO_USE_AUDIO_LANGUAGES.some((l) => l.code === currentLang) ? currentLang : 'EN'
+  );
   const audioRef = useRef(null);
-  const activeAudio = HOW_TO_USE_AUDIO[selectedLang] || HOW_TO_USE_AUDIO.EN;
+
+  useEffect(() => {
+    if (HOW_TO_USE_AUDIO_LANGUAGES.some((l) => l.code === currentLang)) {
+      setSelectedLang(currentLang);
+    }
+  }, [currentLang]);
+
+  const activeAudio =
+    HOW_TO_USE_AUDIO_LANGUAGES.find((l) => l.code === selectedLang) || HOW_TO_USE_AUDIO_LANGUAGES[0];
   const deep = isDark ? '#ffffff' : 'var(--theme-primary-hover, #247147)';
   const soft = isDark ? '#0B132B' : 'var(--theme-soft-bg, #eaf6f2)';
   const line = isDark ? '#1e293b' : 'var(--theme-border, #b5d6ce)';
@@ -236,41 +288,49 @@ export function HowToUseAudioCard() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
-        {['EN', 'HI'].map((code) => {
-          const item = HOW_TO_USE_AUDIO[code];
-          const isSelected = selectedLang === code;
+      <div className="flex flex-wrap gap-1">
+        {HOW_TO_USE_AUDIO_LANGUAGES.map((item) => {
+          const isSelected = selectedLang === item.code;
           return (
             <button
-              key={code}
+              key={item.code}
               type="button"
-              onClick={() => handleLangChange(code)}
+              onClick={() => handleLangChange(item.code)}
               style={
                 isSelected
                   ? { backgroundColor: 'var(--theme-primary, #2E8B57)', borderColor: 'var(--theme-primary, #2E8B57)' }
                   : { borderColor: line }
               }
-              className={`px-2.5 py-0.5 rounded-full border text-[10.5px] font-bold transition-colors cursor-pointer ${
+              className={`px-2 py-0.5 rounded-full border text-[10.5px] font-bold transition-colors cursor-pointer ${
                 isSelected
                   ? 'text-white shadow-xs'
                   : 'bg-white dark:bg-[#0B132B] text-slate-700 dark:text-slate-200 hover:opacity-85'
               }`}
             >
-              {item.label}
+              {item.nativeName} ({item.code})
             </button>
           );
         })}
       </div>
 
-      <audio
-        ref={audioRef}
-        key={activeAudio.audioSrc}
-        controls
-        preload="metadata"
-        src={activeAudio.audioSrc}
-        aria-label={`How to use HealthSakhi audio in ${activeAudio.language}`}
-        className="w-full h-8"
-      />
+      {activeAudio.audioSrc ? (
+        <audio
+          ref={audioRef}
+          key={activeAudio.audioSrc}
+          controls
+          preload="metadata"
+          src={activeAudio.audioSrc}
+          aria-label={`How to use HealthSakhi audio in ${activeAudio.language}`}
+          className="w-full h-8"
+        />
+      ) : (
+        <div
+          style={{ borderColor: line }}
+          className="w-full px-3 py-2 rounded-xl border border-dashed text-[11px] font-medium text-slate-500 dark:text-slate-400 text-center"
+        >
+          {tx('Audio pending for')} {activeAudio.language} ({activeAudio.code})
+        </div>
+      )}
     </section>
   );
 }
@@ -376,20 +436,20 @@ export default function HealthSakhiSections({ onSelectCategory }) {
         className="border-t"
       >
         <div className="max-w-7xl mx-auto flex flex-wrap sm:flex-nowrap items-center gap-3 px-3 sm:px-5 py-4">
-          <img
-            src="/assets/healthsakhi/dr-pratap-founder.jpg"
-            alt={tx("Dr. Pratap Madhukar")}
-            loading="lazy"
-            className="w-[69px] h-[69px] sm:w-[85px] sm:h-[85px] object-cover object-top rounded-xl shrink-0"
-          />
-          <div className="flex-1 min-w-0">
-            <h3 style={{ color: deep }} className="text-[15px] font-bold">
-              {t('landing', 'founderTitle', 'About the Founder')}
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              {t('landing', 'founderLine', 'Dr. Pratap Madhukar · Family physician, author and wellness educator')}
-            </p>
-          </div>
+            <img
+              src="/assets/healthsakhi/dr-pratap-founder.jpg"
+              alt={tx("Dr. Pratap Madhukar Bordawekar")}
+              loading="lazy"
+              className="w-[69px] h-[69px] sm:w-[85px] sm:h-[85px] object-cover object-top rounded-xl shrink-0"
+            />
+            <div className="flex-1 min-w-0">
+              <h3 style={{ color: deep }} className="text-[15px] font-bold">
+                {t('landing', 'founderTitle', 'About the Founder')}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                {t('landing', 'founderLine', 'Dr. Pratap Madhukar Bordawekar · Family physician, author and wellness educator')}
+              </p>
+            </div>
           <button
             type="button"
             onClick={() => setShowFounderModal(true)}
@@ -450,6 +510,11 @@ export default function HealthSakhiSections({ onSelectCategory }) {
                   <h3 style={{ color: deep }} className="text-xl font-extrabold tracking-tight">
                     {tx(FOUNDER_INFO.name)}
                   </h3>
+                  {FOUNDER_INFO.alias && (
+                    <p className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
+                      {tx('Alias:')} {FOUNDER_INFO.alias}
+                    </p>
+                  )}
                   <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--theme-primary, #2E8B57)' }}>
                     {tx(FOUNDER_INFO.role)} • {tx(FOUNDER_INFO.experience)}
                   </p>

@@ -40,6 +40,11 @@ export default function DoctorProfileSection({ onStartAssessment }) {
 
               <div className="mt-5 space-y-2">
                 <h3 className="text-2xl sm:text-3xl font-black text-white">{FOUNDER_INFO.name}</h3>
+                {FOUNDER_INFO.alias && (
+                  <p className="text-sm sm:text-base text-emerald-100/95 font-semibold">
+                    {t('hero', 'doctorAliasLabel', 'Alias:')} {FOUNDER_INFO.alias}
+                  </p>
+                )}
                 <p className="text-base sm:text-lg text-emerald-100 font-semibold">
                   {t('hero', 'doctorRole', FOUNDER_INFO.role)}
                 </p>

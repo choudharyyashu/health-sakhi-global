@@ -4,6 +4,7 @@
  */
 export const FOUNDER_INFO = {
   name: 'Dr Pratap Madhukar',
+  alias: 'Dr. Pratap Madhukar Bordawekar',
   role: 'Founder & Medical Editor',
   credentials: 'Harvard Medical School – Certified Lifestyle & Wellness Coach',
   experience: '38 Years of Clinical Experience',
