@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { trackEvent } from './utils/analytics';
 import Header from './components/Header';
 import Hero from './components/Hero';
-import HealthSakhiSections, { FounderMessageCard } from './components/HealthSakhiSections';
+import HealthSakhiSections, { FounderMessageCard, HowToUseAudioCard } from './components/HealthSakhiSections';
 import AppPreview from './components/AppPreview';
 import DPDPSection from './components/DPDPSection';
 import FeedbackCard from './components/FeedbackCard';
@@ -373,6 +373,7 @@ function MainRouter() {
         </div>
         <div className="px-3 py-6 xl:px-4 xl:pt-4 xl:pb-4 xl:sticky xl:top-[136px] space-y-4">
           <FounderMessageCard />
+          <HowToUseAudioCard />
           <AppPreview
             onSelectCategory={handleSelectCategory}
             onNavigate={navigate}

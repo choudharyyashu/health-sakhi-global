@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Volume2, X, Award, ShieldCheck } from 'lucide-react';
+import { Volume2, X, Award, ShieldCheck, HelpCircle } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { DEMO_VIDEOS } from '../config/demoVideos';
@@ -146,6 +146,107 @@ export function FounderMessageCard() {
         preload="metadata"
         src={activeAudio.audioSrc}
         aria-label={`Dr. Pratap Madhukar audio in ${activeAudio.language}`}
+        className="w-full h-8"
+      />
+    </section>
+  );
+}
+
+const HOW_TO_USE_AUDIO = {
+  EN: {
+    code: 'EN',
+    label: 'English (EN)',
+    language: 'English',
+    description: 'Step-by-step audio guide on how to use HealthSakhi in English.',
+    audioSrc: '/assets/audio_samples/how-to-use-en.mp3',
+  },
+  HI: {
+    code: 'HI',
+    label: 'हिंदी (HI)',
+    language: 'Hindi',
+    description: 'हेल्थसखी का उपयोग कैसे करें — हिंदी में पूरी ऑडियो जानकारी सुनें।',
+    audioSrc: '/assets/audio_samples/how-to-use-hi.mp3',
+  },
+};
+
+export function HowToUseAudioCard() {
+  const { isDark } = useTheme();
+  const { t } = useLanguage();
+  const [selectedLang, setSelectedLang] = useState('EN');
+  const audioRef = useRef(null);
+  const activeAudio = HOW_TO_USE_AUDIO[selectedLang] || HOW_TO_USE_AUDIO.EN;
+  const deep = isDark ? '#ffffff' : 'var(--theme-primary-hover, #247147)';
+  const soft = isDark ? '#0B132B' : 'var(--theme-soft-bg, #eaf6f2)';
+  const line = isDark ? '#1e293b' : 'var(--theme-border, #b5d6ce)';
+
+  const handleLangChange = (code) => {
+    setSelectedLang(code);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  };
+
+  return (
+    <section
+      id="how-to-use-audio"
+      style={{ borderColor: line, backgroundColor: isDark ? '#0F1C36' : '#ffffff' }}
+      className="scroll-mt-20 w-full max-w-[360px] mx-auto border rounded-2xl p-3 shadow-xs space-y-2.5"
+    >
+      <div className="flex items-center gap-3">
+        <div
+          style={{ backgroundColor: soft, borderColor: line, color: 'var(--theme-primary, #2E8B57)' }}
+          className="w-12 h-12 rounded-xl border flex items-center justify-center shrink-0"
+        >
+          <HelpCircle className="w-6 h-6" aria-hidden="true" />
+        </div>
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--theme-primary, #2E8B57)' }}>
+            <Volume2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+            <span>{t('landing', 'howToUseAudioBadge', 'How to Use Audio Guide')}</span>
+          </div>
+          <h2 style={{ color: deep }} className="text-base font-bold leading-tight mt-0.5">
+            {t('landing', 'howToUseTitle', 'How to Use HealthSakhi')}
+          </h2>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug line-clamp-2 mt-0.5">
+            {activeAudio.description}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {['EN', 'HI'].map((code) => {
+          const item = HOW_TO_USE_AUDIO[code];
+          const isSelected = selectedLang === code;
+          return (
+            <button
+              key={code}
+              type="button"
+              onClick={() => handleLangChange(code)}
+              style={
+                isSelected
+                  ? { backgroundColor: 'var(--theme-primary, #2E8B57)', borderColor: 'var(--theme-primary, #2E8B57)' }
+                  : { borderColor: line }
+              }
+              className={`px-2.5 py-0.5 rounded-full border text-[10.5px] font-bold transition-colors cursor-pointer ${
+                isSelected
+                  ? 'text-white shadow-xs'
+                  : 'bg-white dark:bg-[#0B132B] text-slate-700 dark:text-slate-200 hover:opacity-85'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <audio
+        ref={audioRef}
+        key={activeAudio.audioSrc}
+        controls
+        preload="metadata"
+        src={activeAudio.audioSrc}
+        aria-label={`How to use HealthSakhi audio in ${activeAudio.language}`}
         className="w-full h-8"
       />
     </section>
