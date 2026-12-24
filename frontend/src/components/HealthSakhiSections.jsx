@@ -62,18 +62,33 @@ const scrollToId = (id) => {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
+const FOUNDER_AUDIO_LANGUAGES = [
+  { code: 'EN', language: 'English', nativeName: 'English', audioSrc: '/assets/audio_samples/founder-en.mp3' },
+  { code: 'HI', language: 'Hindi', nativeName: 'हिंदी', audioSrc: '/assets/audio_samples/founder-hi.mp3' },
+  { code: 'MR', language: 'Marathi', nativeName: 'मराठी', audioSrc: '/assets/audio_samples/founder-mr.mp3' },
+  { code: 'GU', language: 'Gujarati', nativeName: 'ગુજરાતી', audioSrc: '/assets/audio_samples/founder-gu.mp3' },
+  { code: 'BN', language: 'Bengali', nativeName: 'বাংলা', audioSrc: '/assets/audio_samples/founder-bn.mp3' },
+  { code: 'AR', language: 'Arabic', nativeName: 'العربية', audioSrc: '/assets/audio_samples/founder-ar.mp3' },
+  { code: 'ML', language: 'Malayalam', nativeName: 'മലയാളം', audioSrc: '/assets/audio_samples/founder-ml.mp3' },
+  { code: 'UR', language: 'Urdu', nativeName: 'اردو', audioSrc: '/assets/audio_samples/founder-ur.mp3' },
+];
+
 export function FounderMessageCard() {
   const { isDark } = useTheme();
   const { t, tx, currentLang } = useLanguage();
-  const [selectedAudioLang, setSelectedAudioLang] = useState(currentLang);
+  const [selectedAudioLang, setSelectedAudioLang] = useState(currentLang || 'EN');
   const audioRef = useRef(null);
 
-  // The founder audio follows the site language; the buttons below still pick any language.
+  // The founder audio follows the site language when supported; buttons below pick any of the 8 languages.
   useEffect(() => {
-    setSelectedAudioLang(currentLang);
+    if (FOUNDER_AUDIO_LANGUAGES.some((l) => l.code === currentLang)) {
+      setSelectedAudioLang(currentLang);
+    }
   }, [currentLang]);
-  const audioLangCodes = ['EN', 'HI', 'MR', 'GU', 'BN', 'AR'];
-  const activeAudio = DEMO_VIDEOS[selectedAudioLang] || DEMO_VIDEOS.EN;
+
+  const activeAudio =
+    FOUNDER_AUDIO_LANGUAGES.find((l) => l.code === selectedAudioLang) || FOUNDER_AUDIO_LANGUAGES[0];
+  const activeDesc = DEMO_VIDEOS[activeAudio.code]?.description;
   const deep = isDark ? '#ffffff' : 'var(--theme-primary-hover, #247147)';
   const line = isDark ? '#1e293b' : 'var(--theme-border, #b5d6ce)';
 
@@ -107,21 +122,19 @@ export function FounderMessageCard() {
             {t('landing', 'founderMessageTitle', 'Founder Message')}
           </h2>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug line-clamp-2 mt-0.5">
-            {tx(activeAudio.description) || tx("Listen to Dr. Pratap Madhukar's welcome message.")}
+            {tx(activeDesc) || tx("Listen to Dr. Pratap Madhukar's welcome message.")}
           </p>
         </div>
       </div>
 
       <div className="flex flex-wrap gap-1">
-        {audioLangCodes.map((code) => {
-          const item = DEMO_VIDEOS[code];
-          if (!item) return null;
-          const isSelected = selectedAudioLang === code;
+        {FOUNDER_AUDIO_LANGUAGES.map((item) => {
+          const isSelected = selectedAudioLang === item.code;
           return (
             <button
-              key={code}
+              key={item.code}
               type="button"
-              onClick={() => handleAudioLangChange(code)}
+              onClick={() => handleAudioLangChange(item.code)}
               style={
                 isSelected
                   ? { backgroundColor: 'var(--theme-primary, #2E8B57)', borderColor: 'var(--theme-primary, #2E8B57)' }
@@ -133,21 +146,30 @@ export function FounderMessageCard() {
                   : 'bg-white dark:bg-[#0B132B] text-slate-700 dark:text-slate-200 hover:opacity-85'
               }`}
             >
-              {item.nativeName} ({code})
+              {item.nativeName} ({item.code})
             </button>
           );
         })}
       </div>
 
-      <audio
-        ref={audioRef}
-        key={activeAudio.audioSrc}
-        controls
-        preload="metadata"
-        src={activeAudio.audioSrc}
-        aria-label={`Dr. Pratap Madhukar audio in ${activeAudio.language}`}
-        className="w-full h-8"
-      />
+      {activeAudio.audioSrc ? (
+        <audio
+          ref={audioRef}
+          key={activeAudio.audioSrc}
+          controls
+          preload="metadata"
+          src={activeAudio.audioSrc}
+          aria-label={`Dr. Pratap Madhukar audio in ${activeAudio.language}`}
+          className="w-full h-8"
+        />
+      ) : (
+        <div
+          style={{ borderColor: line }}
+          className="w-full px-3 py-2 rounded-xl border border-dashed text-[11px] font-medium text-slate-500 dark:text-slate-400 text-center"
+        >
+          {tx("Audio pending for")} {activeAudio.language} ({activeAudio.code})
+        </div>
+      )}
     </section>
   );
 }
