@@ -81,7 +81,7 @@ function readHeading(line) {
   return HIDDEN_HEADING.test(text) ? { field: null, inline: '' } : null;
 }
 
-export function parseHealthCards(rawText) {
+function readCards(rawText) {
   const cards = [];
   let card = null;
   let field = null;
@@ -117,8 +117,26 @@ export function parseHealthCards(rawText) {
     }
   }
 
-  // A card is only usable with an answer and its emergency warning signs
-  return cards.filter((c) => c.quickAnswer && c.emergency);
+  return cards;
+}
+
+// A card is only usable with an answer and its emergency warning signs
+const isUsable = (card) => Boolean(card.quickAnswer && card.emergency);
+
+export function parseHealthCards(rawText) {
+  return readCards(rawText).filter(isUsable);
+}
+
+/** What the admin is told about a document: cards the website can show, and cards left out. */
+export function summarizeHealthCards(rawText) {
+  const cards = readCards(rawText);
+  return {
+    ready: cards.filter(isUsable).length,
+    // A numbered line with no card section below it is an index row, not a broken card
+    incomplete: cards
+      .filter((c) => !isUsable(c) && SECTIONS.some(([field]) => c[field]))
+      .map((c) => `${c.number} ${c.title}`),
+  };
 }
 
 const SHOWN_FIELDS = [

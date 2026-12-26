@@ -27,6 +27,7 @@ import {
   Info
 } from 'lucide-react';
 import { useAdminStore } from '../store/adminStore';
+import QuestionCardSummary from '../components/QuestionCardSummary';
 import { useLanguage } from '../../context/LanguageContext';
 import { apiUrl } from '../../config/api';
 
@@ -65,6 +66,7 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
   // Delete Confirmation Modal
   const [docToDelete, setDocToDelete] = useState(null);
   const [approvalUpdatingId, setApprovalUpdatingId] = useState(null);
+  const [cardSummary, setCardSummary] = useState(null);
   const [editingMeta, setEditingMeta] = useState(false);
   const [metaForm, setMetaForm] = useState({ title: '', category: '', sourceType: '' });
   const [metaSaving, setMetaSaving] = useState(false);
@@ -167,6 +169,7 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
       chunksCount: res.document?.chunksCount ?? prev.chunksCount,
       approvalStatus: res.document?.approval_status ?? 'pending_review',
     }));
+    setCardSummary({ title: activeDoc.title, summary: res.questionCards });
     if (showToast) showToast(`Original file "${file.name}" uploaded and re-indexed in backend!`);
   };
 
@@ -262,6 +265,7 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
         if (activeDoc && activeDoc.id === doc.id) {
           setActiveDoc(prev => ({ ...prev, approvalStatus: newStatus, status: res.document?.status || prev.status }));
         }
+        setCardSummary(newStatus === 'approved' ? { title: doc.title, summary: res.questionCards } : null);
         if (showToast) showToast(`Document "${doc.title}" marked as ${newStatus}.`);
       } else if (showToast) {
         showToast(res?.error || `Failed to update status to ${newStatus}.`);
@@ -332,6 +336,10 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       
+      {cardSummary && (
+        <QuestionCardSummary {...cardSummary} onClose={() => setCardSummary(null)} />
+      )}
+
       {/* Top Banner & Header */}
       <div className="bg-white rounded-2xl p-6 border border-emerald-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

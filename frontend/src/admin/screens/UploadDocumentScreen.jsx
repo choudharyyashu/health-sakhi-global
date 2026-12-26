@@ -18,6 +18,7 @@ import {
   Cpu
 } from 'lucide-react';
 import { useAdminStore } from '../store/adminStore';
+import QuestionCardSummary from '../components/QuestionCardSummary';
 import { useLanguage } from '../../context/LanguageContext';
 
 export default function UploadDocumentScreen({ navigateTo, showToast }) {
@@ -147,6 +148,7 @@ export default function UploadDocumentScreen({ navigateTo, showToast }) {
       setPipelineState({ step: 'extracting', progress: 50 });
 
       let lastUploadedDoc = null;
+      const cardSummaries = [];
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         const docTitle = files.length > 1
@@ -171,10 +173,11 @@ export default function UploadDocumentScreen({ navigateTo, showToast }) {
           name: file.name
         };
         lastUploadedDoc = uploadedDoc;
+        cardSummaries.push({ id: uploadedDoc.id, title: docTitle, summary: uploadedDoc.questionCards });
       }
 
       setPipelineState({ step: 'indexing', progress: 90 });
-      setPipelineState({ step: 'completed', progress: 100, docId: lastUploadedDoc?.id });
+      setPipelineState({ step: 'completed', progress: 100, docId: lastUploadedDoc?.id, cardSummaries });
       if (showToast) {
         showToast(
           files.length > 1
@@ -512,6 +515,10 @@ export default function UploadDocumentScreen({ navigateTo, showToast }) {
                     <span>{t('admin', 'stepPendingReview', 'Pending Review')}</span>
                   </div>
                 </div>
+
+                {pipelineState.cardSummaries?.map((c) => (
+                  <QuestionCardSummary key={c.id} title={files.length > 1 ? c.title : null} summary={c.summary} />
+                ))}
 
                 {/* Action buttons after completion */}
                 {pipelineState.step === 'completed' && (

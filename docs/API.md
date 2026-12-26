@@ -27,7 +27,7 @@ Base URL: `http://localhost:5000` (local) or `VITE_API_URL` (production).
 
 ## 3. Documents & RAG (`/api/documents`, all `requireAdminAccess`)
 - `GET /api/documents` — Lists all documents with preview, metadata, `approval_status`, `ingestion_status`, `tags`, `description`.
-- `POST /api/documents/upload` — Multipart `file` (`.pdf`, `.docx`, `.txt`, `.md`, 50 MB max) + `title`, `category`, `sourceType`, `language`, `tags`, `description`.
+- `POST /api/documents/upload` — Multipart `file` (`.pdf`, `.docx`, `.txt`, `.md`, 50 MB max) + `title`, `category`, `sourceType`, `language`, `tags`, `description`. The response's `questionCards` is `{ ready, incomplete }`: how many question cards the website can show, and the cards left out because the answer or emergency signs are missing. `/:id/approval` and `/:id/replace-file` return it too.
 - `POST /api/documents/:id/replace-file` — Multipart `file`; replaces source file and rebuilds pages/chunks/cards.
 - `PATCH /api/documents/:id` — Updates `title`, `category`, `sourceType`.
 - `PATCH /api/documents/:id/approval` — `{ approval_status, reason? }` (`pending_review` | `approved` | `rejected` | `archived`).

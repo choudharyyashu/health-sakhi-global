@@ -608,7 +608,7 @@ export function useAdminStore() {
       category: result.document.category || category,
       status: 'Completed',
     });
-    return mapBackendDocument(result.document);
+    return { ...mapBackendDocument(result.document), questionCards: result.document.questionCards };
   };
 
   const addDocument = (newDoc) => {
@@ -663,7 +663,7 @@ export function useAdminStore() {
       }
       await fetchDocumentsFromBackend();
 
-  return { ok: true, document: data.document };
+  return { ok: true, document: data.document, questionCards: data.questionCards };
     } catch (err) {
 
   return { ok: false, error: err?.message || 'Failed to replace document file.' };
@@ -690,7 +690,7 @@ export function useAdminStore() {
         status: 'Completed',
       });
 
-  return { ok: true, document: data.document };
+  return { ok: true, document: data.document, questionCards: data.questionCards };
     } catch (err) {
 
   return { ok: false, error: err?.message || 'Failed to update approval status.' };

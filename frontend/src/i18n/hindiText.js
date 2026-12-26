@@ -1182,6 +1182,10 @@ const QUESTION_CARDS = {
   "Age and special groups": "उम्र और विशेष स्थितियां",
   "Health education only. This does not replace a doctor's examination.": "केवल स्वास्थ्य शिक्षा। यह डॉक्टर की जांच की जगह नहीं लेता।",
   "Questions and answers are in English for now.": "सवाल और जवाब अभी अंग्रेज़ी में हैं।",
+  "Question cards ready for the website": "वेबसाइट के लिए तैयार सवाल-कार्ड",
+  "No question cards were found in this document.": "इस दस्तावेज़ में कोई सवाल-कार्ड नहीं मिला।",
+  "It will not add any questions to the website. Each card needs a number and title line such as \"001 | Baby has fever\", then the headings \"Quick answer\" and \"Warning signs — emergency\".": "इससे वेबसाइट पर कोई सवाल नहीं जुड़ेगा। हर कार्ड में पहले नंबर और शीर्षक की लाइन चाहिए, जैसे \"001 | Baby has fever\", फिर \"Quick answer\" और \"Warning signs — emergency\" शीर्षक।",
+  "Cards left out because \"Quick answer\" or \"Warning signs — emergency\" is missing": "ये कार्ड छोड़ दिए गए क्योंकि \"Quick answer\" या \"Warning signs — emergency\" नहीं मिला",
   "Some questions are in English for now.": "कुछ सवाल-जवाब अभी अंग्रेज़ी में हैं।",
 };
 

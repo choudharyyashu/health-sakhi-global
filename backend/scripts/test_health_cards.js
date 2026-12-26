@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import express from 'express';
 import { pool } from '../config/db.js';
-import { approvedTranslations, buildCategoryCards, cardTextHash, parseHealthCards } from '../services/healthCardsService.js';
+import { approvedTranslations, buildCategoryCards, cardTextHash, parseHealthCards, summarizeHealthCards } from '../services/healthCardsService.js';
+import { reconstructPageLines } from '../services/pdfService.js';
 import { healthCardsRouter } from '../routes/healthCardsRoutes.js';
 
 const batch01 = fs.readFileSync(
@@ -145,6 +146,23 @@ test('Hindi file: every entry is complete and unique', () => {
     for (const f of ['title', 'quickAnswer', 'emergency', 'urgent', 'safeSteps', 'avoid']) assert.match(e.hi[f] || '', /[ऀ-ॿ]/, `${e.card} ${f}`);
     assert.doesNotMatch(JSON.stringify(e.hi), /ट्राइएज|triage/i);
   }
+});
+
+test('PDF text: a word stored in pieces stays whole, real gaps stay spaces', () => {
+  const piece = (str, x, width) => ({ str, width, transform: [10, 0, 0, 10, x, 700] });
+  const read = (...items) => reconstructPageLines(items);
+  assert.equal(read(piece('Warning signs — emer', 0, 100), piece('gency', 100.2, 25)), 'Warning signs — emergency');
+  assert.equal(read(piece('fever', 0, 25), piece('and', 27.8, 15)), 'fever and');
+  assert.equal(read(piece('Column B', 200, 40), piece('Column A', 0, 40)), 'Column A Column B');
+  assert.equal(read(piece('no', 0, 0), piece('width', 10, 0)), 'no width');
+});
+
+test('Admin summary: ready cards, incomplete cards, plain questions, index rows', () => {
+  assert.deepEqual(summarizeHealthCards(laterBatch), { ready: 2, incomplete: [] });
+  assert.deepEqual(summarizeHealthCards('022 | Ear pain\n2. Quick answer\nY'), { ready: 0, incomplete: ['022 Ear pain'] });
+  assert.deepEqual(summarizeHealthCards('Q: Knee pain?\nA: Rest.'), { ready: 0, incomplete: [] });
+  assert.deepEqual(summarizeHealthCards('001 | Fever\n002 | Cough'), { ready: 0, incomplete: [] });
+  assert.deepEqual(summarizeHealthCards(null), { ready: 0, incomplete: [] });
 });
 
 test('Route: approved documents only, empty for unknown category, 500 on database failure', async () => {
