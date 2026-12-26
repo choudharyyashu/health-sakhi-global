@@ -43,7 +43,8 @@ export default function MinimalSidebar({
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (active && data?.success && Array.isArray(data.categories)) {
-          setRemoteCategories(data.categories);
+          // Landing page tiles have their own place and are not repeated in this list
+          setRemoteCategories(data.categories.filter((c) => c.section !== 'life-stage'));
         }
       })
       .catch(() => {});

@@ -50,6 +50,9 @@ Base URL: `http://localhost:5000` (local) or `VITE_API_URL` (production).
 
 ## 6. Categories, Feedback, Settings, Activities & User Portal
 - `GET /api/categories` (Public, `?all=1`) & `POST / PATCH :id / DELETE :id /api/categories` (`requireAdminAccess`).
+  - `POST` / `PATCH` also accept `section` (`life-stage` = landing page tile, `library`) and `imageData` (JPG/PNG/WebP data URL, max 1 MB). `GET /api/categories/:id/image` (Public) serves the photo.
+- `GET /api/health-cards?category=<id>` (Public): question cards from approved documents only; empty list when a category has none.
+  - A card also has `hi` (same fields in Hindi) only when its entry in `backend/data/health_cards_hi.json` has `"approved": true` and `sourceHash` still matches the English text. Set `approved` only after the doctor approves that card; set it back to `false` if its Hindi is edited.
 - `POST /api/feedback` (Public, rate-limited) & `GET / PATCH :id /api/feedback` (`requireAdminAccess`).
 - `GET / PUT /api/settings` (`requireAdminAccess`).
 - `GET / POST / DELETE /api/activities` (`requireAdminAccess`).

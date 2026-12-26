@@ -8,3 +8,8 @@ export function apiUrl(path) {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   return rawBaseUrl ? `${rawBaseUrl}${normalizedPath}` : normalizedPath;
 }
+
+/** Category photos are either bundled (/assets/...) or uploaded by an admin (/api/...). */
+export function categoryImageSrc(imageUrl) {
+  return imageUrl?.startsWith('/api/') ? apiUrl(imageUrl) : imageUrl || '';
+}

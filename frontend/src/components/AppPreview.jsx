@@ -4,7 +4,7 @@ import { House, Search, Users, Siren, FolderLock } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { BRAND } from '../config/brand';
 import { POLICY_DOCUMENTS } from '../data/policiesCatalog';
-import { HEALTH_TILES, LIFE_STAGES, Icon } from './HealthSakhiSections';
+import { HEALTH_TILES, useLifeStages, Icon } from './HealthSakhiSections';
 import PreSearchConsentModal from './PreSearchConsentModal';
 import { APP_TEXT } from './appPreviewText';
 import './AppPreview.css';
@@ -23,6 +23,7 @@ const Lotus = () => <img className="hsapp-lotus" src="/assets/healthsakhi/lotus.
 
 export default function AppPreview({ onSelectCategory, onSearch, onNavigate, onOpenPolicies }) {
   const { t, tx, txd } = useLanguage();
+  const lifeStages = useLifeStages();
   const text = txd(APP_TEXT);
   const [screen, setScreen] = useState('onboard');
   const [policyId, setPolicyId] = useState(LEGAL_TABS[0].id);
@@ -218,15 +219,12 @@ export default function AppPreview({ onSelectCategory, onSearch, onNavigate, onO
                 </div>
                 <h3 style={{ marginTop: 15 }}>{text.stages}</h3>
                 <div className="hsapp-ages">
-                  {LIFE_STAGES.map((stage) => {
-                    const title = t('landing', `stage_${stage.key}`, stage.title);
-                    return (
-                      <button key={stage.key} type="button" className="hsapp-age" onClick={() => openCategory(stage.categoryId, title)}>
-                        <img src={stage.img} alt="" loading="lazy" />
-                        <strong>{title}</strong>
-                      </button>
-                    );
-                  })}
+                  {lifeStages.map((stage) => (
+                    <button key={stage.id} type="button" className="hsapp-age" onClick={() => openCategory(stage.id, stage.title)}>
+                      {stage.img && <img src={stage.img} alt="" loading="lazy" />}
+                      <strong>{stage.title}</strong>
+                    </button>
+                  ))}
                 </div>
                 <div className="hsapp-founder">
                   <img src="/assets/healthsakhi/dr-pratap-founder.jpg" alt={tx("Dr. Pratap Madhukar")} loading="lazy" />

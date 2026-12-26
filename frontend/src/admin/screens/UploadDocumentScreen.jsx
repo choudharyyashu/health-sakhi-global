@@ -360,15 +360,22 @@ export default function UploadDocumentScreen({ navigateTo, showToast }) {
                   <option value="" className="dark:bg-[#0B132B] dark:text-white">
                     {categoriesLoading ? 'Loading categories...' : '-- Select Primary Medical Category --'}
                   </option>
-                  {categories.map((cat) => {
-                    const label = cat.title || cat.name || cat.slug || cat.id;
-                    return (
-                      <option key={cat.id || cat.slug || label} value={label} className="dark:bg-[#0B132B] dark:text-white">
-                        {label}
-                      </option>
-                    );
-                  })}
+                  {[
+                    { label: 'Landing page tiles', list: categories.filter((c) => c.section === 'life-stage') },
+                    { label: 'Other categories', list: categories.filter((c) => c.section !== 'life-stage') },
+                  ].filter((group) => group.list.length > 0).map((group) => (
+                    <optgroup key={group.label} label={group.label} className="dark:bg-[#0B132B] dark:text-white">
+                      {group.list.map((cat) => (
+                        <option key={cat.id} value={cat.title} className="dark:bg-[#0B132B] dark:text-white">
+                          {cat.title}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
                 </select>
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  After approval, question cards in this document appear on this category's page.
+                </p>
                 {categoriesError && (
                   <p className="mt-1 text-[11px] font-semibold text-rose-600">{categoriesError}</p>
                 )}

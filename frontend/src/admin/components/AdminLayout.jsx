@@ -294,45 +294,46 @@ export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLan
         <div className="flex-1 flex flex-col h-full min-w-0 overflow-hidden">
           
           {/* Top Admin Header Bar */}
-          <header className={`h-[68px] border-b px-4 sm:px-6 lg:px-8 flex items-center justify-between shrink-0 z-20 shadow-2xs transition-colors duration-200 ${
+          <header className={`h-[68px] border-b px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3 shrink-0 z-20 shadow-2xs transition-colors duration-200 ${
             isDark ? 'bg-[#0B132B] border-slate-800' : 'bg-white border-emerald-200/80'
           }`}>
             {/* Left: Mobile hamburger + Screen title */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
               <button
                 onClick={() => setMobileMenuOpen(true)}
-                className={`md:hidden p-2 -ml-1 transition-colors ${
+                className={`md:hidden shrink-0 p-2 -ml-1 transition-colors ${
                   isDark ? 'text-slate-300 hover:text-white' : 'text-slate-500 hover:text-[#059669]'
                 }`}
               >
                 <Menu className="w-5 h-5" />
               </button>
 
-              <div>
-                <h1 className={`text-base sm:text-lg font-black capitalize ${
+              <div className="min-w-0">
+                <h1 className={`text-xs min-[360px]:text-sm sm:text-lg leading-tight font-black capitalize line-clamp-2 lg:line-clamp-1 ${
                   isDark ? 'text-white' : 'text-slate-900'
                 }`}>
                   {navigationItems.find(i => i.id === activeScreen)?.label || t('admin', 'dashboard', 'Dashboard')}
                 </h1>
-                <div className="text-[11px] font-medium text-slate-400 hidden sm:block">
+                <div className="text-[11px] font-medium text-slate-400 hidden lg:block truncate">
                   {t('admin', 'subBanner', 'HealthSakhi Healthcare SaaS • Knowledge Engineering')}
                 </div>
               </div>
             </div>
 
             {/* Right: Quick actions, ThemeToggle, notifications, live site button */}
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
               
-              {/* Language Selector in Header */}
-              <LanguageSelector />
+              {/* Language Selector in Header (short code on phones) */}
+              <LanguageSelector compact className="sm:hidden" />
+              <LanguageSelector className="hidden sm:block" />
 
               {/* Theme Toggle in Header */}
               <ThemeToggle variant="topbar" />
 
-              {/* Back to Website Pill Button */}
+              {/* Back to Website Pill Button (on phones it is in the profile menu) */}
               <button
                 onClick={onExitToLanding}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold transition-colors cursor-pointer ${
+                className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold transition-colors cursor-pointer ${
                   isDark
                     ? 'border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-emerald-400'
                     : 'border-emerald-200 hover:border-[#059669] bg-[#EBF5F0] hover:bg-emerald-100/80 text-[#059669]'
@@ -340,7 +341,7 @@ export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLan
                 title="Return to public landing page"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{t('admin', 'viewWebsite', 'View Website')}</span>
+                <span className="hidden lg:inline whitespace-nowrap">{t('admin', 'viewWebsite', 'View Website')}</span>
               </button>
 
               {/* Notification Bell */}
@@ -358,7 +359,7 @@ export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLan
                 </button>
 
                 {notificationOpen && (
-                  <div className={`absolute right-0 mt-2 w-80 rounded-2xl shadow-xl border p-3 z-50 text-xs ${
+                  <div className={`fixed inset-x-4 top-[68px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full mt-2 sm:w-80 rounded-2xl shadow-xl border p-3 z-50 text-xs ${
                     isDark ? 'bg-[#0F1C36] border-slate-700 text-slate-100' : 'bg-white border-emerald-200'
                   }`}>
                     <div className={`flex items-center justify-between pb-2 border-b ${
@@ -389,22 +390,23 @@ export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLan
               </div>
 
               {/* Top-Right Admin Profile & Logout Menu */}
-              <div className={`relative pl-2 border-l ${
+              <div className={`relative sm:pl-2 sm:border-l ${
                 isDark ? 'border-slate-700' : 'border-slate-200'
               }`}>
                 <button
                   type="button"
                   onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+                  aria-label={displayName}
                   className="flex items-center gap-2 p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   <div className="w-7 h-7 rounded-full bg-[#059669] border border-emerald-400/40 text-white font-bold text-[11px] flex items-center justify-center shrink-0">
                     {displayAvatar}
                   </div>
-                  <div className="hidden sm:block text-left text-xs leading-none">
+                  <div className="hidden lg:block text-left text-xs leading-none whitespace-nowrap">
                     <div className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{displayName}</div>
                     <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">● {t('admin', 'adminRole', 'Admin')}</div>
                   </div>
-                  <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${profileDropdownOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`hidden sm:block w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${profileDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {profileDropdownOpen && (

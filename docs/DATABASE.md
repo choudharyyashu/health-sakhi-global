@@ -14,7 +14,8 @@
 - `patient_profiles` (`portalRoutes.js`): `email` (PK), `full_name`, `emergency_contact`, `settings_json`, `updated_at`.
 - `patient_conversations` (`portalRoutes.js`): `id` (PK), `user_email`, `title`, `category_name`, `preview`, `messages_json` (`LONGTEXT`), `created_at`, `updated_at`.
 - `patient_reports` (`portalRoutes.js`): `id` (PK), `user_email`, `title`, `category`, `severity`, `summary_text`, `report_json` (`LONGTEXT`), `created_at`.
-- `clinical_categories` (`categoriesRoutes.js`): `id` (PK), `title`, `badge`, `description`, `tags_json`, `sub_items_json`, `is_main`, `sort_order`, `is_active`, `created_at`, `updated_at`.
+- `clinical_categories` (`categoriesRoutes.js`): `id` (PK), `title`, `badge`, `description`, `tags_json`, `sub_items_json`, `is_main`, `sort_order`, `is_active`, `created_at`, `updated_at`; `section` (`life-stage` | `library`) and `image_url` after `migrate_category_tiles.js`.
+- `category_images` (`migrate_category_tiles.js`): `category_id` (PK), `mime_type`, `data` (`MEDIUMBLOB`, max 1 MB), `updated_at`.
 
 ## 2. Migration Scripts (`backend/scripts/`)
 1. **`migrate_rag_knowledge_base.js` (`--apply` | dry-run default) — Applied locally:**
@@ -23,5 +24,7 @@
    - Foreign keys use `ON DELETE RESTRICT`; `deleteDocumentById()` deletes children in transactional order before `documents`.
 2. **`migrate_real_auth.js` (`--apply` | dry-run default) — Applied locally:**
    - Creates `real_users` (`id`, `name`, `email` UNIQUE, `google_sub` UNIQUE, `password_hash`, `role` `user`/`admin`, `auth_provider`), `real_revoked_tokens` (`jti`, `expires_at`), and `real_auth_rate_limits` (`attempt_key`, `failure_count`, `window_start`, `locked_until`).
-3. **`backfill_embeddings.js`:**
+3. **`migrate_category_tiles.js` (`--apply` | dry-run default):**
+   - Adds `clinical_categories.section` / `image_url`, creates `category_images`, and adds the six life-stage landing tiles as categories. Until applied, the website shows its built-in tiles.
+4. **`backfill_embeddings.js`:**
    - Populates `document_chunks.embedding_json` and `embedding_model` for approved chunks where `embedding_json IS NULL` when `EMBEDDING_API_KEY` is configured.

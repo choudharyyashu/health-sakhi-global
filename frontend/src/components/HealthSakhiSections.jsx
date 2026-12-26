@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Volume2, X, Award, ShieldCheck, HelpCircle } from 'lucide-react';
+import { Volume2, X, Award, ShieldCheck, HelpCircle, HeartPulse } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { DEMO_VIDEOS } from '../config/demoVideos';
 import { FOUNDER_INFO } from '../config/company';
+import { apiUrl, categoryImageSrc } from '../config/api';
 
 // Landing sections arranged as in the HealthSakhi web design (v4):
 // Explore Your Health (10 tiles) → Health at Every Stage of Life (6 cards)
@@ -48,7 +49,8 @@ export const HEALTH_TILES = [
     icon: <><path d="M12 3 2 20h20z" /><path d="M12 10v4m0 3h.01" /></> },
 ];
 
-export const LIFE_STAGES = [
+// Built-in tiles, shown until the admin-managed ones (Admin > Categories) are available
+const LIFE_STAGES = [
   { key: 'baby', categoryId: 'parenting', img: '/assets/healthsakhi/age-baby-child.png', title: 'Baby & Child' },
   { key: 'teen', categoryId: 'life-stages', img: '/assets/healthsakhi/age-teenage.png', title: 'Teenage Health' },
   { key: 'women', categoryId: 'womens-health', img: '/assets/healthsakhi/age-women.png', title: 'Women’s Health' },
@@ -56,6 +58,38 @@ export const LIFE_STAGES = [
   { key: 'after40', categoryId: 'chronic-conditions', img: '/assets/healthsakhi/age-after-40.png', title: 'Health After 40' },
   { key: 'senior', categoryId: 'family-health', img: '/assets/healthsakhi/age-senior.png', title: 'Senior Health' },
 ];
+
+/** Life-stage tiles as arranged by the admin, in the visitor's language. */
+export function useLifeStages() {
+  const { t, tx } = useLanguage();
+  const [managed, setManaged] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(apiUrl('/api/categories'), { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        // "section" is empty until the backend's tile migration has been applied
+        if (data?.categories?.some((c) => c.section)) {
+          setManaged(data.categories.filter((c) => c.section === 'life-stage'));
+        }
+      })
+      .catch(() => {}); // the built-in tiles stay on screen
+    return () => controller.abort();
+  }, []);
+
+  if (!managed) {
+    return LIFE_STAGES.map((s) => ({ id: s.categoryId, title: t('landing', `stage_${s.key}`, s.title), img: s.img }));
+  }
+  return managed.map((c) => {
+    const builtIn = LIFE_STAGES.find((s) => s.title === c.title);
+    return {
+      id: c.id,
+      title: builtIn ? t('landing', `stage_${builtIn.key}`, c.title) : tx(c.title),
+      img: categoryImageSrc(c.imageUrl),
+    };
+  });
+}
 
 const scrollToId = (id) => {
   const el = document.getElementById(id);
@@ -338,6 +372,7 @@ export function HowToUseAudioCard() {
 export default function HealthSakhiSections({ onSelectCategory }) {
   const { isDark } = useTheme();
   const { t, tx } = useLanguage();
+  const lifeStages = useLifeStages();
   const [showFounderModal, setShowFounderModal] = useState(false);
 
   useEffect(() => {
@@ -405,23 +440,29 @@ export default function HealthSakhiSections({ onSelectCategory }) {
             {t('landing', 'stagesTitle', 'Your Health at Every Stage of Life')}
           </h2>
           <div className="grid grid-cols-3 md:grid-cols-6 gap-1.5 sm:gap-2">
-            {LIFE_STAGES.map((stage) => (
+            {lifeStages.map((stage) => (
               <button
-                key={stage.key}
+                key={stage.id}
                 type="button"
-                onClick={() => openCategory(stage.categoryId, t('landing', `stage_${stage.key}`, stage.title))}
+                onClick={() => openCategory(stage.id, stage.title)}
                 style={{ backgroundColor: soft, borderColor: line }}
                 className="min-w-0 flex flex-col items-stretch rounded-xl overflow-hidden border text-center transition-all hover:-translate-y-0.5 hover:shadow-md cursor-pointer"
               >
-                <img
-                  src={stage.img}
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  className="block w-full h-auto aspect-[1.5] object-cover object-top"
-                />
+                {stage.img ? (
+                  <img
+                    src={stage.img}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    className="block w-full h-auto aspect-[1.5] object-cover object-top"
+                  />
+                ) : (
+                  <span className="grid place-items-center w-full aspect-[1.5]" style={{ color: deep }}>
+                    <HeartPulse className="w-8 h-8" aria-hidden="true" />
+                  </span>
+                )}
                 <strong className="flex-1 grid place-items-center px-1 py-2 text-[11px] sm:text-xs font-bold leading-tight text-slate-900 dark:text-white">
-                  {t('landing', `stage_${stage.key}`, stage.title)}
+                  {stage.title}
                 </strong>
               </button>
             ))}

@@ -33,9 +33,8 @@ export default function DraggableDisclaimerBox({
 
   // Expanded / Collapsed state
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isDismissed, setIsDismissed] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 1024 || window.innerHeight < 500 : false
-  );
+  // Starts as the small pill on every screen so it never covers the homepage tiles
+  const [isDismissed, setIsDismissed] = useState(true);
   const [erasureStatus, setErasureStatus] = useState('');
 
   // Position state (defaults to bottom-left on desktop, bottom-center on mobile)

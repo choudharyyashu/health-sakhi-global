@@ -100,7 +100,7 @@ router.post('/upload', upload.single('file'), async (req, res) => {
       return res.status(400).json({ success: false, error: 'Primary Medical Category is required.' });
     }
     const [inactiveMatch] = await pool.query(
-      'SELECT id FROM clinical_categories WHERE (name = ? OR slug = ?) AND is_active = 0 LIMIT 1',
+      'SELECT id FROM clinical_categories WHERE (title = ? OR id = ?) AND is_active = 0 LIMIT 1',
       [category, category]
     ).catch(() => [[]]);
     if (inactiveMatch.length > 0) {

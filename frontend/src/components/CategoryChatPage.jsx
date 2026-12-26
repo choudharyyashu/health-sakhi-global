@@ -4,12 +4,23 @@ import Header from './Header';
 import Footer from './Footer';
 import FloatingHealthChatbot from './dashboard/FloatingHealthChatbot';
 import CategoryMicroApp from './microapps/CategoryMicroApp';
+import HealthQuestionCards from './HealthQuestionCards';
 import { getClientCategories } from './ExploreCategories';
 import { PORTAL_CATEGORIES } from '../data/portalCategories';
 import { useLanguage } from '../context/LanguageContext';
 import { toEnglish } from '../i18n/textLookup';
 import { useAuth } from '../context/AuthContext';
-import { apiUrl } from '../config/api';
+import { apiUrl, categoryImageSrc } from '../config/api';
+
+// Pages known to have question cards, so they can show a loading message meanwhile
+const QUESTION_CARD_CATEGORIES = new Set([
+  'parenting',
+  'life-stages',
+  'womens-health',
+  'mens-health',
+  'family-health',
+  'senior-health',
+]);
 
 export default function CategoryChatPage({
   categoryId,
@@ -54,6 +65,20 @@ export default function CategoryChatPage({
     const apiMatch = apiCategories.find(
       (c) => String(c.id || c.slug || '').toLowerCase() === cleanId
     );
+
+    // Landing page tiles use exactly what the admin entered
+    if (apiMatch?.section === 'life-stage') {
+      return {
+        ...(portalMatch || {}),
+        ...apiMatch,
+        name: apiMatch.title,
+        description: apiMatch.desc,
+        examplePrompt: undefined,
+        image: categoryImageSrc(apiMatch.imageUrl),
+        bgColor: 'bg-[#F2F8F5]',
+        icon: Stethoscope
+      };
+    }
 
     if (clientMatch) {
       return {
@@ -271,6 +296,13 @@ export default function CategoryChatPage({
             </div>
           </div>
         </section>
+
+        {/* Question cards from approved documents (tap a card to read its answer) */}
+        <HealthQuestionCards
+          key={`cards-${resolvedCategory.id}`}
+          categoryId={resolvedCategory.id}
+          showLoading={QUESTION_CARD_CATEGORIES.has(resolvedCategory.id)}
+        />
 
         {/* Card-Specific Interactive Micro-App */}
         <section className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-8 py-3">

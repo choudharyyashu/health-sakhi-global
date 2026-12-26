@@ -962,13 +962,16 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
                         className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-bold text-slate-900 dark:text-white"
                       />
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <input
-                          type="text"
+                        <select
                           value={metaForm.category}
                           onChange={(e) => setMetaForm(prev => ({ ...prev, category: e.target.value }))}
-                          placeholder="Category"
-                          className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white"
-                        />
+                          aria-label="Category"
+                          className="min-w-0 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white"
+                        >
+                          {[...new Set([metaForm.category, ...categoryOptions])].map((cat) => (
+                            <option key={cat} value={cat}>{cat || 'Select category'}</option>
+                          ))}
+                        </select>
                         <input
                           type="text"
                           value={metaForm.sourceType}

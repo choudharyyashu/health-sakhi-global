@@ -10,12 +10,17 @@ import {
   Eye,
   EyeOff,
   RefreshCw,
-  Tag
+  Tag,
+  ArrowUp,
+  ArrowDown
 } from 'lucide-react';
-import { apiUrl } from '../../config/api';
+import { apiUrl, categoryImageSrc } from '../../config/api';
+import { useAdminStore } from '../store/adminStore';
+import TilePhotoInput from '../components/TilePhotoInput';
 import { getRealAuthToken } from '../../context/RealAuthContext';
 
 const CategoriesScreen = ({ showToast }) => {
+  const { refreshDocuments } = useAdminStore();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -27,6 +32,8 @@ const CategoriesScreen = ({ showToast }) => {
   const [newBadge, setNewBadge] = useState('');
   const [newDesc, setNewDesc] = useState('');
   const [newTags, setNewTags] = useState('');
+  const [newSection, setNewSection] = useState('life-stage');
+  const [newImage, setNewImage] = useState('');
 
   // Inline edit state
   const [editingId, setEditingId] = useState(null);
@@ -34,6 +41,8 @@ const CategoriesScreen = ({ showToast }) => {
   const [editBadge, setEditBadge] = useState('');
   const [editDesc, setEditDesc] = useState('');
   const [editTags, setEditTags] = useState('');
+  const [editSection, setEditSection] = useState('library');
+  const [editImage, setEditImage] = useState('');
 
   const getAuthHeaders = () => {
     const token = getRealAuthToken() || sessionStorage.getItem('globalhealth_auth_token');
@@ -62,16 +71,63 @@ const CategoriesScreen = ({ showToast }) => {
     fetchCategories();
   }, []);
 
+  // False until the backend's tile migration (migrate_category_tiles.js) has been applied
+  const tilesReady = categories.some((c) => c.section);
+
+  // Landing page tiles first, each list in its display order
+  const sortedCategories = useMemo(
+    () =>
+      [...categories].sort(
+        (a, b) =>
+          (b.section === 'life-stage') - (a.section === 'life-stage') || (a.sortOrder || 0) - (b.sortOrder || 0)
+      ),
+    [categories]
+  );
+
   const filteredCategories = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return categories;
-    return categories.filter((c) => {
+    if (!q) return sortedCategories;
+    return sortedCategories.filter((c) => {
       const title = (c.title || '').toLowerCase();
       const badge = (c.badge || '').toLowerCase();
       const desc = (c.desc || '').toLowerCase();
       return title.includes(q) || badge.includes(q) || desc.includes(q);
     });
-  }, [categories, searchQuery]);
+  }, [sortedCategories, searchQuery]);
+
+  const patchCategory = async (id, body) => {
+    const res = await fetch(apiUrl(`/api/categories/${encodeURIComponent(id)}`), {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok || !data?.success) {
+      throw new Error(data?.error || data?.message || 'Failed to update category');
+    }
+    return data.category;
+  };
+
+  // The tile above/below in the same list, or undefined at the ends
+  const neighbourOf = (cat, step) => {
+    const list = sortedCategories.filter((c) => c.section === cat.section);
+    return list[list.findIndex((c) => c.id === cat.id) + step];
+  };
+
+  const handleMove = async (cat, step) => {
+    const other = neighbourOf(cat, step);
+    if (!other) return;
+    setSubmitting(true);
+    try {
+      await patchCategory(cat.id, { sortOrder: other.sortOrder });
+      await patchCategory(other.id, { sortOrder: cat.sortOrder });
+    } catch (err) {
+      showToast?.(err.message || 'Could not change the order', 'error');
+    } finally {
+      await fetchCategories();
+      setSubmitting(false);
+    }
+  };
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -92,7 +148,9 @@ const CategoriesScreen = ({ showToast }) => {
           title: newTitle.trim(),
           badge: newBadge.trim() || 'Clinical Module',
           desc: newDesc.trim() || 'Clinical health guidance module.',
-          tags: tagsArray
+          tags: tagsArray,
+          ...(tilesReady ? { section: newSection } : {}),
+          ...(tilesReady && newSection === 'life-stage' && newImage ? { imageData: newImage } : {})
         })
       });
       const data = await res.json();
@@ -104,8 +162,9 @@ const CategoriesScreen = ({ showToast }) => {
       setNewBadge('');
       setNewDesc('');
       setNewTags('');
+      setNewImage('');
       setShowCreateForm(false);
-      showToast?.(`Category "${data.category.title}" added — synced to Landing Page & User Portal`, 'success');
+      showToast?.(`Category "${data.category.title}" added`, 'success');
     } catch (err) {
       showToast?.(err.message || 'Could not add category', 'error');
     } finally {
@@ -119,6 +178,8 @@ const CategoriesScreen = ({ showToast }) => {
     setEditBadge(cat.badge || '');
     setEditDesc(cat.desc || '');
     setEditTags(Array.isArray(cat.tags) ? cat.tags.join(', ') : '');
+    setEditSection(cat.section || 'library');
+    setEditImage('');
   };
 
   const cancelEdit = () => {
@@ -140,23 +201,20 @@ const CategoriesScreen = ({ showToast }) => {
         .split(',')
         .map((t) => t.trim())
         .filter(Boolean);
-      const res = await fetch(apiUrl(`/api/categories/${encodeURIComponent(id)}`), {
-        method: 'PATCH',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({
-          title: editTitle.trim(),
-          badge: editBadge.trim() || 'Clinical Module',
-          desc: editDesc.trim(),
-          tags: tagsArray
-        })
+      const updated = await patchCategory(id, {
+        title: editTitle.trim(),
+        badge: editBadge.trim() || 'Clinical Module',
+        desc: editDesc.trim(),
+        tags: tagsArray,
+        ...(tilesReady ? { section: editSection } : {}),
+        ...(tilesReady && editImage ? { imageData: editImage } : {})
       });
-      const data = await res.json();
-      if (!res.ok || !data?.success) {
-        throw new Error(data?.error || data?.message || 'Failed to update category');
-      }
-      setCategories((prev) => prev.map((c) => (c.id === id ? data.category : c)));
+      const renamed = updated.title !== categories.find((c) => c.id === id)?.title;
+      setCategories((prev) => prev.map((c) => (c.id === id ? updated : c)));
       cancelEdit();
-      showToast?.(`Category "${data.category.title}" updated`, 'success');
+      // The backend moves the category's documents to its new title
+      if (renamed) refreshDocuments();
+      showToast?.(`Category "${updated.title}" updated`, 'success');
     } catch (err) {
       showToast?.(err.message || 'Could not update category', 'error');
     } finally {
@@ -167,16 +225,8 @@ const CategoriesScreen = ({ showToast }) => {
   const handleToggleActive = async (cat) => {
     const nextActive = !(cat.isActive !== false);
     try {
-      const res = await fetch(apiUrl(`/api/categories/${encodeURIComponent(cat.id)}`), {
-        method: 'PATCH',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({ isActive: nextActive })
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.success) {
-        throw new Error(data?.error || data?.message || 'Failed to update visibility');
-      }
-      setCategories((prev) => prev.map((c) => (c.id === cat.id ? data.category : c)));
+      const updated = await patchCategory(cat.id, { isActive: nextActive });
+      setCategories((prev) => prev.map((c) => (c.id === cat.id ? updated : c)));
       showToast?.(
         nextActive
           ? `"${cat.title}" is now visible on Landing Page & User Portal`
@@ -189,7 +239,7 @@ const CategoriesScreen = ({ showToast }) => {
   };
 
   const handleDelete = async (cat) => {
-    if (!window.confirm(`Delete category "${cat.title}"? This will also remove it from the Landing Page and User Portal.`)) {
+    if (!window.confirm(`Delete category "${cat.title}"? It will be removed from the website, and documents filed under it will need a new category.`)) {
       return;
     }
     try {
@@ -223,8 +273,13 @@ const CategoriesScreen = ({ showToast }) => {
               Categories Management
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Add, edit, hide, or delete health categories. Changes automatically sync to the Landing Page and User Portal.
+              Add, edit, hide, or delete health categories. Landing page tiles appear under "Your Health at Every Stage of Life".
             </p>
+            {!loading && categories.length > 0 && !tilesReady && (
+              <p role="status" className="text-xs font-semibold text-amber-700 dark:text-amber-400 mt-1">
+                Landing page tiles cannot be managed yet: the database update (migrate_category_tiles.js) has not been applied.
+              </p>
+            )}
           </div>
         </div>
 
@@ -319,6 +374,23 @@ const CategoriesScreen = ({ showToast }) => {
             />
           </div>
 
+          {tilesReady && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label className="block">
+                <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Where to show</span>
+                <select
+                  value={newSection}
+                  onChange={(e) => setNewSection(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#059669]"
+                >
+                  <option value="life-stage">Landing page tile (with photo)</option>
+                  <option value="library">User portal list only</option>
+                </select>
+              </label>
+              {newSection === 'life-stage' && <TilePhotoInput src={newImage} onChange={setNewImage} />}
+            </div>
+          )}
+
           <div className="flex justify-end gap-2 pt-1">
             <button
               type="button"
@@ -412,6 +484,23 @@ const CategoriesScreen = ({ showToast }) => {
                         placeholder="Tags (comma-separated)"
                         className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#059669]"
                       />
+                      {tilesReady && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label className="block">
+                <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Where to show</span>
+                <select
+                  value={editSection}
+                  onChange={(e) => setEditSection(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#059669]"
+                >
+                  <option value="life-stage">Landing page tile (with photo)</option>
+                  <option value="library">User portal list only</option>
+                </select>
+              </label>
+              {editSection === 'life-stage' && <TilePhotoInput src={editImage || categoryImageSrc(cat.imageUrl)} onChange={setEditImage} />}
+            </div>
+          )}
+
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"
@@ -433,7 +522,15 @@ const CategoriesScreen = ({ showToast }) => {
                     </div>
                   ) : (
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="space-y-1 min-w-0">
+                      {cat.imageUrl && (
+                        <img
+                          src={categoryImageSrc(cat.imageUrl)}
+                          alt=""
+                          loading="lazy"
+                          className="w-[84px] h-14 rounded-lg object-cover object-top shrink-0"
+                        />
+                      )}
+                      <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={`w-2 h-2 rounded-full ${
@@ -446,6 +543,11 @@ const CategoriesScreen = ({ showToast }) => {
                           {cat.badge && (
                             <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#059669]/10 text-[#059669]">
                               {cat.badge}
+                            </span>
+                          )}
+                          {cat.section === 'life-stage' && (
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300">
+                              Landing page tile
                             </span>
                           )}
                           {!isVisible && (
@@ -475,6 +577,23 @@ const CategoriesScreen = ({ showToast }) => {
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
+                        {cat.section === 'life-stage' && !searchQuery.trim() &&
+                          [
+                            { step: -1, label: 'Move up', MoveIcon: ArrowUp },
+                            { step: 1, label: 'Move down', MoveIcon: ArrowDown }
+                          ].map(({ step, label, MoveIcon }) => (
+                            <button
+                              key={label}
+                              type="button"
+                              onClick={() => handleMove(cat, step)}
+                              disabled={submitting || !neighbourOf(cat, step)}
+                              title={label}
+                              aria-label={`${label}: ${cat.title}`}
+                              className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-default"
+                            >
+                              <MoveIcon className="w-4 h-4" />
+                            </button>
+                          ))}
                         <button
                           type="button"
                           onClick={() => handleToggleActive(cat)}

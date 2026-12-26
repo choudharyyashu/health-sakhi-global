@@ -1149,4 +1149,40 @@ const POLICIES = {
   "Transport encryption (HTTPS/TLS), hashed passwords, role-based admin access control, and rate limiting are enforced across API endpoints.": "सभी API पर ट्रांसपोर्ट एन्क्रिप्शन (HTTPS/TLS), हैश किए गए पासवर्ड, भूमिका-आधारित एडमिन नियंत्रण और रेट लिमिट लागू हैं।",
 };
 
-export const HINDI_TEXT = { ...UI, ...CHAT, ...TOOLS, ...PAGES, ...POLICIES, [BRAND.name]: BRAND.name };
+// Question cards on category pages
+const QUESTION_CARDS = {
+  "Common Questions & Answers": "आम सवाल और जवाब",
+  "Tap a question to read its answer.": "जवाब पढ़ने के लिए सवाल पर टैप करें।",
+  "Filter questions": "सवाल चुनें",
+  "All questions": "सभी सवाल",
+  "Teenagers (13–17 years)": "किशोर (13–17 साल)",
+  "Women (18+)": "महिलाएं (18+)",
+  "Pregnancy and after birth": "गर्भावस्था और प्रसव के बाद",
+  "Breast health": "स्तन स्वास्थ्य",
+  "Men (18+)": "पुरुष (18+)",
+  "General health": "सामान्य स्वास्थ्य",
+  "Growth, periods, skin, mood and safety for ages 13 to 17.": "13 से 17 साल के लिए विकास, पीरियड्स, त्वचा, मूड और सुरक्षा।",
+  "Healthy sleep and food habits for teenagers": "किशोरों के लिए नींद और खाने की अच्छी आदतें",
+  "Older adults (60+)": "बुज़ुर्ग (60+)",
+  "Newborn (0–28 days)": "नवजात (0–28 दिन)",
+  "Baby (1–11 months)": "शिशु (1–11 महीने)",
+  "Toddler (1–3 years)": "छोटा बच्चा (1–3 साल)",
+  "Preschool (4–5 years)": "प्रीस्कूल (4–5 साल)",
+  "School age (6–9 years)": "स्कूली बच्चा (6–9 साल)",
+  "Preteen (10–12 years)": "प्रीटीन (10–12 साल)",
+  "Loading questions...": "सवाल लोड हो रहे हैं...",
+  "Questions could not be loaded. Please try again.": "सवाल लोड नहीं हो सके। कृपया फिर से कोशिश करें।",
+  "Try again": "फिर कोशिश करें",
+  "Emergency: get help now": "आपातकाल: तुरंत मदद लें",
+  "See a doctor urgently": "डॉक्टर को जल्दी दिखाएं",
+  "What to do now": "अभी क्या करें",
+  "What not to do": "क्या न करें",
+  "Common causes": "आम कारण",
+  "Less common but serious causes": "कम आम लेकिन गंभीर कारण",
+  "Age and special groups": "उम्र और विशेष स्थितियां",
+  "Health education only. This does not replace a doctor's examination.": "केवल स्वास्थ्य शिक्षा। यह डॉक्टर की जांच की जगह नहीं लेता।",
+  "Questions and answers are in English for now.": "सवाल और जवाब अभी अंग्रेज़ी में हैं।",
+  "Some questions are in English for now.": "कुछ सवाल-जवाब अभी अंग्रेज़ी में हैं।",
+};
+
+export const HINDI_TEXT = { ...UI, ...CHAT, ...TOOLS, ...PAGES, ...POLICIES, ...QUESTION_CARDS, [BRAND.name]: BRAND.name };
