@@ -192,16 +192,35 @@ export function buildCategoryCards(categoryId, documents, categoryTitle = null, 
   };
 }
 
-export async function getHealthCards(categoryId) {
-  const [[category]] = await pool.query('SELECT title FROM clinical_categories WHERE id = ?', [categoryId]);
-  if (!category && !CATEGORY_GROUPS.has(categoryId)) return { groups: [], cards: [] };
-  const [documents] = await pool.query(
-    `SELECT category, extracted_text
-     FROM documents
+const CARD_DOCUMENTS = `FROM documents
      WHERE approval_status = 'approved'
        AND ingestion_status = 'extracted'
        AND extracted_text LIKE '%Patient question%'
-     ORDER BY created_at DESC, id DESC`
-  );
+     ORDER BY created_at DESC, id DESC`;
+
+let cached = { version: null, documents: [] };
+
+/**
+ * The full text of these documents is large, so it is kept in memory. Every call still asks
+ * the database for a small fingerprint of the approved documents, so an approval, archive,
+ * edit or delete shows up on the next request, even when another server made the change.
+ */
+export async function loadCardDocuments() {
+  const [rows] = await pool.query(`SELECT id, category, MD5(extracted_text) AS text_hash ${CARD_DOCUMENTS}`);
+  const version = JSON.stringify(rows);
+  if (cached.version !== version) {
+    const [documents] = await pool.query(`SELECT category, extracted_text ${CARD_DOCUMENTS}`);
+    cached = { version, documents };
+    return documents;
+  }
+  return cached.documents;
+}
+
+export async function getHealthCards(categoryId) {
+  const [[[category]], documents] = await Promise.all([
+    pool.query('SELECT title FROM clinical_categories WHERE id = ?', [categoryId]),
+    loadCardDocuments(),
+  ]);
+  if (!category && !CATEGORY_GROUPS.has(categoryId)) return { groups: [], cards: [] };
   return buildCategoryCards(categoryId, documents, category?.title);
 }

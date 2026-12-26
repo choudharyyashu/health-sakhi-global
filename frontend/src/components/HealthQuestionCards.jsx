@@ -20,10 +20,13 @@ const chipClass = (active) =>
       : 'bg-white text-slate-700 border-slate-200 hover:border-[#059669] hover:text-[#059669]'
   }`;
 
+// Last answer from the server per category: shown at once on the next visit while it is refreshed
+const lastLoaded = new Map();
+
 /** Question cards for one category. Answers come from approved documents, not from AI. */
 export default function HealthQuestionCards({ categoryId, showLoading = false }) {
   const { tx, currentLang } = useLanguage();
-  const [data, setData] = useState(null);
+  const [data, setData] = useState(() => lastLoaded.get(categoryId) ?? null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [group, setGroup] = useState('all');
@@ -37,7 +40,10 @@ export default function HealthQuestionCards({ categoryId, showLoading = false })
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
-      .then(setData)
+      .then((result) => {
+        lastLoaded.set(categoryId, result);
+        if (!controller.signal.aborted) setData(result);
+      })
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true);
       });

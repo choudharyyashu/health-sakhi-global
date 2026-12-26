@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import express from 'express';
 import { pool } from '../config/db.js';
-import { approvedTranslations, buildCategoryCards, cardTextHash, parseHealthCards, summarizeHealthCards } from '../services/healthCardsService.js';
+import { approvedTranslations, buildCategoryCards, cardTextHash, getHealthCards, parseHealthCards, summarizeHealthCards } from '../services/healthCardsService.js';
 import { reconstructPageLines } from '../services/pdfService.js';
 import { healthCardsRouter } from '../routes/healthCardsRoutes.js';
 
@@ -163,6 +163,31 @@ test('Admin summary: ready cards, incomplete cards, plain questions, index rows'
   assert.deepEqual(summarizeHealthCards('Q: Knee pain?\nA: Rest.'), { ready: 0, incomplete: [] });
   assert.deepEqual(summarizeHealthCards('001 | Fever\n002 | Cough'), { ready: 0, incomplete: [] });
   assert.deepEqual(summarizeHealthCards(null), { ready: 0, incomplete: [] });
+});
+
+test('Document text is loaded once, and again as soon as the approved documents change', async () => {
+  const originalQuery = pool.query;
+  let approved = [{ id: 'a', category: null, text_hash: '1', extracted_text: laterBatch }];
+  let textLoads = 0;
+  pool.query = async (q) => {
+    if (q.includes('clinical_categories')) return [[]];
+    if (q.includes('MD5(')) return [approved.map(({ extracted_text, ...row }) => row)];
+    textLoads += 1;
+    return [approved];
+  };
+  const titles = async (id) => (await getHealthCards(id)).cards.map((c) => c.title);
+  try {
+    assert.deepEqual(await titles('parenting'), ['Toddler has ear pain']);
+    assert.deepEqual(await titles('womens-health'), ['Pregnant woman has itching']);
+    assert.equal(textLoads, 1);
+    approved = [{ ...approved[0], text_hash: '2', extracted_text: laterBatch.replace('Toddler has ear pain\nAge', 'Toddler has sore ear\nAge') }];
+    assert.deepEqual(await titles('parenting'), ['Toddler has sore ear']);
+    approved = [];
+    assert.deepEqual(await titles('parenting'), []);
+    assert.equal(textLoads, 3);
+  } finally {
+    pool.query = originalQuery;
+  }
 });
 
 test('Route: approved documents only, empty for unknown category, 500 on database failure', async () => {
