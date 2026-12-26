@@ -256,12 +256,8 @@ router.patch('/:id/approval', async (req, res) => {
       return res.status(404).json({ success: false, error: 'Document not found.' });
     }
 
-    const [[row]] = await pool.query('SELECT extracted_text FROM documents WHERE id = ?', [id]);
-    return res.json({
-      success: true,
-      document: updated,
-      questionCards: summarizeHealthCards(row?.extracted_text),
-    });
+    const { questionCards, ...document } = updated;
+    return res.json({ success: true, document, questionCards });
   } catch (error) {
     return res.status(400).json({ success: false, error: error.message });
   }

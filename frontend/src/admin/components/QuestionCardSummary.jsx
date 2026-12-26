@@ -1,17 +1,25 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 /** Tells the admin whether a document gives the website any question cards. */
 export default function QuestionCardSummary({ title, summary, onClose }) {
   const { tx } = useLanguage();
+  const boxRef = useRef(null);
+  const isWarning = Boolean(summary) && (summary.ready === 0 || summary.incomplete.length > 0);
+
+  // The box can open outside the visible part of a long admin page
+  useEffect(() => {
+    if (isWarning) boxRef.current?.scrollIntoView({ block: 'center' });
+  }, [isWarning, summary]);
+
   if (!summary) return null;
   const { ready, incomplete } = summary;
-  const isWarning = ready === 0 || incomplete.length > 0;
   const Icon = isWarning ? AlertTriangle : CheckCircle2;
 
   return (
     <div
+      ref={boxRef}
       role={isWarning ? 'alert' : 'status'}
       className={`p-3 rounded-xl border text-xs font-medium flex items-start gap-2.5 ${
         isWarning ? 'bg-amber-50 border-amber-300 text-amber-950' : 'bg-emerald-50 border-emerald-200 text-emerald-900'
