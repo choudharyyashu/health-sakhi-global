@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { trackEvent } from './utils/analytics';
+import { isTwaApp } from './utils/platform';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import HealthSakhiSections, { FounderMessageCard, HowToUseAudioCard } from './components/HealthSakhiSections';
@@ -25,6 +26,7 @@ import { LanguageProvider } from './context/LanguageContext';
 
 function MainRouter() {
   const { user } = useAuth();
+  const isTwa = useMemo(() => isTwaApp(), []);
   const pageViewTrackedRef = useRef(false);
   useEffect(() => {
     if (pageViewTrackedRef.current) return;
@@ -374,16 +376,18 @@ function MainRouter() {
         <div className="px-3 py-6 xl:px-4 xl:pt-4 xl:pb-4 xl:sticky xl:top-[136px] space-y-4">
           <FounderMessageCard />
           <HowToUseAudioCard />
-          <AppPreview
-            onSelectCategory={handleSelectCategory}
-            onNavigate={navigate}
-            onOpenPolicies={(id) => navigate(id ? `/policies/${id}` : '/policies')}
-            onSearch={(text) => {
-              setInitialSymptom(text || '');
-              setInitialCategory(null);
-              navigate('/category/symptoms');
-            }}
-          />
+          {!isTwa && (
+            <AppPreview
+              onSelectCategory={handleSelectCategory}
+              onNavigate={navigate}
+              onOpenPolicies={(id) => navigate(id ? `/policies/${id}` : '/policies')}
+              onSearch={(text) => {
+                setInitialSymptom(text || '');
+                setInitialCategory(null);
+                navigate('/category/symptoms');
+              }}
+            />
+          )}
         </div>
       </main>
 
