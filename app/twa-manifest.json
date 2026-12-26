@@ -1,0 +1,38 @@
+{
+  "packageId": "org.healthsakhi.app",
+  "host": "health-sakhi-global.netlify.app",
+  "name": "HealthSakhi",
+  "launcherName": "HealthSakhi",
+  "display": "standalone",
+  "themeColor": "#2E8B57",
+  "themeColorDark": "#0B132B",
+  "navigationColor": "#FFFFFF",
+  "navigationColorDark": "#0B132B",
+  "navigationDividerColor": "#E2E8F0",
+  "navigationDividerColorDark": "#1E293B",
+  "backgroundColor": "#FFFFFF",
+  "enableNotifications": true,
+  "startUrl": "/?source=twa",
+  "iconUrl": "https://health-sakhi-global.netlify.app/icons/icon-512.png",
+  "maskableIconUrl": "https://health-sakhi-global.netlify.app/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "healthsakhi"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://health-sakhi-global.netlify.app/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "minSdkVersion": 21,
+  "orientation": "portrait"
+}
