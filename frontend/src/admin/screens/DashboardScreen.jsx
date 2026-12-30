@@ -203,7 +203,7 @@ export default function DashboardScreen({ navigateTo, showToast }) {
         {/* Card 5: Measured Approval Coverage */}
         <button
           type="button"
-          onClick={() => navigateTo && navigateTo('ai')}
+          onClick={() => navigateTo && navigateTo('library')}
           className="w-full text-left bg-white dark:bg-[#0B132B] rounded-2xl p-5 border border-emerald-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-emerald-400 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between mb-3">
@@ -326,6 +326,7 @@ export default function DashboardScreen({ navigateTo, showToast }) {
           {/* Quick link to AI config */}
           <div className="mt-5 pt-3 border-t border-emerald-100 flex items-center justify-between text-xs">
             <span className="text-slate-500">{t('admin', 'safetyInstructionsNote', 'All retrieval and safety instructions adhere to HealthSakhi clinical guidelines.')}</span>
+            {/* Temporarily hidden until AI key is enabled
             <button
               onClick={() => navigateTo('ai')}
               className="text-[#059669] hover:text-[#047857] font-bold flex items-center gap-1 cursor-pointer"
@@ -333,6 +334,7 @@ export default function DashboardScreen({ navigateTo, showToast }) {
               <span>{t('admin', 'manageAIEngineBtn', 'Manage AI Engine')}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
+            */}
           </div>
         </div>
 
@@ -511,6 +513,7 @@ export default function DashboardScreen({ navigateTo, showToast }) {
                 <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#059669]" />
               </button>
 
+              {/* Temporarily hidden until AI key is enabled
               <button
                 onClick={() => navigateTo('ai')}
                 className="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-[#D81B60] bg-slate-50/50 hover:bg-pink-50/40 transition-all text-left cursor-pointer group"
@@ -528,6 +531,7 @@ export default function DashboardScreen({ navigateTo, showToast }) {
                 </div>
                 <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#D81B60]" />
               </button>
+              */}
 
               <button
                 onClick={() => navigateTo('settings')}

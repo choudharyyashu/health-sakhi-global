@@ -59,7 +59,8 @@ function getNotificationRoute(act) {
   const text = `${act?.action || ''} ${act?.category || ''}`.toLowerCase();
   if (text.includes('user') || text.includes('role') || text.includes('password')) return 'users';
   if (text.includes('categor')) return 'categories';
-  if (text.includes('ai') || text.includes('model') || text.includes('config') || text.includes('embed')) return 'ai';
+  // AI Management temporarily hidden until AI key is enabled
+  // if (text.includes('ai') || text.includes('model') || text.includes('config') || text.includes('embed')) return 'ai';
   if (text.includes('setting') || text.includes('emergency') || text.includes('rule')) return 'settings';
   if (text.includes('language') || text.includes('translat')) return 'language-approvals';
   if (text.includes('version') || text.includes('rollback')) return 'version-history';
@@ -166,7 +167,8 @@ export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLan
     { id: 'dashboard', label: t('admin', 'dashboard', 'Dashboard'), icon: LayoutDashboard },
     { id: 'upload', label: t('admin', 'upload', 'Upload Document'), icon: UploadCloud },
     { id: 'library', label: t('admin', 'library', 'Document Library'), icon: BookOpen },
-    { id: 'ai', label: t('admin', 'ai', 'AI Management'), icon: Cpu },
+    // Temporarily hidden until AI key is enabled
+    // { id: 'ai', label: t('admin', 'ai', 'AI Management'), icon: Cpu },
     { id: 'users', label: t('admin', 'users', 'User Management'), icon: Users },
     { id: 'categories', label: t('admin', 'categories', 'Categories'), icon: LayoutGrid },
     { id: 'settings', label: t('admin', 'settings', 'Settings'), icon: Settings },
