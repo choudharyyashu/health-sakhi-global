@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Users,
   Search,
@@ -248,8 +248,8 @@ export default function UserManagementScreen({ navigateTo, showToast }) {
 
       {/* USER TABLE */}
       <div className="bg-white dark:bg-[#0B132B] rounded-2xl border border-emerald-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div className="overflow-x-auto -mx-px">
+          <table className="w-full min-w-[680px] text-left border-collapse">
             <thead>
               <tr className="bg-[#F4F9F6] dark:bg-[#0F1C36] border-b border-emerald-200/80 dark:border-slate-800 text-[11px] font-black text-slate-900 dark:text-slate-200 uppercase tracking-wider">
                 <th className="py-3.5 px-4 sm:px-6">{t('admin', 'colUserName', 'User Name')}</th>

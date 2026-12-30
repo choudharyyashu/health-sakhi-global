@@ -307,12 +307,12 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
             </div>
 
             {editingId === rule.id ? (
-              <div className="flex items-center gap-2 mt-1">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 mt-1">
                 <input
                   type="text"
                   value={draftInput}
                   onChange={(e) => setDraftInput(e.target.value)}
-                  className="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300"
+                  className="flex-1 min-w-[180px] text-xs px-2.5 py-1.5 rounded-lg border border-slate-300"
                 />
                 <button
                   type="button"

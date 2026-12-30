@@ -436,7 +436,7 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
           <select
             value={selectedCategory}
             onChange={(e) => { setSelectedCategory(e.target.value); setCurrentPage(1); }}
-            className="px-2.5 py-1.5 rounded-lg border border-emerald-200/80 font-medium text-slate-700 bg-slate-50 outline-none text-xs"
+            className="w-full sm:w-auto max-w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-emerald-200/80 font-medium text-slate-700 bg-slate-50 outline-none text-xs"
           >
             <option value="All">{t('admin', 'allCategories', 'All Categories')}</option>
             <option value="__needs_classification__">Needs Classification</option>
@@ -449,7 +449,7 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
           <select
             value={selectedFileType}
             onChange={(e) => { setSelectedFileType(e.target.value); setCurrentPage(1); }}
-            className="px-2.5 py-1.5 rounded-lg border border-emerald-200/80 font-medium text-slate-700 bg-slate-50 outline-none text-xs"
+            className="w-full sm:w-auto max-w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-emerald-200/80 font-medium text-slate-700 bg-slate-50 outline-none text-xs"
           >
             <option value="All">{t('admin', 'allTypes', 'All Types')}</option>
             <option value="PDF">PDF</option>
@@ -462,7 +462,7 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
           <select
             value={selectedLanguage}
             onChange={(e) => { setSelectedLanguage(e.target.value); setCurrentPage(1); }}
-            className="px-2.5 py-1.5 rounded-lg border border-emerald-200/80 font-medium text-slate-700 bg-slate-50 outline-none text-xs"
+            className="w-full sm:w-auto max-w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-emerald-200/80 font-medium text-slate-700 bg-slate-50 outline-none text-xs"
           >
             <option value="All">{t('admin', 'allLanguages', 'All Languages')}</option>
             <option value="English">{t('admin', 'langEnglish', 'English')}</option>
@@ -473,7 +473,7 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
           <select
             value={selectedStatus}
             onChange={(e) => { setSelectedStatus(e.target.value); setCurrentPage(1); }}
-            className="px-2.5 py-1.5 rounded-lg border border-emerald-200/80 font-medium text-slate-700 bg-slate-50 outline-none text-xs"
+            className="w-full sm:w-auto max-w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-emerald-200/80 font-medium text-slate-700 bg-slate-50 outline-none text-xs"
           >
             <option value="All">{t('admin', 'allStatuses', 'All Processing Statuses')}</option>
             <option value="Successfully Indexed">{t('admin', 'statusIndexed', 'Successfully Indexed')}</option>
@@ -504,8 +504,8 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
 
       {/* DOCUMENT TABLE */}
       <div className="bg-white rounded-2xl border border-emerald-200/80 shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div className="overflow-x-auto -mx-px">
+          <table className="w-full min-w-[740px] text-left border-collapse">
             <thead>
               <tr className="bg-[#F4F9F6] border-b border-emerald-200/80 text-[11px] font-black text-slate-900 uppercase tracking-wider">
                 <th className="py-3.5 px-4 sm:px-6">{t('admin', 'colDocName', 'Document Name')}</th>

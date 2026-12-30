@@ -118,7 +118,7 @@ export default function Hero({ onOpenDisclaimer, onOpenPolicies, onSearch }) {
                 e.preventDefault();
                 handleExplore();
               }}
-              className="flex gap-2 max-w-[600px] mx-auto"
+              className="flex flex-col sm:flex-row gap-2 w-full max-w-[600px] mx-auto"
             >
               <label
                 style={{ borderColor: primary }}
