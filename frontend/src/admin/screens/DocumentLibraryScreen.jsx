@@ -214,7 +214,17 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
         selectedCategory === 'All' ||
         (selectedCategory === '__needs_classification__' ? needsClassification(doc) : doc.category === selectedCategory);
       const matchesType = selectedFileType === 'All' || doc.fileType === selectedFileType;
-      const matchesLang = selectedLanguage === 'All' || doc.language === selectedLanguage;
+      const normalizeLang = (val) => {
+        const s = String(val || '').trim().toLowerCase();
+        if (s === 'en' || s === 'english') return 'english';
+        if (s === 'hi' || s === 'hindi') return 'hindi';
+        if (s === 'mr' || s === 'marathi') return 'marathi';
+        if (s === 'gu' || s === 'gujarati') return 'gujarati';
+        if (s === 'bn' || s === 'bengali') return 'bengali';
+        if (s === 'ar' || s === 'arabic') return 'arabic';
+        return s;
+      };
+      const matchesLang = selectedLanguage === 'All' || normalizeLang(doc.language) === normalizeLang(selectedLanguage);
       const matchesStatus = selectedStatus === 'All' || doc.status === selectedStatus;
 
       return matchesSearch && matchesCat && matchesType && matchesLang && matchesStatus;
@@ -457,10 +467,6 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
             <option value="All">{t('admin', 'allLanguages', 'All Languages')}</option>
             <option value="English">{t('admin', 'langEnglish', 'English')}</option>
             <option value="Hindi">{t('admin', 'langHindi', 'Hindi')}</option>
-            <option value="Marathi">{t('admin', 'langMarathi', 'Marathi')}</option>
-            <option value="Gujarati">{t('admin', 'langGujarati', 'Gujarati')}</option>
-            <option value="Bengali">{t('admin', 'langBengali', 'Bengali')}</option>
-            <option value="Arabic">{t('admin', 'langArabic', 'Arabic')}</option>
           </select>
 
           {/* Status Filter */}
@@ -474,6 +480,7 @@ export default function DocumentLibraryScreen({ navigateTo, showToast }) {
             <option value="Indexing">{t('admin', 'statusIndexing', 'Indexing')}</option>
             <option value="Processing">{t('admin', 'statusProcessing', 'Processing')}</option>
             <option value="Processing Failed">{t('admin', 'statusFailed', 'Processing Failed')}</option>
+            <option value="Archived">{t('admin', 'statusArchived', 'Archived')}</option>
           </select>
 
           {(selectedCategory !== 'All' || selectedFileType !== 'All' || selectedLanguage !== 'All' || selectedStatus !== 'All' || searchQuery !== '') && (
