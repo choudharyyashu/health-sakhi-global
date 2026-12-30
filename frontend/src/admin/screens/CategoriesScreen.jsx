@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   LayoutGrid,
   Plus,
@@ -18,9 +18,11 @@ import { apiUrl, categoryImageSrc } from '../../config/api';
 import { useAdminStore } from '../store/adminStore';
 import TilePhotoInput from '../components/TilePhotoInput';
 import { getRealAuthToken } from '../../context/RealAuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 const CategoriesScreen = ({ showToast }) => {
   const { refreshDocuments } = useAdminStore();
+  const { tx } = useLanguage();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -270,10 +272,10 @@ const CategoriesScreen = ({ showToast }) => {
           </div>
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              Categories Management
+              {tx('Categories Management')}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Add, edit, hide, or delete health categories. Landing page tiles appear under "Your Health at Every Stage of Life".
+              {tx('Add, edit, hide, or delete health categories. Landing page tiles appear under "Your Health at Every Stage of Life".')}
             </p>
             {!loading && categories.length > 0 && !tilesReady && (
               <p role="status" className="text-xs font-semibold text-amber-700 dark:text-amber-400 mt-1">
@@ -291,7 +293,7 @@ const CategoriesScreen = ({ showToast }) => {
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {tx('Refresh')}
           </button>
           <button
             type="button"
@@ -299,7 +301,7 @@ const CategoriesScreen = ({ showToast }) => {
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
           >
             {showCreateForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            {showCreateForm ? 'Cancel' : 'Add Category'}
+            {showCreateForm ? tx('Cancel') : tx('Add Category')}
           </button>
         </div>
       </div>
@@ -312,17 +314,17 @@ const CategoriesScreen = ({ showToast }) => {
         >
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              New Clinical Category
+              {tx('New Clinical Category')}
             </h3>
             <span className="text-[11px] font-medium text-[#059669] bg-[#059669]/10 px-2.5 py-0.5 rounded-full">
-              Auto-syncs to UI
+              {tx('Auto-syncs to UI')}
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Category Title *
+                {tx('Category Title *')}
               </label>
               <input
                 type="text"
@@ -336,7 +338,7 @@ const CategoriesScreen = ({ showToast }) => {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Badge / Short Label
+                {tx('Badge / Short Label')}
               </label>
               <input
                 type="text"
@@ -419,17 +421,17 @@ const CategoriesScreen = ({ showToast }) => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search categories by name, badge, or description..."
+            placeholder={tx('Search categories by name, badge, or description...')}
             className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#059669]"
           />
         </div>
         <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
           <span>
-            Total: <strong className="text-slate-800 dark:text-white">{categories.length}</strong>
+            {tx('Total:')} <strong className="text-slate-800 dark:text-white">{categories.length}</strong>
           </span>
           <span className="text-slate-300 dark:text-slate-700">|</span>
           <span>
-            Visible: <strong className="text-[#059669]">{activeCount}</strong>
+            {tx('Visible:')} <strong className="text-[#059669]">{activeCount}</strong>
           </span>
         </div>
       </div>
@@ -438,11 +440,11 @@ const CategoriesScreen = ({ showToast }) => {
       <div className="bg-white dark:bg-[#0B132B] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-10 text-center text-xs text-slate-500 dark:text-slate-400">
-            Loading categories...
+            {tx('Loading categories...')}
           </div>
         ) : filteredCategories.length === 0 ? (
           <div className="p-10 text-center text-xs text-slate-500 dark:text-slate-400">
-            No categories found. Click "Add Category" to create one.
+            {tx('No categories found. Click "Add Category" to create one.')}
           </div>
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -516,7 +518,7 @@ const CategoriesScreen = ({ showToast }) => {
                           className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
-                          Save
+                          {tx('Save')}
                         </button>
                       </div>
                     </div>
@@ -542,17 +544,17 @@ const CategoriesScreen = ({ showToast }) => {
                           </h4>
                           {cat.badge && (
                             <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#059669]/10 text-[#059669]">
-                              {cat.badge}
+                              {tx(cat.badge)}
                             </span>
                           )}
                           {cat.section === 'life-stage' && (
                             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300">
-                              Landing page tile
+                              {tx('Landing page tile')}
                             </span>
                           )}
                           {!isVisible && (
                             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
-                              Hidden
+                              {tx('Hidden')}
                             </span>
                           )}
                         </div>

@@ -414,10 +414,6 @@ export default function UploadDocumentScreen({ navigateTo, showToast }) {
                 >
                   <option value="English" className="dark:bg-[#0B132B] dark:text-white">English (EN)</option>
                   <option value="Hindi" className="dark:bg-[#0B132B] dark:text-white">Hindi (हिन्दी)</option>
-                  <option value="Marathi" className="dark:bg-[#0B132B] dark:text-white">Marathi (मराठी)</option>
-                  <option value="Gujarati" className="dark:bg-[#0B132B] dark:text-white">Gujarati (ગુજરાતી)</option>
-                  <option value="Bengali" className="dark:bg-[#0B132B] dark:text-white">Bengali (বাংলা)</option>
-                  <option value="Arabic" className="dark:bg-[#0B132B] dark:text-white">Arabic (العربية)</option>
                 </select>
               </div>
 

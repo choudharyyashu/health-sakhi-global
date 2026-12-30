@@ -1227,4 +1227,55 @@ const QUESTION_CARDS = {
   "Some questions are in English for now.": "कुछ सवाल-जवाब अभी अंग्रेज़ी में हैं।",
 };
 
-export const HINDI_TEXT = { ...UI, ...CHAT, ...TOOLS, ...PAGES, ...POLICIES, ...SITE_CONTROLS, ...QUESTION_CARDS, [BRAND.name]: BRAND.name };
+const EMERGENCY_RULES = {
+  "Emergency Rule Manager (25-Category Clinical Governance)": "आपातकालीन नियम प्रबंधक (25-श्रेणी क्लिनिकल शासन)",
+  "Edit the keywords, approve them, then publish. A published keyword makes the chatbot show the emergency message at once, normally within a few seconds.": "कीवर्ड संपादित करें, उन्हें अनुमोदित करें, फिर प्रकाशित करें। प्रकाशित कीवर्ड से चैटबॉट तुरंत (आमतौर पर कुछ सेकंड में) आपातकालीन संदेश दिखाता है।",
+  "Search 25 categories...": "25 श्रेणियाँ खोजें...",
+  "The app also has built-in warning signs (the starting keywords below, such as chest pain or cannot breathe). They are always on for safety. Deactivate removes only what was published here.": "ऐप में पहले से अंतर्निहित चेतावनी संकेत (जैसे सीने में दर्द या सांस न ले पाना) सुरक्षा के लिए हमेशा चालू रहते हैं। निष्क्रिय करने से केवल यहाँ प्रकाशित किए गए कीवर्ड हटते हैं।",
+  "Loading saved emergency rule governance state...": "सहेजे गए आपातकालीन नियम लोड हो रहे हैं...",
+  "Draft": "ड्राफ्ट",
+  "Pending Clinical Review": "क्लिनिकल समीक्षा लंबित",
+  "Approved": "अनुमोदित",
+  "Rejected": "अस्वीकृत",
+  "Published / Active": "प्रकाशित / सक्रिय",
+  "Stale / Reapproval Required": "पुनः अनुमोदन आवश्यक",
+  "Inactive": "निष्क्रिय",
+  "Edit Draft": "ड्राफ्ट संपादित करें",
+  "Approve": "अनुमोदित करें",
+  "Reject": "अस्वीकार करें",
+  "Publish / Activate": "प्रकाशित / सक्रिय करें",
+  "Deactivate": "निष्क्रिय करें",
+  "Saving...": "सहेजा जा रहा है...",
+  "Save Draft": "ड्राफ्ट सहेजें",
+  "Cancel": "रद्द करें",
+  "Keywords:": "कीवर्ड:",
+  "Live in the chatbot now:": "चैटबॉट में अभी सक्रिय:",
+  "Reviewed:": "समीक्षित:",
+  "Not yet reviewed": "अभी तक समीक्षा नहीं हुई",
+  "Published:": "प्रकाशित:",
+  "Audit History": "ऑडिट इतिहास",
+  "Hide Audit History": "ऑडिट इतिहास छिपाएं",
+  "Rejection reason:": "अस्वीकृति का कारण:",
+};
+
+const CATEGORIES_SCREEN = {
+  "Categories Management": "श्रेणी प्रबंधन",
+  "Add, edit, hide, or delete health categories. Landing page tiles appear under \"Your Health at Every Stage of Life\".": "स्वास्थ्य श्रेणियाँ जोड़ें, संपादित करें, छिपाएं या हटाएं। लैंडिंग पेज टाइल्स \"जीवन के हर चरण में आपका स्वास्थ्य\" के अंतर्गत दिखती हैं।",
+  "Refresh": "रीफ़्रेश करें",
+  "Add Category": "श्रेणी जोड़ें",
+  "New Clinical Category": "नई क्लिनिकल श्रेणी",
+  "Auto-syncs to UI": "UI में ऑटो-सिंक",
+  "Category Title *": "श्रेणी शीर्षक *",
+  "Badge / Short Label": "बैज / छोटा लेबल",
+  "Search categories by name, badge, or description...": "नाम, बैज या विवरण से श्रेणियाँ खोजें...",
+  "Total:": "कुल:",
+  "Visible:": "दिखाई देने वाली:",
+  "Loading categories...": "श्रेणियाँ लोड हो रही हैं...",
+  "No categories found. Click \"Add Category\" to create one.": "कोई श्रेणी नहीं मिली। नई बनाने के लिए \"श्रेणी जोड़ें\" पर क्लिक करें।",
+  "Save": "सहेजें",
+  "Clinical Topic": "क्लिनिकल विषय",
+  "Landing page tile": "लैंडिंग पेज टाइल",
+  "Hidden": "छिपा हुआ",
+};
+
+export const HINDI_TEXT = { ...UI, ...CHAT, ...TOOLS, ...PAGES, ...POLICIES, ...SITE_CONTROLS, ...QUESTION_CARDS, ...EMERGENCY_RULES, ...CATEGORIES_SCREEN, [BRAND.name]: BRAND.name };

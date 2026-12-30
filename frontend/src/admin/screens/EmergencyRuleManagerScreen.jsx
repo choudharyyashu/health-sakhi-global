@@ -4,6 +4,7 @@ import { DRAFT_EMERGENCY_CATEGORIES } from '../../utils/redflag';
 import { useAdminStore } from '../store/adminStore';
 import { adminRequest } from '../utils/adminApi';
 import { formatAdminTime } from '../utils/adminTime';
+import { useLanguage } from '../../context/LanguageContext';
 
 const MIN_KEYWORD_CHARS = 3; // shorter ones would match ordinary words
 
@@ -28,6 +29,7 @@ const STATUS_LABELS = {
 };
 
 export default function EmergencyRuleManagerScreen({ showToast }) {
+  const { tx } = useLanguage();
   const { timezone } = useAdminStore().settings.general;
   const [search, setSearch] = useState('');
   const [rules, setRules] = useState(() =>
@@ -195,10 +197,10 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
         <div>
           <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
             <ShieldAlert className="w-5 h-5 text-rose-600" />
-            Emergency Rule Manager (25-Category Clinical Governance)
+            {tx('Emergency Rule Manager (25-Category Clinical Governance)')}
           </h2>
           <p className="text-xs text-slate-600 mt-0.5">
-            Edit the keywords, approve them, then publish. A published keyword makes the chatbot show the emergency message at once, normally within a few seconds.
+            {tx('Edit the keywords, approve them, then publish. A published keyword makes the chatbot show the emergency message at once, normally within a few seconds.')}
           </p>
         </div>
         <div className="relative w-full sm:w-64">
@@ -207,19 +209,19 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search 25 categories..."
+            placeholder={tx('Search 25 categories...')}
             className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#059669]"
           />
         </div>
       </div>
 
       <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
-        The app also has built-in warning signs (the starting keywords below, such as chest pain or cannot breathe). They are always on for safety. Deactivate removes only what was published here.
+        {tx('The app also has built-in warning signs (the starting keywords below, such as chest pain or cannot breathe). They are always on for safety. Deactivate removes only what was published here.')}
       </div>
 
       {loadingSettings && (
         <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-          Loading saved emergency rule governance state...
+          {tx('Loading saved emergency rule governance state...')}
         </div>
       )}
 
@@ -245,7 +247,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
                   ) : (
                     <Clock className="w-3 h-3" />
                   )}
-                  {STATUS_LABELS[rule.approvalStatus] || rule.approvalStatus}
+                  {tx(STATUS_LABELS[rule.approvalStatus] || rule.approvalStatus)}
                 </span>
               </div>
 
@@ -261,7 +263,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
                     }}
                     className="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50"
                   >
-                    Edit Draft
+                    {tx('Edit Draft')}
                   </button>
                 )}
                 <button
@@ -270,7 +272,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
                   onClick={() => handleRuleTransition(rule.id, 'approve')}
                   className="px-2.5 py-1 rounded-lg bg-[#059669] text-white text-[11px] font-bold hover:bg-[#047857] cursor-pointer disabled:opacity-50"
                 >
-                  Approve
+                  {tx('Approve')}
                 </button>
                 <button
                   type="button"
@@ -278,7 +280,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
                   onClick={() => handleRuleTransition(rule.id, 'reject')}
                   className="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 cursor-pointer disabled:opacity-50"
                 >
-                  Reject
+                  {tx('Reject')}
                 </button>
                 {rule.approvalStatus === 'approved' && (
                   <button
@@ -288,7 +290,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold hover:bg-slate-800 cursor-pointer disabled:opacity-50"
                   >
                     <Globe className="w-3 h-3" />
-                    Publish / Activate
+                    {tx('Publish / Activate')}
                   </button>
                 )}
                 {rule.publishedKeywords.length > 0 && (
@@ -298,7 +300,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
                     onClick={() => handleRuleTransition(rule.id, 'deactivate')}
                     className="px-2.5 py-1 rounded-lg border border-slate-300 text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer disabled:opacity-50"
                   >
-                    Deactivate
+                    {tx('Deactivate')}
                   </button>
                 )}
               </div>
@@ -318,7 +320,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
                   onClick={() => handleSaveDraft(rule.id)}
                   className="px-3 py-1.5 rounded-lg bg-[#059669] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
-                  {saving ? 'Saving...' : 'Save Draft'}
+                  {saving ? tx('Saving...') : tx('Save Draft')}
                 </button>
                 <button
                   type="button"
@@ -328,30 +330,30 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
                   }}
                   className="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-600 cursor-pointer"
                 >
-                  Cancel
+                  {tx('Cancel')}
                 </button>
               </div>
             ) : (
               <div className="text-[11px] text-slate-600 space-y-1">
-                <p><span className="font-semibold">Keywords:</span> {rule.keywordsText}</p>
+                <p><span className="font-semibold">{tx('Keywords:')}</span> {rule.keywordsText}</p>
                 {rule.publishedKeywords.length > 0 && (
-                  <p className="text-emerald-800"><span className="font-semibold">Live in the chatbot now:</span> {rule.publishedKeywords.join(', ')}</p>
+                  <p className="text-emerald-800"><span className="font-semibold">{tx('Live in the chatbot now:')}</span> {rule.publishedKeywords.join(', ')}</p>
                 )}
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] text-slate-500">
-                  <span>Reviewed: {rule.reviewedAt ? formatAdminTime(rule.reviewedAt, timezone) : 'Not yet reviewed'}</span>
-                  {rule.publishedAt && <span>Published: {formatAdminTime(rule.publishedAt, timezone)}</span>}
+                  <span>{tx('Reviewed:')} {rule.reviewedAt ? formatAdminTime(rule.reviewedAt, timezone) : tx('Not yet reviewed')}</span>
+                  {rule.publishedAt && <span>{tx('Published:')} {formatAdminTime(rule.publishedAt, timezone)}</span>}
                   {Array.isArray(rule.auditHistory) && rule.auditHistory.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setExpandedAuditId(expandedAuditId === rule.id ? null : rule.id)}
                       className="font-semibold text-[#059669] hover:underline cursor-pointer"
                     >
-                      {expandedAuditId === rule.id ? 'Hide Audit History' : `Audit History (${rule.auditHistory.length})`}
+                      {expandedAuditId === rule.id ? tx('Hide Audit History') : `${tx('Audit History')} (${rule.auditHistory.length})`}
                     </button>
                   )}
                 </div>
                 {rule.rejectionReason && (
-                  <p className="text-rose-700"><span className="font-semibold">Rejection reason:</span> {rule.rejectionReason}</p>
+                  <p className="text-rose-700"><span className="font-semibold">{tx('Rejection reason:')}</span> {rule.rejectionReason}</p>
                 )}
                 {expandedAuditId === rule.id && Array.isArray(rule.auditHistory) && rule.auditHistory.length > 0 && (
                   <div className="mt-1 p-2 rounded-lg bg-slate-50 border border-slate-200 space-y-1 text-[10.5px]">

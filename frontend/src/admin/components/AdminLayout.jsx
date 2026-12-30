@@ -170,9 +170,9 @@ export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLan
     { id: 'users', label: t('admin', 'users', 'User Management'), icon: Users },
     { id: 'categories', label: t('admin', 'categories', 'Categories'), icon: LayoutGrid },
     { id: 'settings', label: t('admin', 'settings', 'Settings'), icon: Settings },
-    { id: 'emergency-rules', label: 'Emergency Rules', icon: Settings },
-    { id: 'language-approvals', label: 'Language Approvals', icon: Settings },
-    { id: 'version-history', label: 'Content Versions', icon: Settings }
+    { id: 'emergency-rules', label: t('admin', 'emergencyRules', 'Emergency Rules'), icon: Settings },
+    { id: 'language-approvals', label: t('admin', 'languageApprovals', 'Language Approvals'), icon: Settings },
+    { id: 'version-history', label: t('admin', 'contentVersions', 'Content Versions'), icon: Settings }
   ];
 
   const handleNavClick = (id) => {
