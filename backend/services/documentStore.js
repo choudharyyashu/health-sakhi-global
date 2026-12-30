@@ -1006,7 +1006,9 @@ async function addGovernance(documents) {
 export async function getAllDocuments() {
   try {
     const [rows] = await pool.query(
-      `SELECT id, title, category, source_type, file_name, file_size, chunks_count, status,
+      `SELECT id, title, category, source_type, file_name, file_size,
+              (SELECT COUNT(*) FROM document_chunks dc WHERE dc.document_id = documents.id) AS chunks_count,
+              status,
               approval_status, ingestion_status, ingestion_error, language, tags, description,
               storage_provider, approved_by, approved_at, updated_at, created_at,
               (SELECT COUNT(*) FROM document_chunks dc WHERE dc.document_id = documents.id AND dc.embedding_json IS NOT NULL) AS embedded_chunks_count,
@@ -1020,7 +1022,9 @@ export async function getAllDocuments() {
     // Graceful fallback if pre-migration Railway DB does not yet have approval_status / ingestion_status columns
     if (err?.code === 'ER_BAD_FIELD_ERROR' || String(err?.message || '').includes('Unknown column')) {
       const [rows] = await pool.query(
-        `SELECT id, title, category, source_type, file_name, file_size, chunks_count, status, created_at,
+        `SELECT id, title, category, source_type, file_name, file_size,
+              (SELECT COUNT(*) FROM document_chunks dc WHERE dc.document_id = documents.id) AS chunks_count,
+              status, created_at,
                 LEFT(extracted_text, 300) AS extracted_text_preview
          FROM documents
          ORDER BY created_at DESC`

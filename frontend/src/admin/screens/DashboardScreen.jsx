@@ -76,11 +76,12 @@ export default function DashboardScreen({ navigateTo, showToast }) {
   };
 
   const getActionLabel = (actAction) => {
-    if (actAction.includes('Indexed')) return t('admin', 'actDocIndexed', 'Document Indexed');
-    if (actAction.includes('Uploaded')) return t('admin', 'actDocUploaded', 'Document Uploaded');
-    if (actAction.includes('User')) return t('admin', 'actUserChanged', 'User Role Changed');
-    if (actAction.includes('AI')) return t('admin', 'actAIUpdated', 'AI Config Updated');
-    return actAction;
+    const label = String(actAction || '');
+    if (label.includes('Indexed')) return t('admin', 'actDocIndexed', 'Document Indexed');
+    if (label.includes('Uploaded')) return t('admin', 'actDocUploaded', 'Document Uploaded');
+    if (label.includes('User')) return t('admin', 'actUserChanged', 'User Role Changed');
+    if (label === 'AI Config Updated' || label.includes('AI Config')) return t('admin', 'actAIUpdated', 'AI Config Updated');
+    return label;
   };
 
   // Color mapping for content distribution (HealthSakhi clinical palette)
