@@ -1,14 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { History, Search, RotateCcw, AlertTriangle, CheckCircle2, GitCompare } from 'lucide-react';
-import { apiUrl } from '../../config/api';
-import { getRealAuthToken } from '../../context/RealAuthContext';
-
-const getAuthHeaders = () => {
-  const token = getRealAuthToken() || sessionStorage.getItem('globalhealth_auth_token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
-};
+import { useAdminStore } from '../store/adminStore';
+import { adminRequest } from '../utils/adminApi';
+import { formatAdminTime } from '../utils/adminTime';
 
 export default function ContentVersionHistoryScreen({ showToast }) {
+  const { settings, refreshDocuments } = useAdminStore();
+  const { timezone } = settings.general;
   const [docs, setDocs] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -19,35 +17,36 @@ export default function ContentVersionHistoryScreen({ showToast }) {
   const [rollingBack, setRollingBack] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [compareIds, setCompareIds] = useState({ left: '', right: '' });
+  const [texts, setTexts] = useState({}); // version id -> full text
+
+  const loadDocuments = useCallback(async () => {
+    try {
+      setDocs((await adminRequest('/api/documents')).documents);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    fetch(apiUrl('/api/documents'), { headers: getAuthHeaders() })
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
-      .then((data) => {
-        if (!active) return;
-        setDocs(Array.isArray(data?.documents) ? data.documents : []);
-      })
-      .catch((err) => {
-        if (active) setError(err.message || 'Unable to load documents.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    loadDocuments();
+  }, [loadDocuments]);
+
+  useEffect(() => {
+    Object.values(compareIds).filter((id) => id && texts[id] === undefined).forEach((id) => {
+      adminRequest(`/api/documents/${selectedDocId}/versions/${id}`)
+        .then((data) => setTexts((prev) => ({ ...prev, [id]: data.text })))
+        .catch((err) => setError(err.message));
+    });
+  }, [compareIds, selectedDocId, texts]);
 
   const loadVersions = async (docId) => {
     setSelectedDocId(docId);
     setVersionsLoading(true);
     setError('');
-    setSuccessMsg('');
     try {
-      const res = await fetch(apiUrl(`/api/documents/${docId}/versions`), { headers: getAuthHeaders() });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+      const data = await adminRequest(`/api/documents/${docId}/versions`);
       const list = Array.isArray(data?.versions) ? data.versions : [];
       setVersions(list);
       setCompareIds({
@@ -67,24 +66,18 @@ export default function ContentVersionHistoryScreen({ showToast }) {
       setError('Invalid target version ID.');
       return;
     }
-    if (!window.confirm(`Rollback document to v${versionNumber} (Version ID: ${targetVersionId})? This creates a new version entry and resets language approvals.`)) {
+    if (!window.confirm(`Bring back version ${versionNumber}? The document leaves the website until you approve it again in Document Library. The current version stays in this history.`)) {
       return;
     }
     setRollingBack(true);
     setError('');
     setSuccessMsg('');
     try {
-      const res = await fetch(apiUrl(`/api/documents/${docId}/rollback`), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-        body: JSON.stringify({ targetVersionId, confirm: true }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error || `Rollback failed (${res.status})`);
-      const msg = `Rolled back to v${versionNumber} (recorded as v${data.versionNumber || versionNumber}). Re-verify all 6 language approvals.`;
+      const data = await adminRequest(`/api/documents/${docId}/rollback`, { method: 'POST', body: { targetVersionId, confirm: true } });
+      const msg = `Version ${versionNumber} is back, saved as version ${data.versionNumber}. Approve it in Document Library to show it on the website.`;
       setSuccessMsg(msg);
       if (showToast) showToast(msg);
-      await loadVersions(docId);
+      await Promise.all([loadVersions(docId), loadDocuments(), refreshDocuments()]);
     } catch (err) {
       setError(err.message || 'Rollback failed.');
     } finally {
@@ -108,7 +101,7 @@ export default function ContentVersionHistoryScreen({ showToast }) {
             Content Version History &amp; Rollback
           </h2>
           <p className="text-xs text-slate-600 mt-0.5">
-            Select a document to inspect immutable versions and perform authorized rollback.
+            Every time a document's file is replaced, the old version is kept here. You can compare versions and bring an old one back.
           </p>
         </div>
         <div className="relative w-full sm:w-64">
@@ -139,7 +132,7 @@ export default function ContentVersionHistoryScreen({ showToast }) {
       <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-start gap-2">
         <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
         <span>
-          Rollback changes the selected document&apos;s active version metadata and preserves prior history. Note: backend rollback currently resets EN/HI/MR flags only and does not automatically rebuild extracted text chunks or reset GU/BN/AR flags.
+          Bringing a version back restores its text, question cards and file. It must then be approved again, and so must its translations.
         </span>
       </div>
 
@@ -159,7 +152,7 @@ export default function ContentVersionHistoryScreen({ showToast }) {
                       Content ID: {doc.content_id || 'Pending assignment'} · Version: {doc.content_version || '1.0'} · Status: {doc.approval_status || 'pending_review'}
                     </div>
                     <div className="text-[11px] text-slate-500">
-                      Reviewer: {doc.reviewer_name || 'Unassigned'} · Last Reviewed: {doc.last_reviewed_at || 'Review pending'}
+                      Reviewer: {doc.reviewer_name || 'Unassigned'} · Last Reviewed: {doc.last_reviewed_at ? formatAdminTime(doc.last_reviewed_at, timezone) : 'Review pending'}
                     </div>
                   </div>
                   <button
@@ -176,32 +169,33 @@ export default function ContentVersionHistoryScreen({ showToast }) {
                     {versionsLoading ? (
                       <div className="text-xs text-slate-500">Loading versions...</div>
                     ) : versions.length === 0 ? (
-                      <div className="text-xs text-slate-500">No historical versions recorded yet.</div>
+                      <div className="text-xs text-slate-500">Only the first version exists. When you replace this document's file in Document Library, the old version will appear here.</div>
                     ) : (
                       <>
-                        {versions.map((v) => (
+                        {versions.map((v, index) => (
                           <div key={v.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs bg-white p-2.5 rounded-lg border border-slate-200">
                             <div className="space-y-0.5">
                               <div>
                                 <span className="font-bold text-slate-900">v{v.version_number}</span>
                                 <span className="text-slate-500 ml-2">by {v.created_by || 'Unknown'}</span>
                                 {v.rollback_from_version && (
-                                  <span className="text-amber-700 ml-2">(rollback from v{v.rollback_from_version})</span>
+                                  <span className="text-amber-700 ml-2">(brought back from v{v.rollback_from_version})</span>
                                 )}
+                                {index === 0 && <span className="text-emerald-700 font-bold ml-2">Current</span>}
                               </div>
-                              <div className="text-[10.5px] text-slate-500">
-                                Version ID: {v.id} · Created: {v.created_at ? new Date(v.created_at).toLocaleString() : 'Timestamp unavailable'}
+                              <div className="text-[10.5px] text-slate-500 break-all">
+                                {v.file_name || 'File name not recorded'} · {formatAdminTime(v.created_at, timezone)}
                               </div>
                             </div>
-                            <button
+                            {index > 0 && <button
                               type="button"
                               disabled={rollingBack}
                               onClick={() => handleRollback(doc.id, v.id, v.version_number)}
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-amber-600 text-white text-[11px] font-bold hover:bg-amber-700 cursor-pointer disabled:opacity-50 self-start sm:self-auto"
                             >
                               <RotateCcw className="w-3 h-3" />
-                              Rollback to v{v.version_number}
-                            </button>
+                              Bring back v{v.version_number}
+                            </button>}
                           </div>
                         ))}
 
@@ -213,7 +207,6 @@ export default function ContentVersionHistoryScreen({ showToast }) {
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                               {['left', 'right'].map((side) => {
-                                const ver = versions.find((item) => String(item.id) === String(compareIds[side]));
                                 return (
                                   <div key={side} className="space-y-1.5">
                                     <select
@@ -223,14 +216,12 @@ export default function ContentVersionHistoryScreen({ showToast }) {
                                     >
                                       {versions.map((v) => (
                                         <option key={v.id} value={String(v.id)}>
-                                          v{v.version_number} ({v.created_at ? new Date(v.created_at).toLocaleDateString() : `ID ${v.id}`})
+                                          v{v.version_number} ({formatAdminTime(v.created_at, timezone)})
                                         </option>
                                       ))}
                                     </select>
-                                    <div className="p-2 rounded bg-slate-50 border border-slate-200 text-[11px] text-slate-700 max-h-32 overflow-y-auto whitespace-pre-wrap">
-                                      {ver?.content_snapshot
-                                        ? ver.content_snapshot.slice(0, 500)
-                                        : `Metadata only (v${ver?.version_number || '?'} by ${ver?.created_by || 'Unknown'}). Full text snapshot not returned by this endpoint.`}
+                                    <div className="p-2 rounded bg-slate-50 border border-slate-200 text-[11px] text-slate-700 max-h-72 overflow-y-auto whitespace-pre-wrap">
+                                      {texts[compareIds[side]] ?? 'Loading...'}
                                     </div>
                                   </div>
                                 );

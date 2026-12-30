@@ -6,8 +6,6 @@ import { useLanguage } from '../context/LanguageContext';
 
 // HealthSakhi footer (v4 web design): soft themed surface, lotus brand,
 // policy links, and a country-aware emergency number.
-const BRAND_NAME = 'HealthSakhi';
-const BRAND_TAGLINE = 'One Family. One Search. One App.';
 const LOTUS_SRC = '/assets/healthsakhi/lotus.png';
 
 const EMERGENCY_NUMBERS = [
@@ -76,7 +74,7 @@ export default function Footer({ onOpenDisclaimer, onOpenAgeGate, onOpenPrivacyC
               <AlertCircle className="w-5 h-5" />
             </div>
             <div>
-              {t('footer', 'disclaimerNotice', `Clinical Safety Notice: ${BRAND_NAME} provides educational guidance based on ${FOUNDER_INFO.experience} of physician experience. It does not provide definitive medical diagnoses or replace an emergency room.`)}
+              {t('footer', 'disclaimerNotice', `Clinical Safety Notice: ${BRAND.name} provides educational guidance based on ${FOUNDER_INFO.experience} of physician experience. It does not provide definitive medical diagnoses or replace an emergency room.`)}
             </div>
           </div>
           <button
@@ -100,14 +98,14 @@ export default function Footer({ onOpenDisclaimer, onOpenAgeGate, onOpenPrivacyC
               type="button"
               onClick={(e) => handleScrollTo(e, 'home')}
               className="flex items-center gap-2.5 text-left cursor-pointer"
-              aria-label={`${BRAND_NAME} – ${t('nav', 'home', 'Home')}`}
+              aria-label={`${BRAND.name} – ${t('nav', 'home', 'Home')}`}
             >
               <img src={LOTUS_SRC} alt="" aria-hidden="true" className="w-11 h-11 rounded-full object-cover shrink-0" />
               <span className="flex flex-col">
                 <span style={{ color: deep }} className="text-2xl font-semibold tracking-[-0.8px] leading-none">
-                  {BRAND_NAME}
+                  {BRAND.name}
                 </span>
-                <small className="text-[11px] font-medium text-slate-700 mt-1">{tx(BRAND_TAGLINE)}</small>
+                <small className="text-[11px] font-medium text-slate-700 mt-1">{tx(BRAND.tagline)}</small>
               </span>
             </button>
 
@@ -151,7 +149,7 @@ export default function Footer({ onOpenDisclaimer, onOpenAgeGate, onOpenPrivacyC
 
           {/* HealthSakhi navigation */}
           <div>
-            <h4 style={{ color: deep }} className={headingClass}>{BRAND_NAME}</h4>
+            <h4 style={{ color: deep }} className={headingClass}>{BRAND.name}</h4>
             <ul className="space-y-3 text-sm font-medium">
               <li><button type="button" onClick={(e) => handleScrollTo(e, 'home')} className={linkClass}>{t('nav', 'home', 'Home')}</button></li>
               <li><button type="button" onClick={(e) => handleScrollTo(e, 'library')} className={linkClass}>{t('nav', 'healthLibrary', 'Health Library')}</button></li>
@@ -281,7 +279,7 @@ export default function Footer({ onOpenDisclaimer, onOpenAgeGate, onOpenPrivacyC
         {/* Bottom Sub-footer */}
         <div className="pt-7 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="text-center lg:text-left">
-            © {new Date().getFullYear()} {BRAND_NAME}. {t('footer', 'allRightsReserved', 'All rights reserved.')} · {tx(FOUNDER_INFO.name) || BRAND.founderCredit}
+            © {new Date().getFullYear()} {BRAND.name}. {t('footer', 'allRightsReserved', 'All rights reserved.')} · {tx(FOUNDER_INFO.name) || BRAND.founderCredit}
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-6 text-center sm:text-left">
             <span>{tx(COMPANY_INFO.compliance)}</span>

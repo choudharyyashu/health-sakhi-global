@@ -81,7 +81,17 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const login = async (email, password, role) => {
+  /** Saves a renewed token, and the user's changed details when the server sent them. */
+  const setSession = ({ token, user: nextUser }) => {
+    if (token) sessionStorage.setItem('globalhealth_auth_token', token);
+    if (nextUser) {
+      setUser(nextUser);
+      localStorage.setItem('globalhealth_auth', JSON.stringify(nextUser));
+    }
+  };
+
+  // extra: the authenticator code or new password that the server asked for
+  const login = async (email, password, role, extra = {}) => {
     const cleanEmail = email.trim().toLowerCase();
     const cleanPass = password.trim();
 
@@ -89,7 +99,7 @@ export function AuthProvider({ children }) {
       const res = await fetch(apiUrl('/api/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: cleanEmail, password: cleanPass, role }),
+        body: JSON.stringify({ email: cleanEmail, password: cleanPass, role, ...extra }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data?.success && data.user) {
@@ -104,7 +114,7 @@ export function AuthProvider({ children }) {
           redirect: authUser.role === 'admin' ? '/admin/dashboard' : '/user/dashboard',
         };
       }
-      return { success: false, error: data?.error || 'Incorrect email or password. Please check your details and try again.' };
+      return { success: false, code: data?.code, error: data?.error || 'Incorrect email or password. Please check your details and try again.' };
     } catch {
       return { success: false, error: 'Unable to reach authentication server. Please try again.' };
     }
@@ -150,7 +160,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, loginWithGoogle, register, logout }}>
+    <AuthContext.Provider value={{ user, setSession, login, loginWithGoogle, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

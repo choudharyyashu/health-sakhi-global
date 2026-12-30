@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -174,9 +174,14 @@ export default function MinimalAIAssessmentCard({
         </div>
 
         {/* Small Verified Footer Badge */}
-        <div className="flex items-start sm:items-center gap-1.5 text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium max-w-full">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#059669] shrink-0 mt-0.5 sm:mt-0" />
-          <span className="break-words leading-tight">{t('chat', 'groundedEvidence', 'Grounded in Verified Clinical Research PDFs • No Unverified Advice')}</span>
+        <div className="flex flex-col gap-0.5 max-w-full">
+          <div className="flex items-start sm:items-center gap-1.5 text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium max-w-full">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#059669] shrink-0 mt-0.5 sm:mt-0" />
+            <span className="break-words leading-tight">{t('chat', 'groundedEvidence', 'Grounded in Verified Clinical Research PDFs • No Unverified Advice')}</span>
+          </div>
+          <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium pl-5">
+            {t('chat', 'aiMistakesNote', 'AI can make mistakes.')}
+          </p>
         </div>
 
       </div>

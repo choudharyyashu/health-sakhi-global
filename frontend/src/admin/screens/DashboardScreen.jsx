@@ -19,6 +19,7 @@ import {
   Clock
 } from 'lucide-react';
 import { useAdminStore } from '../store/adminStore';
+import { formatAdminTime } from '../utils/adminTime';
 import { useLanguage } from '../../context/LanguageContext';
 
 export default function DashboardScreen({ navigateTo, showToast }) {
@@ -36,6 +37,7 @@ export default function DashboardScreen({ navigateTo, showToast }) {
     categoryCounts,
     activities,
     clearActivities,
+    settings,
   } = useAdminStore();
 
   const [fbSearch, setFbSearch] = useState('');
@@ -115,12 +117,16 @@ export default function DashboardScreen({ navigateTo, showToast }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
 
         {/* Card 1: Total Documents */}
-        <div className="bg-white dark:bg-[#0B132B] rounded-2xl p-5 border border-emerald-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow">
+        <button
+          type="button"
+          onClick={() => navigateTo && navigateTo('library')}
+          className="w-full text-left bg-white dark:bg-[#0B132B] rounded-2xl p-5 border border-emerald-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-emerald-400 transition-all cursor-pointer group"
+        >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               {t('admin', 'kpiTotalDocs', 'Total Documents')}
             </span>
-            <div className="w-9 h-9 rounded-xl bg-[#EBF5F0] text-[#059669] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#EBF5F0] text-[#059669] flex items-center justify-center group-hover:scale-105 transition-transform">
               <FileText className="w-4 h-4 stroke-[2.3]" />
             </div>
           </div>
@@ -131,13 +137,17 @@ export default function DashboardScreen({ navigateTo, showToast }) {
             <TrendingUp className="w-3.5 h-3.5" />
             <span>{t('admin', 'kpiActiveAssets', 'Active knowledge assets')}</span>
           </div>
-        </div>
+        </button>
 
         {/* Card 2: Approved Documents (All admin documents are approved knowledge sources) */}
-        <div className="bg-white rounded-2xl p-5 border border-emerald-200/80 shadow-xs hover:shadow-md transition-shadow">
+        <button
+          type="button"
+          onClick={() => navigateTo && navigateTo('library')}
+          className="w-full text-left bg-white rounded-2xl p-5 border border-emerald-200/80 shadow-xs hover:shadow-md hover:border-emerald-400 transition-all cursor-pointer group"
+        >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('admin', 'kpiApprovedDocs', 'Approved Documents')}</span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform">
               <CheckCircle className="w-4 h-4 stroke-[2.3]" />
             </div>
           </div>
@@ -147,13 +157,17 @@ export default function DashboardScreen({ navigateTo, showToast }) {
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
             <span>{t('admin', 'kpiApprovedSub', 'Clinically approved knowledge docs')}</span>
           </div>
-        </div>
+        </button>
 
         {/* Card 3: Knowledge Topics */}
-        <div className="bg-white rounded-2xl p-5 border border-emerald-200/80 shadow-xs hover:shadow-md transition-shadow">
+        <button
+          type="button"
+          onClick={() => navigateTo && navigateTo('categories')}
+          className="w-full text-left bg-white rounded-2xl p-5 border border-emerald-200/80 shadow-xs hover:shadow-md hover:border-pink-300 transition-all cursor-pointer group"
+        >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('admin', 'kpiKnowledgeTopics', 'Knowledge Topics')}</span>
-            <div className="w-9 h-9 rounded-xl bg-pink-50 text-[#D81B60] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-pink-50 text-[#D81B60] flex items-center justify-center group-hover:scale-105 transition-transform">
               <Tag className="w-4 h-4 stroke-[2.3]" />
             </div>
           </div>
@@ -163,13 +177,17 @@ export default function DashboardScreen({ navigateTo, showToast }) {
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#D81B60]">
             <span>{t('admin', 'kpiTopicsSub', 'Categorized clinical tags')}</span>
           </div>
-        </div>
+        </button>
 
         {/* Card 4: Indexed Content */}
-        <div className="bg-white rounded-2xl p-5 border border-emerald-200/80 shadow-xs hover:shadow-md transition-shadow">
+        <button
+          type="button"
+          onClick={() => navigateTo && navigateTo('library')}
+          className="w-full text-left bg-white rounded-2xl p-5 border border-emerald-200/80 shadow-xs hover:shadow-md hover:border-teal-400 transition-all cursor-pointer group"
+        >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('admin', 'kpiIndexedContent', 'Indexed Content')}</span>
-            <div className="w-9 h-9 rounded-xl bg-teal-50 text-[#0F766E] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-teal-50 text-[#0F766E] flex items-center justify-center group-hover:scale-105 transition-transform">
               <Database className="w-4 h-4 stroke-[2.3]" />
             </div>
           </div>
@@ -179,15 +197,19 @@ export default function DashboardScreen({ navigateTo, showToast }) {
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0F766E]">
             <span>{backendTelemetry?.embeddingsConfigured ? `${indexedContentPercent}% ${t('admin', 'vectorizedLabel', 'vectorized')}` : 'Lexical FULLTEXT indexed'}</span>
           </div>
-        </div>
+        </button>
 
         {/* Card 5: Measured Approval Coverage */}
-        <div className="bg-white dark:bg-[#0B132B] rounded-2xl p-5 border border-emerald-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow">
+        <button
+          type="button"
+          onClick={() => navigateTo && navigateTo('ai')}
+          className="w-full text-left bg-white dark:bg-[#0B132B] rounded-2xl p-5 border border-emerald-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-emerald-400 transition-all cursor-pointer group"
+        >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               {t('admin', 'aiReadiness', 'Approval Coverage')}
             </span>
-            <div className="w-9 h-9 rounded-xl bg-[#EBF5F0] text-[#059669] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#EBF5F0] text-[#059669] flex items-center justify-center group-hover:scale-105 transition-transform">
               <Activity className="w-4 h-4 stroke-[2.3]" />
             </div>
           </div>
@@ -198,7 +220,7 @@ export default function DashboardScreen({ navigateTo, showToast }) {
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>{approvedDocuments} / {totalDocuments} docs approved</span>
           </div>
-        </div>
+        </button>
 
       </div>
 
@@ -433,7 +455,7 @@ export default function DashboardScreen({ navigateTo, showToast }) {
                   <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
                     {t('admin', 'actCompleted', act.status || 'Completed')}
                   </span>
-                  <span className="text-[10px] text-slate-400 mt-1 font-medium">{act.timestamp}</span>
+                  <span className="text-[10px] text-slate-400 mt-1 font-medium">{formatAdminTime(act.timestamp, settings.general.timezone)}</span>
                 </div>
               </div>
             ))}

@@ -100,6 +100,16 @@ export const DRAFT_EMERGENCY_CATEGORIES = [
   { id: 'sudden_vision_loss', label: 'Sudden loss of vision', severity: 'RED', approvalStatus: 'pending_clinical_review', version: '1.0-draft', draftKeywords: ['sudden vision loss', 'sudden blindness'] },
 ];
 
+/**
+ * Checks the keywords an admin published in Emergency Rules ({ ruleId: [words] }).
+ * They add to the built-in lists above and never replace them.
+ */
+export function matchPublishedRules(text, published = {}) {
+  const message = normalise(text);
+  const rule = DRAFT_EMERGENCY_CATEGORIES.find((r) => published[r.id]?.some((word) => message.includes(normalise(word))));
+  return rule ? { matched: true, categoryId: rule.id, label: rule.label } : { matched: false };
+}
+
 export function evaluateDraftEmergencyRules(text) {
   const t = normalise(text);
   if (!t) return { matched: false, isSafe: false };

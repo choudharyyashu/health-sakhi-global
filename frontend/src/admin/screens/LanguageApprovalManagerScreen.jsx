@@ -1,85 +1,77 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Globe, Clock, CheckCircle2, AlertTriangle, Eye } from 'lucide-react';
-import { apiUrl } from '../../config/api';
-import { getRealAuthToken } from '../../context/RealAuthContext';
+import { useAdminStore } from '../store/adminStore';
+import { adminRequest } from '../utils/adminApi';
+import { formatAdminTime } from '../utils/adminTime';
 
-const getAuthHeaders = () => {
-  const token = getRealAuthToken() || sessionStorage.getItem('globalhealth_auth_token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
-};
+const LANGUAGES_WITHOUT_TRANSLATIONS = ['Marathi', 'Gujarati', 'Bengali', 'Arabic'];
 
 export default function LanguageApprovalManagerScreen({ showToast }) {
+  const { timezone } = useAdminStore().settings.general;
   const [docs, setDocs] = useState([]);
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [submittingKey, setSubmittingKey] = useState(null);
-  const [previewDocId, setPreviewDocId] = useState(null);
+  const [submittingId, setSubmittingId] = useState(null);
+  const [translations, setTranslations] = useState({}); // document id -> { cards, hindi, rejectionReason }
+  const [preview, setPreview] = useState({ docId: null, cards: null });
 
-  const loadDocuments = useCallback(() => {
-    setLoading(true);
-    setError('');
-    fetch(apiUrl('/api/documents'), { headers: getAuthHeaders() })
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
-      .then((data) => setDocs(Array.isArray(data?.documents) ? data.documents : []))
-      .catch((err) => setError(err.message || 'Unable to load documents.'))
-      .finally(() => setLoading(false));
+  const loadDocuments = useCallback(async () => {
+    try {
+      setDocs((await adminRequest('/api/documents')).documents);
+      setTranslations((await adminRequest('/api/documents/translations')).translations);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
     loadDocuments();
   }, [loadDocuments]);
 
-  const handleLanguageAction = async (docId, language, action) => {
-    let reason = '';
-    if (action === 'reject') {
-      reason = window.prompt(`Enter rejection reason for ${language.toUpperCase()}:`) || '';
-      if (!reason.trim()) {
-        setError('Rejection reason is required.');
-        return;
-      }
-    }
-    if (!window.confirm(`Confirm ${action} for ${language.toUpperCase()} on this document?`)) {
+  const togglePreview = async (docId) => {
+    if (preview.docId === docId) {
+      setPreview({ docId: null, cards: null });
       return;
     }
-
-    const key = `${docId}-${language}`;
-    setSubmittingKey(key);
-    setError('');
+    setPreview({ docId, cards: null });
     try {
-      const res = await fetch(apiUrl(`/api/documents/${docId}/language-approval`), {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-        body: JSON.stringify({ language, action, reason: reason.trim() }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.error || `Failed (${res.status})`);
-      }
-      if (showToast) showToast(`${language.toUpperCase()} ${action}d successfully.`);
-      loadDocuments();
+      const { cards } = await adminRequest(`/api/documents/${docId}/translations/hi`);
+      setPreview((prev) => (prev.docId === docId ? { docId, cards } : prev));
     } catch (err) {
-      setError(err.message || 'Unable to update language approval.');
-    } finally {
-      setSubmittingKey(null);
+      setError(err.message);
+      setPreview({ docId: null, cards: null });
     }
   };
 
-  const LANG_CODES = [
-    { code: 'en', label: 'EN', name: 'English', dir: 'ltr' },
-    { code: 'hi', label: 'HI', name: 'Hindi', dir: 'ltr' },
-    { code: 'mr', label: 'MR', name: 'Marathi', dir: 'ltr' },
-    { code: 'gu', label: 'GU', name: 'Gujarati', dir: 'ltr' },
-    { code: 'bn', label: 'BN', name: 'Bengali', dir: 'ltr' },
-    { code: 'ar', label: 'AR', name: 'Arabic', dir: 'rtl' },
-  ];
+  const decideHindi = async (docId, action) => {
+    let reason = '';
+    if (action === 'reject') {
+      reason = (window.prompt('Why is the Hindi not right? (needed to reject)') || '').trim();
+      if (!reason) return;
+    } else if (!window.confirm('Show the Hindi of this document on the website? Please read it first with "Read the Hindi".')) {
+      return;
+    }
+    setSubmittingId(docId);
+    setError('');
+    try {
+      await adminRequest(`/api/documents/${docId}/language-approval`, { method: 'PATCH', body: { language: 'hi', action, reason } });
+      showToast(action === 'approve' ? 'Approved. Visitors who choose Hindi now see it.' : 'Rejected. The website shows English for this document.');
+      await loadDocuments();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmittingId(null);
+    }
+  };
 
-  const isDocFullyApproved = (d) =>
-    Boolean(d.en_approved && d.hi_approved && d.mr_approved && d.gu_approved && d.bn_approved && d.ar_approved);
+  const hasHindi = (doc) => translations[doc.id]?.hindi > 0;
 
   const filtered = docs.filter((d) => {
-    if (filter === 'pending') return !isDocFullyApproved(d);
-    if (filter === 'approved') return isDocFullyApproved(d);
+    if (filter === 'pending') return hasHindi(d) && !d.hi_approved;
+    if (filter === 'approved') return Boolean(d.hi_approved);
     return true;
   });
 
@@ -89,10 +81,10 @@ export default function LanguageApprovalManagerScreen({ showToast }) {
         <div>
           <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
             <Globe className="w-5 h-5 text-[#059669]" />
-            Language Approval Manager (EN / HI / MR / GU / BN / AR)
+            Language Approvals
           </h2>
           <p className="text-xs text-slate-600 mt-0.5">
-            Tracks per-language clinical approval status. Translations remain pending until native-speaker medical review is recorded.
+            Read a translation and approve it. Only then do visitors see it on the website; until then they see English.
           </p>
         </div>
         <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
@@ -108,14 +100,14 @@ export default function LanguageApprovalManagerScreen({ showToast }) {
             onClick={() => setFilter('pending')}
             className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${filter === 'pending' ? 'bg-[#059669] text-white' : 'text-slate-600'}`}
           >
-            Pending Review
+            Hindi waiting
           </button>
           <button
             type="button"
             onClick={() => setFilter('approved')}
             className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${filter === 'approved' ? 'bg-[#059669] text-white' : 'text-slate-600'}`}
           >
-            All 6 Approved
+            Hindi approved
           </button>
         </div>
       </div>
@@ -123,7 +115,7 @@ export default function LanguageApprovalManagerScreen({ showToast }) {
       <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-start gap-2">
         <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
         <span>
-          Approving one language never approves others. Note: backend currently persists per-language boolean flags (`en_approved`–`ar_approved`), reviewer name, and `last_reviewed_at`; per-language translation text and rejection-reason history require backend `document_language_approvals` exposure.
+          English goes live when the document is approved in Document Library. Hindi needs its own approval here. Marathi, Gujarati, Bengali and Arabic have no translations of the question cards yet, so there is nothing to approve for them. When a document&apos;s file is replaced, its Hindi must be approved again.
         </span>
       </div>
 
@@ -141,84 +133,64 @@ export default function LanguageApprovalManagerScreen({ showToast }) {
             <div className="p-6 text-xs text-slate-500">No documents match this filter.</div>
           ) : (
             filtered.map((doc) => {
-              const primaryLang = String(doc.language || 'English').toLowerCase();
-              const isPreviewOpen = previewDocId === doc.id;
-              const reviewedDate = doc.last_reviewed_at
-                ? new Date(doc.last_reviewed_at).toLocaleString()
-                : 'Not yet reviewed';
+              const status = translations[doc.id];
+              const isPreviewOpen = preview.docId === doc.id;
+              const isLive = doc.approval_status === 'approved';
+              const isBusy = submittingId === doc.id;
               return (
-              <div key={doc.id} className="p-4 flex flex-col gap-3">
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                <div key={doc.id} className="p-4 flex flex-col gap-3">
                   <div className="space-y-1">
-                    <div className="text-xs font-black text-slate-900">{doc.title || doc.file_name || doc.id}</div>
+                    <div className="text-xs font-black text-slate-900 break-words">{doc.title || doc.file_name || doc.id}</div>
                     <div className="text-[11px] text-slate-500 flex flex-wrap gap-x-2 gap-y-0.5">
-                      <span>Content ID: {doc.content_id || 'Pending assignment'}</span>
-                      <span>· Version: v{doc.content_version || '1.0'}</span>
-                      <span>· Source Language: {doc.language || 'English'}</span>
-                      <span>· Reviewer: {doc.reviewer_name || 'Unassigned'}</span>
-                      <span>· Last Reviewed: {reviewedDate}</span>
+                      <span>Version {doc.content_version || '1.0'}</span>
+                      <span>· {status?.cards || 0} question cards</span>
+                      {doc.reviewer_name && <span>· Reviewed by {doc.reviewer_name}, {formatAdminTime(doc.last_reviewed_at, timezone)}</span>}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewDocId(isPreviewOpen ? null : doc.id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0 self-start"
-                  >
-                    <Eye className="w-3.5 h-3.5 text-[#059669]" />
-                    {isPreviewOpen ? 'Hide Preview' : 'Content Preview'}
-                  </button>
-                </div>
 
-                {isPreviewOpen && (
-                  <div
-                    dir={primaryLang.startsWith('ar') ? 'rtl' : 'ltr'}
-                    className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 max-h-40 overflow-y-auto whitespace-pre-wrap"
-                  >
-                    {doc.extracted_text
-                      ? `${doc.extracted_text.slice(0, 600)}${doc.extracted_text.length > 600 ? '...' : ''}`
-                      : 'Source text preview unavailable in list payload. Open Document Library to inspect full extracted chunks.'}
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                    <LanguageStatus isDone={isLive} text={isLive ? 'English: on the website' : 'English: approve the document first'} />
+                    {hasHindi(doc) ? (
+                      <>
+                        <LanguageStatus
+                          isDone={Boolean(doc.hi_approved)}
+                          text={`Hindi: ${doc.hi_approved ? 'approved' : 'waiting for review'} (${status.hindi} of ${status.cards} cards translated)`}
+                        />
+                        <button type="button" onClick={() => togglePreview(doc.id)} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">
+                          <Eye className="w-3.5 h-3.5 text-[#059669]" />
+                          {isPreviewOpen ? 'Hide the Hindi' : 'Read the Hindi'}
+                        </button>
+                        {!doc.hi_approved && (
+                          <button type="button" disabled={isBusy} onClick={() => decideHindi(doc.id, 'approve')} className="px-2.5 py-1.5 rounded-lg bg-[#059669] text-white hover:bg-[#047857] cursor-pointer disabled:opacity-50">
+                            Approve Hindi
+                          </button>
+                        )}
+                        <button type="button" disabled={isBusy} onClick={() => decideHindi(doc.id, 'reject')} className="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white hover:bg-rose-700 cursor-pointer disabled:opacity-50">
+                          Reject Hindi
+                        </button>
+                      </>
+                    ) : (
+                      <span className="text-slate-500">Hindi: no translation yet</span>
+                    )}
+                    <span className="text-slate-500">{LANGUAGES_WITHOUT_TRANSLATIONS.join(', ')}: no translation yet</span>
                   </div>
-                )}
 
-                <div className="flex items-center gap-2 flex-wrap">
-                  {LANG_CODES.map((lang) => {
-                    const approved = Boolean(doc[`${lang.code}_approved`]);
-                    const hasSourceMatch =
-                      primaryLang.startsWith(lang.code) || primaryLang === lang.name.toLowerCase();
-                    const hasTranslation = Boolean(doc.translations?.[lang.code]) || hasSourceMatch;
-                    const busy = submittingKey === `${doc.id}-${lang.code}`;
-                    const statusLabel = approved
-                      ? 'Approved'
-                      : hasTranslation
-                        ? 'Review pending'
-                        : 'Translation unavailable';
-                    return (
-                      <div key={lang.code} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
-                        <span className={`inline-flex items-center gap-1 text-[10px] font-bold ${approved ? 'text-emerald-800' : hasTranslation ? 'text-amber-800' : 'text-slate-600'}`}>
-                          {approved ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                          {lang.label}: {statusLabel}
-                        </span>
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => handleLanguageAction(doc.id, lang.code, 'approve')}
-                          className="text-[10px] font-bold px-2 py-1 rounded bg-[#059669] text-white hover:bg-[#047857] cursor-pointer disabled:opacity-50"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => handleLanguageAction(doc.id, lang.code, 'reject')}
-                          className="text-[10px] font-bold px-2 py-1 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer disabled:opacity-50"
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    );
-                  })}
+                  {status?.rejectionReason && !doc.hi_approved && (
+                    <p className="text-[11px] text-rose-700"><b>Rejected:</b> {status.rejectionReason}</p>
+                  )}
+
+                  {isPreviewOpen && (
+                    <div className="max-h-96 overflow-y-auto rounded-xl bg-slate-50 border border-slate-200 divide-y divide-slate-200">
+                      {!preview.cards && <p className="p-3 text-xs text-slate-500">Loading...</p>}
+                      {preview.cards?.map((card) => (
+                        <div key={card.number} className="p-3 space-y-1 text-xs text-slate-700">
+                          <p className="text-[11px] text-slate-500">{card.number} · {card.title}</p>
+                          <HindiText value={card.hi} />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </div>
               );
             })
           )}
@@ -226,4 +198,20 @@ export default function LanguageApprovalManagerScreen({ showToast }) {
       )}
     </div>
   );
+}
+
+function LanguageStatus({ isDone, text }) {
+  const Icon = isDone ? CheckCircle2 : Clock;
+  return (
+    <span className={`inline-flex items-center gap-1 ${isDone ? 'text-emerald-800' : 'text-amber-800'}`}>
+      <Icon className="w-3.5 h-3.5 shrink-0" />
+      {text}
+    </span>
+  );
+}
+
+/** Shows every text of a translated card, whatever its parts are called. */
+function HindiText({ value }) {
+  if (typeof value === 'string') return <p className="whitespace-pre-line">{value}</p>;
+  return Object.entries(value || {}).map(([key, part]) => <HindiText key={key} value={part} />);
 }

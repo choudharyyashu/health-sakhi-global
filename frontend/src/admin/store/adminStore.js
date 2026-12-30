@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { apiUrl } from '../../config/api';
 import { getRealAuthToken } from '../../context/RealAuthContext';
+import { loadSiteConfig } from '../../config/siteConfig';
+import { formatAdminTime } from '../utils/adminTime';
 
 const STORAGE_KEY = 'globalhealth_admin_data_v1';
 
@@ -22,13 +24,6 @@ function deriveFileType(fileName, sourceType) {
   return 'DOC';
 }
 
-function formatUploadDate(createdAt) {
-  if (!createdAt) return '—';
-  const d = new Date(createdAt);
-  if (Number.isNaN(d.getTime())) return String(createdAt);
-  return d.toISOString().replace('T', ' ').substring(0, 16);
-}
-
 function mapBackendDocument(doc) {
   const fileName = doc.file_name || doc.fileName || '';
   const sourceType = doc.source_type || doc.sourceType || 'PDF Document';
@@ -42,7 +37,7 @@ function mapBackendDocument(doc) {
     fileType: deriveFileType(fileName, sourceType),
     fileSize: doc.file_size || doc.fileSize || '—',
     language: doc.language || 'English',
-    uploadDate: formatUploadDate(doc.created_at),
+    uploadDate: formatAdminTime(doc.created_at, globalStore.settings.general.timezone),
     createdAt: doc.created_at || null,
     status: doc.status || 'Pending Review',
     approvalStatus: doc.approval_status || (doc.status === 'Successfully Indexed' ? 'approved' : 'pending_review'),
@@ -328,44 +323,39 @@ CRITICAL RULES:
   }
 };
 
-// Initial System Settings
+// Used until an admin saves their own. Same values as DEFAULT_SETTINGS in backend/services/settingsService.js
 const INITIAL_SETTINGS = {
   general: {
     appName: 'HealthSakhi',
     tagline: 'One Family. One Search. One App.',
     defaultLanguage: 'English',
-    timezone: 'Asia/Kolkata (UTC +05:30)',
-    dateFormat: 'YYYY-MM-DD'
-  },
-  profile: {
-    name: 'Dr. Pratap Madhukar',
-    email: 'admin@health2app.com',
-    role: 'Founder & Chief Medical Editor',
-    avatar: 'PM',
-    phone: '+91 98200 12345'
+    timezone: 'Asia/Kolkata'
   },
   security: {
-    twoFactorAuth: true,
     sessionTimeoutMins: 60,
-    passwordExpirationDays: 90,
-    enforceStrongPassword: true,
-    auditLogging: true
+    passwordExpirationDays: 0,
+    enforceStrongPassword: false
   },
   notifications: {
     documentProcessingAlerts: true,
-    systemHealthWarnings: true,
     newUserRegistrations: true,
-    aiLatencySpikes: true,
-    emailAlertsEnabled: true
+    aiLatencySpikes: true
   },
   systemLimits: {
     maxFileSizeMB: 50,
-    allowedExtensions: ['pdf', 'docx', 'txt'],
-    chunkSizeTokens: 500,
+    chunkSizeTokens: 375,
     chunkOverlapTokens: 50,
     maintenanceMode: false
   }
 };
+
+function withDefaultSettings(saved) {
+  const settings = { ...saved };
+  for (const [section, defaults] of Object.entries(INITIAL_SETTINGS)) {
+    settings[section] = { ...defaults, ...saved?.[section] };
+  }
+  return settings;
+}
 
 // Load non-document admin state from localStorage; documents always come from backend API
 function getStoredData() {
@@ -378,7 +368,7 @@ function getStoredData() {
         users: parsed.users || INITIAL_USERS,
         activities: parsed.activities || INITIAL_ACTIVITIES,
         aiConfig: parsed.aiConfig || INITIAL_AI_CONFIG,
-        settings: parsed.settings || INITIAL_SETTINGS,
+        settings: INITIAL_SETTINGS, // always read fresh from the backend
         documents: [],
         documentsLoading: true,
         documentsError: null,
@@ -461,6 +451,7 @@ async function fetchDocumentsFromBackend() {
       const fbData = fbRes && fbRes.ok ? await fbRes.json().catch(() => null) : null;
 
       hasFetchedDocuments = true;
+      if (settingsData?.success) globalStore = { ...globalStore, settings: withDefaultSettings(settingsData.settings) };
       globalStore = {
         ...globalStore,
         documents: data.documents.map(mapBackendDocument),
@@ -496,7 +487,6 @@ async function fetchDocumentsFromBackend() {
               : {}),
           },
         },
-        settings: settingsData?.success && settingsData.settings ? settingsData.settings : globalStore.settings,
         activities: actData?.success && Array.isArray(actData.activities)
           ? actData.activities
           : globalStore.activities,
@@ -847,7 +837,7 @@ export function useAdminStore() {
       const res = await fetch(apiUrl('/api/settings'), {
         method: 'PUT',
         headers: getOptionalAuthHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ settings: { ...globalStore.settings, retrievalSettings: nextRetrieval } }),
+        body: JSON.stringify({ settings: { retrievalSettings: nextRetrieval } }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.success) {
@@ -856,7 +846,7 @@ export function useAdminStore() {
       }
       globalStore = {
         ...globalStore,
-        settings: data.settings || { ...globalStore.settings, retrievalSettings: nextRetrieval },
+        settings: withDefaultSettings(data.settings),
         aiConfig: { ...globalStore.aiConfig, retrievalSettings: nextRetrieval },
       };
       emitChange();
@@ -878,7 +868,7 @@ export function useAdminStore() {
         fetch(apiUrl('/api/settings'), {
           method: 'PUT',
           headers: getOptionalAuthHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ settings: { ...globalStore.settings, safetyInstructions: nextSafety } }),
+          body: JSON.stringify({ settings: { safetyInstructions: nextSafety } }),
         }),
         fetch(apiUrl('/api/config'), {
           method: 'POST',
@@ -894,7 +884,7 @@ export function useAdminStore() {
       }
       globalStore = {
         ...globalStore,
-        settings: settingsData.settings || { ...globalStore.settings, safetyInstructions: nextSafety },
+        settings: withDefaultSettings(settingsData.settings),
         aiConfig: { ...globalStore.aiConfig, safetyInstructions: nextSafety, systemPrompt: nextSafety.systemPrompt },
       };
       emitChange();
@@ -1061,18 +1051,11 @@ export function useAdminStore() {
   };
 
   const updateSettings = async (section, updates) => {
-    const nextSettings = {
-      ...globalStore.settings,
-      [section]: {
-        ...globalStore.settings[section],
-        ...updates
-      }
-    };
     try {
       const res = await fetch(apiUrl('/api/settings'), {
         method: 'PUT',
         headers: getOptionalAuthHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ settings: nextSettings }),
+        body: JSON.stringify({ settings: { [section]: { ...globalStore.settings[section], ...updates } } }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.success) {
@@ -1081,9 +1064,14 @@ export function useAdminStore() {
       }
       globalStore = {
         ...globalStore,
-        settings: data.settings || nextSettings,
+        settings: withDefaultSettings(data.settings),
       };
+      globalStore.documents = globalStore.documents.map((doc) => ({
+        ...doc,
+        uploadDate: formatAdminTime(doc.createdAt, globalStore.settings.general.timezone),
+      }));
       emitChange();
+      loadSiteConfig();
       await addActivity({
         action: 'System Settings Modified',
         target: `Updated ${section} configuration`,
@@ -1098,11 +1086,20 @@ export function useAdminStore() {
     }
   };
 
+  /** Looks for events that happened while the panel was open, such as a new registration. */
+  const refreshActivities = async () => {
+    const res = await fetch(apiUrl('/api/activities'), { headers: getOptionalAuthHeaders() }).catch(() => null);
+    const data = res?.ok ? await res.json().catch(() => null) : null;
+    if (!data?.success) return; // tried again in a minute
+    globalStore = { ...globalStore, activities: data.activities };
+    emitChange(false);
+  };
+
   const addActivity = async (act) => {
     const newAct = {
       id: 'act-' + Date.now(),
       timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
-      user: store.settings.profile.name,
+      user: 'You',
       ...act
     };
     globalStore = {
@@ -1114,23 +1111,18 @@ export function useAdminStore() {
       await fetch(apiUrl('/api/activities'), {
         method: 'POST',
         headers: getOptionalAuthHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify(newAct),
+        body: JSON.stringify(act), // the server adds who and when
       });
     } catch {
       // Ignore if backend unreachable
     }
   };
 
-  const resetToDefaultDemo = () => {
-    globalStore = {
-      ...globalStore,
-      users: INITIAL_USERS,
-      activities: INITIAL_ACTIVITIES,
-      aiConfig: INITIAL_AI_CONFIG,
-      settings: INITIAL_SETTINGS
-    };
-    emitChange();
-    fetchDocumentsFromBackend();
+  /** Forgets what this browser remembers and reads everything again. Nothing on the server changes. */
+  const reloadFromServer = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    loadSiteConfig();
+    return fetchDocumentsFromBackend();
   };
 
   // Real Backend RAG + LLM Playground
@@ -1274,9 +1266,10 @@ export function useAdminStore() {
     updateSettings,
     updateFeedbackStatus,
     addActivity,
+    refreshActivities,
     clearActivities,
     fetchAiLogs,
-    resetToDefaultDemo,
+    reloadFromServer,
     runPlaygroundQuery
   };
 }

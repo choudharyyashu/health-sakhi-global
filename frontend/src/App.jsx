@@ -246,6 +246,10 @@ function MainRouter() {
             window.location.hash = `#admin/${screen}`;
           }}
           onExitToLanding={() => navigate('/')}
+          onSessionEnd={() => {
+            navigate('/login');
+            setAuthNotice('Your admin session has ended. Please sign in again.');
+          }}
         />
       );
     }

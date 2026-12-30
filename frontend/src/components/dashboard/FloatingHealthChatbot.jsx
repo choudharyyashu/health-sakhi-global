@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { apiUrl } from '../../config/api';
-import { checkRedFlag, detectCountry, EMERGENCY, evaluateDraftEmergencyRules } from '../../utils/redflag';
+import { getSiteConfig } from '../../config/siteConfig';
+import { checkRedFlag, detectCountry, EMERGENCY, evaluateDraftEmergencyRules, matchPublishedRules } from '../../utils/redflag';
 import { trackEvent } from '../../utils/analytics';
 import {
   MessageSquare,
@@ -485,7 +486,10 @@ export default function FloatingHealthChatbot({
 
     const redFlagType = checkRedFlag(messageText) || checkRedFlag(englishText);
     const draftFirst = redFlagType ? null : evaluateDraftEmergencyRules(messageText);
-    const draftEval = redFlagType || draftFirst?.matched ? draftFirst : evaluateDraftEmergencyRules(englishText);
+    let draftEval = redFlagType || draftFirst?.matched ? draftFirst : evaluateDraftEmergencyRules(englishText);
+    if (!redFlagType && !draftEval.matched) {
+      draftEval = matchPublishedRules(`${messageText} ${englishText}`, getSiteConfig().emergencyKeywords);
+    }
     const effectiveEmergencyType = redFlagType || (draftEval?.matched ? draftEval.categoryId : null);
     const countryCode = detectCountry();
     const countryEmergency = EMERGENCY[countryCode] || EMERGENCY.DEFAULT;
@@ -554,7 +558,7 @@ export default function FloatingHealthChatbot({
         setMessages(prev => [...prev, {
           id: (Date.now() + 1).toString(),
           sender: 'ai',
-          text: err?.message || tx('Unable to analyze attachment right now.'),
+          text: tx(err?.message) || tx('Unable to analyze attachment right now.'),
           urgency: detectEmergencyRedFlags(text) ? 'RED' : null,
           sources: [],
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -582,7 +586,7 @@ export default function FloatingHealthChatbot({
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data?.replyText) {
-          throw new Error(data?.error || `AI request failed (${res.status})`);
+          throw Object.assign(new Error(data?.error || `AI request failed (${res.status})`), { code: data?.code });
         }
         return data;
       } finally {
@@ -597,7 +601,7 @@ export default function FloatingHealthChatbot({
         data = await fetchWithTimeout(20000);
       } catch (firstErr) {
         const elapsed = Date.now() - startTs;
-        if (elapsed < 21000) {
+        if (elapsed < 21000 && firstErr.code !== 'maintenance') {
           await new Promise((r) => setTimeout(r, 2000));
           const remaining = Math.max(2000, 25000 - (Date.now() - startTs));
           data = await fetchWithTimeout(remaining);
@@ -615,9 +619,18 @@ export default function FloatingHealthChatbot({
         followUpQuestions: Array.isArray(data.followUpQuestions) ? data.followUpQuestions : [],
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       }]);
-    } catch {
+    } catch (err) {
+      if (err.code === 'maintenance') {
+        setMessages(prev => [...prev, {
+          id: (Date.now() + 1).toString(),
+          sender: 'ai',
+          text: tx(err.message),
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }]);
+        return;
+      }
       trackEvent('chat_unavailable', import.meta.env);
-      const isEmergency = Boolean(redFlagType) || detectEmergencyRedFlags(englishText || text);
+      const isEmergency = Boolean(effectiveEmergencyType) || detectEmergencyRedFlags(englishText || text);
       setMessages(prev => [...prev, {
         id: (Date.now() + 1).toString(),
         sender: 'ai',
@@ -1123,8 +1136,9 @@ export default function FloatingHealthChatbot({
         </button>
       </form>
 
-      <div className="flex items-center justify-between text-[9px] text-slate-500 mt-1 px-1">
+      <div className="flex items-center justify-between gap-2 text-[9px] text-slate-500 mt-1 px-1">
         <span>{t('chat', 'supervisionBadge', 'Physician-supervised guidance & evidence guidance')}</span>
+        <span className="text-slate-400 dark:text-slate-500 shrink-0">{t('chat', 'aiMistakesNote', 'AI can make mistakes.')}</span>
       </div>
     </div>
   );

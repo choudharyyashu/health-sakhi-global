@@ -1,11 +1,14 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { SUPPORTED_LANGUAGES, TRANSLATIONS } from '../i18n/translations';
+import { useSiteConfig } from '../config/siteConfig';
 import { rememberEnglish, translateData, translateTemplate, translateText } from '../i18n/textLookup';
 
 const LanguageContext = createContext();
 
 export function LanguageProvider({ children }) {
-  const [currentLang, setCurrentLang] = useState(() => {
+  // Reading it here also redraws the whole page when the site name or default language arrives
+  const { defaultLanguage } = useSiteConfig();
+  const [chosenLang, setChosenLang] = useState(() => {
     try {
       if (typeof window !== 'undefined') {
         const saved = localStorage.getItem('healthorbit_language');
@@ -16,12 +19,12 @@ export function LanguageProvider({ children }) {
     } catch {
       // ignore
     }
-    return 'EN';
+    return null;
   });
+  const currentLang = chosenLang || defaultLanguage;
 
   useEffect(() => {
     try {
-      localStorage.setItem('healthorbit_language', currentLang);
       const langConfig = SUPPORTED_LANGUAGES.find(l => l.code === currentLang);
       if (typeof document !== 'undefined') {
         document.documentElement.dir = langConfig?.dir || 'ltr';
@@ -34,7 +37,12 @@ export function LanguageProvider({ children }) {
 
   const setLanguage = (code) => {
     if (SUPPORTED_LANGUAGES.some(l => (l.code || l) === code)) {
-      setCurrentLang(code);
+      setChosenLang(code);
+      try {
+        localStorage.setItem('healthorbit_language', code);
+      } catch {
+        // The choice still holds for this visit
+      }
     }
   };
 

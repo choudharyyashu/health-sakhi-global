@@ -20,31 +20,39 @@ import {
 } from 'lucide-react';
 import { useAdminStore } from '../store/adminStore';
 import { useLanguage } from '../../context/LanguageContext';
-import { apiUrl } from '../../config/api';
-import { getRealAuthToken } from '../../context/RealAuthContext';
+import { useAuth } from '../../context/AuthContext';
+import { adminRequest } from '../utils/adminApi';
+import { TIMEZONES } from '../utils/adminTime';
+import TwoFactorSetup from '../components/TwoFactorSetup';
+
+const LANGUAGES = [
+  ['English', 'English'],
+  ['Hindi', 'Hindi (हिंदी)'],
+  ['Marathi', 'Marathi (मराठी)'],
+  ['Gujarati', 'Gujarati (ગુજરાતી)'],
+  ['Bengali', 'Bengali (বাংলা)'],
+  ['Arabic', 'Arabic (العربية)'],
+];
+
+// An emptied number box stays empty; the server then asks for a value
+const numberFrom = (e) => (e.target.value === '' ? '' : Number(e.target.value));
 
 export default function SettingsScreen({ navigateTo, showToast }) {
-  const { t } = useLanguage();
-  const { settings, updateSettings, resetToDefaultDemo } = useAdminStore();
+  const { t, tx } = useLanguage();
+  const { user, setSession } = useAuth();
+  const { settings, updateSettings, reloadFromServer } = useAdminStore();
 
   const [activeTab, setActiveTab] = useState('general'); // 'general' | 'profile' | 'security' | 'notifications' | 'system'
 
   // Forms
   const [generalForm, setGeneralForm] = useState({ ...settings.general });
-  const [profileForm, setProfileForm] = useState({ ...settings.profile });
+  const [profileForm, setProfileForm] = useState({ name: user?.name || '' });
   const [securityForm, setSecurityForm] = useState({ ...settings.security });
   const [notifForm, setNotifForm] = useState({ ...settings.notifications });
   const [systemForm, setSystemForm] = useState({ ...settings.systemLimits });
 
   useEffect(() => {
-    const g = { ...settings.general };
-    if (!g.appName || g.appName === 'GlobalHealthAI') g.appName = 'HealthSakhi';
-    if (!g.tagline || g.tagline === 'Symptom Education • Clinical Guidance • Safe Next Steps') g.tagline = 'One Family. One Search. One App.';
-    setGeneralForm(g);
-    const p = { ...settings.profile };
-    if (!p.email || p.email === 'admin@globalhealthai.org') p.email = 'admin@health2app.com';
-    if (!p.role || p.role === 'Lead Clinical Director & Administrator') p.role = 'Founder & Chief Medical Editor';
-    setProfileForm(p);
+    setGeneralForm({ ...settings.general });
     setSecurityForm({ ...settings.security });
     setNotifForm({ ...settings.notifications });
     setSystemForm({ ...settings.systemLimits });
@@ -61,8 +69,12 @@ export default function SettingsScreen({ navigateTo, showToast }) {
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
-    const res = await updateSettings('profile', profileForm);
-    showToast(res?.ok ? 'Admin Profile updated successfully.' : (res?.error || 'Failed to update Admin Profile.'));
+    try {
+      setSession(await adminRequest('/api/auth/profile', { method: 'PATCH', body: { name: profileForm.name } }));
+      showToast('Your name was updated.');
+    } catch (err) {
+      showToast(err.message);
+    }
   };
 
   const handleChangePassword = async (e) => {
@@ -71,37 +83,19 @@ export default function SettingsScreen({ navigateTo, showToast }) {
       alert('Please fill out all password fields.');
       return;
     }
-    if (passwordForm.newPass.length < 6) {
-      alert('New password must be at least 6 characters.');
-      return;
-    }
     if (passwordForm.newPass !== passwordForm.confirm) {
       alert('New password and confirm password do not match.');
       return;
     }
     try {
-      const token = getRealAuthToken() || sessionStorage.getItem('globalhealth_auth_token');
-      const res = await fetch(apiUrl('/api/auth/change-password'), {
+      await adminRequest('/api/auth/change-password', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          email: profileForm.email,
-          currentPassword: passwordForm.current,
-          newPassword: passwordForm.newPass,
-        }),
+        body: { email: user?.email, currentPassword: passwordForm.current, newPassword: passwordForm.newPass },
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data?.success) {
-        showToast(data?.error || 'Failed to change admin password.');
-        return;
-      }
       setPasswordForm({ current: '', newPass: '', confirm: '' });
-      showToast('Admin password changed successfully in database.');
-    } catch {
-      showToast('Unable to reach backend to change password.');
+      showToast('Admin password changed.');
+    } catch (err) {
+      showToast(err.message);
     }
   };
 
@@ -123,12 +117,9 @@ export default function SettingsScreen({ navigateTo, showToast }) {
     showToast(res?.ok ? 'System configuration & indexing limits saved.' : (res?.error || 'Failed to save system configuration.'));
   };
 
-  const handleResetDemo = () => {
-    const confirm = window.confirm('Reset all demo documents, settings and users to factory baseline?');
-    if (confirm) {
-      resetToDefaultDemo();
-      showToast('Knowledge Base reset to initial clinical baseline.');
-    }
+  const handleReload = async () => {
+    const res = await reloadFromServer();
+    showToast(res.ok ? 'Everything was loaded again from the server.' : res.error);
   };
 
   return (
@@ -147,11 +138,12 @@ export default function SettingsScreen({ navigateTo, showToast }) {
         </div>
 
         <button
-          onClick={handleResetDemo}
+          onClick={handleReload}
+          title={tx('Clears what this browser remembers and loads everything again. Nothing is deleted from the server.')}
           className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-[#047857] dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-xs transition-colors self-start sm:self-auto cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset UI Cache</span>
+          <span>{tx('Reload from server')}</span>
         </button>
       </div>
 
@@ -267,10 +259,9 @@ export default function SettingsScreen({ navigateTo, showToast }) {
                   onChange={(e) => setGeneralForm({ ...generalForm, defaultLanguage: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200/80 dark:border-slate-700 bg-white dark:bg-[#0B132B] text-slate-800 dark:text-white outline-none font-medium"
                 >
-                  <option value="English" className="dark:bg-[#0B132B] dark:text-white">English</option>
-                  <option value="Hindi" className="dark:bg-[#0B132B] dark:text-white">Hindi (हिंदी)</option>
-                  <option value="Marathi" className="dark:bg-[#0B132B] dark:text-white">Marathi (मराठी)</option>
-                  <option value="Spanish" className="dark:bg-[#0B132B] dark:text-white">Spanish (Español)</option>
+                  {LANGUAGES.map(([value, label]) => (
+                    <option key={value} value={value} className="dark:bg-[#0B132B] dark:text-white">{label}</option>
+                  ))}
                 </select>
               </div>
 
@@ -278,17 +269,20 @@ export default function SettingsScreen({ navigateTo, showToast }) {
                 <label className="block font-bold text-slate-900 dark:text-slate-200 mb-2">
                   {t('admin', 'platformTimezoneLabel', 'Platform Timezone')}
                 </label>
-                <input
-                  type="text"
+                <select
                   value={generalForm.timezone}
                   onChange={(e) => setGeneralForm({ ...generalForm, timezone: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200/80 dark:border-slate-700 bg-white dark:bg-[#0B132B] text-slate-800 dark:text-white outline-none font-medium focus:border-[#059669] dark:focus:border-emerald-400"
-                />
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200/80 dark:border-slate-700 bg-white dark:bg-[#0B132B] text-slate-800 dark:text-white outline-none font-medium"
+                >
+                  {TIMEZONES.map(([value, label]) => (
+                    <option key={value} value={value} className="dark:bg-[#0B132B] dark:text-white">{label}</option>
+                  ))}
+                </select>
               </div>
             </div>
 
             <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300 font-medium">
-              Note: 2FA, Session Timeout, and Password Expiration are saved as administrative policy preferences in <code>admin_settings</code> and are not currently enforced by backend auth middleware.
+              {tx('The name and tagline change in the website header and footer, the browser tab, the sign-in page and this panel; longer texts keep the name HealthSakhi. The default language is for visitors who have not chosen one. The timezone is for the dates in this panel.')}
             </div>
 
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
@@ -317,11 +311,11 @@ export default function SettingsScreen({ navigateTo, showToast }) {
 
               <div className="flex items-center gap-4">
                 <div className="w-16 h-16 rounded-2xl bg-[#059669] dark:bg-emerald-700 text-white font-black text-xl flex items-center justify-center shrink-0 shadow-md">
-                  {profileForm.avatar}
+                  {profileForm.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
                 </div>
                 <div>
                   <div className="font-bold text-slate-900 dark:text-white text-sm">{profileForm.name}</div>
-                  <div className="text-xs text-slate-500 dark:text-slate-300 font-medium">{profileForm.role}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-300 font-medium">{user?.email}</div>
                   <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">● {t('admin', 'verifiedAdminBadge', 'Verified Administrator')}</div>
                 </div>
               </div>
@@ -345,9 +339,10 @@ export default function SettingsScreen({ navigateTo, showToast }) {
                   </label>
                   <input
                     type="email"
-                    value={profileForm.email}
-                    onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200/80 dark:border-slate-700 bg-white dark:bg-[#0B132B] text-slate-800 dark:text-white outline-none font-medium focus:border-[#059669] dark:focus:border-emerald-400"
+                    value={user?.email || ''}
+                    readOnly
+                    title={tx('To change the sign-in email, use User Management.')}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200/80 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 outline-none font-medium focus:border-[#059669] dark:focus:border-emerald-400"
                   />
                 </div>
               </div>
@@ -431,22 +426,7 @@ export default function SettingsScreen({ navigateTo, showToast }) {
             </div>
 
             <div className="space-y-4">
-              <label className="flex items-start gap-3 p-4 rounded-xl bg-[#F4F9F6] dark:bg-[#0B132B] border border-emerald-200/70 dark:border-slate-800 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={securityForm.twoFactorAuth}
-                  onChange={(e) => setSecurityForm({ ...securityForm, twoFactorAuth: e.target.checked })}
-                  className="w-4 h-4 accent-[#059669] mt-0.5"
-                />
-                <div>
-                  <div className="font-bold text-slate-900 dark:text-white">
-                    {t('admin', 'twoFactorAuthLabel', 'Two-Factor Authentication (2FA) for Admins')}
-                  </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-300">
-                    {t('admin', 'twoFactorAuthDesc', 'Requires authenticator app code on every admin login.')}
-                  </div>
-                </div>
-              </label>
+              <TwoFactorSetup showToast={showToast} />
 
               <label className="flex items-start gap-3 p-4 rounded-xl bg-[#F4F9F6] dark:bg-[#0B132B] border border-emerald-200/70 dark:border-slate-800 cursor-pointer">
                 <input
@@ -472,8 +452,11 @@ export default function SettingsScreen({ navigateTo, showToast }) {
                   </label>
                   <input
                     type="number"
-                    value={securityForm.sessionTimeoutMins}
-                    onChange={(e) => setSecurityForm({ ...securityForm, sessionTimeoutMins: parseInt(e.target.value) })}
+                    min={5}
+                  max={720}
+                  required
+                  value={securityForm.sessionTimeoutMins}
+                    onChange={(e) => setSecurityForm({ ...securityForm, sessionTimeoutMins: numberFrom(e) })}
                     className="w-full px-3 py-2 rounded-xl border border-emerald-200/80 dark:border-slate-700 bg-white dark:bg-[#080D1A] text-slate-800 dark:text-white outline-none focus:border-[#059669] dark:focus:border-emerald-400"
                   />
                 </div>
@@ -483,8 +466,11 @@ export default function SettingsScreen({ navigateTo, showToast }) {
                   </label>
                   <input
                     type="number"
-                    value={securityForm.passwordExpirationDays}
-                    onChange={(e) => setSecurityForm({ ...securityForm, passwordExpirationDays: parseInt(e.target.value) })}
+                    min={0}
+                  max={365}
+                  required
+                  value={securityForm.passwordExpirationDays}
+                    onChange={(e) => setSecurityForm({ ...securityForm, passwordExpirationDays: numberFrom(e) })}
                     className="w-full px-3 py-2 rounded-xl border border-emerald-200/80 dark:border-slate-700 bg-white dark:bg-[#080D1A] text-slate-800 dark:text-white outline-none focus:border-[#059669] dark:focus:border-emerald-400"
                   />
                 </div>
@@ -492,7 +478,7 @@ export default function SettingsScreen({ navigateTo, showToast }) {
             </div>
 
             <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300 font-medium">
-              Note: 2FA, Session Timeout, and Password Expiration are saved as administrative policy preferences in <code>admin_settings</code> and are not currently enforced by backend auth middleware.
+              {tx('Session timeout: 5 to 720 minutes without activity, then admins must sign in again. Password expiration is for admin accounts; 0 means never. Existing passwords start counting at the next sign-in.')}
             </div>
 
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
@@ -572,7 +558,7 @@ export default function SettingsScreen({ navigateTo, showToast }) {
             </div>
 
             <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300 font-medium">
-              Note: 2FA, Session Timeout, and Password Expiration are saved as administrative policy preferences in <code>admin_settings</code> and are not currently enforced by backend auth middleware.
+              {tx('These switches choose what the bell at the top shows. It looks for new events once a minute.')}
             </div>
 
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
@@ -605,8 +591,11 @@ export default function SettingsScreen({ navigateTo, showToast }) {
                 </label>
                 <input
                   type="number"
+                  min={1}
+                  max={50}
+                  required
                   value={systemForm.maxFileSizeMB}
-                  onChange={(e) => setSystemForm({ ...systemForm, maxFileSizeMB: parseInt(e.target.value) })}
+                  onChange={(e) => setSystemForm({ ...systemForm, maxFileSizeMB: numberFrom(e) })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200/80 dark:border-slate-700 bg-white dark:bg-[#0B132B] text-slate-800 dark:text-white outline-none focus:border-[#059669] dark:focus:border-emerald-400"
                 />
               </div>
@@ -617,8 +606,11 @@ export default function SettingsScreen({ navigateTo, showToast }) {
                 </label>
                 <input
                   type="number"
+                  min={100}
+                  max={2000}
+                  required
                   value={systemForm.chunkSizeTokens}
-                  onChange={(e) => setSystemForm({ ...systemForm, chunkSizeTokens: parseInt(e.target.value) })}
+                  onChange={(e) => setSystemForm({ ...systemForm, chunkSizeTokens: numberFrom(e) })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200/80 dark:border-slate-700 bg-white dark:bg-[#0B132B] text-slate-800 dark:text-white outline-none focus:border-[#059669] dark:focus:border-emerald-400"
                 />
               </div>
@@ -629,8 +621,11 @@ export default function SettingsScreen({ navigateTo, showToast }) {
                 </label>
                 <input
                   type="number"
+                  min={0}
+                  max={500}
+                  required
                   value={systemForm.chunkOverlapTokens}
-                  onChange={(e) => setSystemForm({ ...systemForm, chunkOverlapTokens: parseInt(e.target.value) })}
+                  onChange={(e) => setSystemForm({ ...systemForm, chunkOverlapTokens: numberFrom(e) })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200/80 dark:border-slate-700 bg-white dark:bg-[#0B132B] text-slate-800 dark:text-white outline-none focus:border-[#059669] dark:focus:border-emerald-400"
                 />
               </div>
@@ -655,7 +650,7 @@ export default function SettingsScreen({ navigateTo, showToast }) {
             </div>
 
             <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300 font-medium">
-              Note: Maintenance Mode is saved in <code>admin_settings</code> as a configuration flag and is not currently enforced as a public route blocker.
+              {tx('File and chunk sizes apply to the next upload; use Reindex in Document Library for older documents. In maintenance mode visitors can read, but chat, sign-up and feedback are paused; admins can still work.')}
             </div>
 
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">

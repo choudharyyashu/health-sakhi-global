@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   LayoutDashboard,
   UploadCloud,
@@ -18,7 +18,9 @@ import {
   ShieldCheck,
   Activity,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  CheckCheck,
+  Trash2
 } from 'lucide-react';
 import { useAdminStore } from '../store/adminStore';
 import ThemeToggle from '../../components/common/ThemeToggle';
@@ -28,6 +30,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import HealthOrbitLogo from '../../components/common/HealthOrbitLogo';
 import { BRAND } from '../../config/brand';
+import { useAdminSession } from '../hooks/useAdminSession';
+import { formatAdminTime } from '../utils/adminTime';
 
 // Screens
 import DashboardScreen from '../screens/DashboardScreen';
@@ -41,24 +45,121 @@ import UserManagementScreen from '../screens/UserManagementScreen';
 import CategoriesScreen from '../screens/CategoriesScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 
-export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLanding }) {
+const READ_NOTIFICATIONS_KEY = 'healthsakhi_admin_read_notifications_v1';
+
+/** Which switch in Settings > Notifications an event belongs to. Other events are always shown. */
+function notificationSwitch(act) {
+  if (act.category === 'User Registration') return 'newUserRegistrations';
+  if (act.category === 'System Health') return 'aiLatencySpikes';
+  if (/document|indexed/i.test(act.action)) return 'documentProcessingAlerts';
+  return null;
+}
+
+function getNotificationRoute(act) {
+  const text = `${act?.action || ''} ${act?.category || ''}`.toLowerCase();
+  if (text.includes('user') || text.includes('role') || text.includes('password')) return 'users';
+  if (text.includes('categor')) return 'categories';
+  if (text.includes('ai') || text.includes('model') || text.includes('config') || text.includes('embed')) return 'ai';
+  if (text.includes('setting') || text.includes('emergency') || text.includes('rule')) return 'settings';
+  if (text.includes('language') || text.includes('translat')) return 'language-approvals';
+  if (text.includes('version') || text.includes('rollback')) return 'version-history';
+  if (text.includes('upload') || text.includes('doc') || text.includes('approv') || text.includes('archiv') || text.includes('reindex')) return 'library';
+  return 'dashboard';
+}
+
+export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLanding, onSessionEnd }) {
+  useAdminSession(onSessionEnd);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const [clearingNotifications, setClearingNotifications] = useState(false);
+  const [readNotificationIds, setReadNotificationIds] = useState(() => {
+    try {
+      const raw = window.localStorage.getItem(READ_NOTIFICATIONS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
   const [toastMessage, setToastMessage] = useState(null);
+  const notificationRef = useRef(null);
 
   const { isDark } = useTheme();
   const { user, logout } = useAuth();
-  const { settings, aiReadinessScore, activities } = useAdminStore();
+  const { settings, aiReadinessScore, activities, clearActivities } = useAdminStore();
   const { t, currentLang } = useLanguage();
 
-  const isCustomAdmin = Boolean(user?.email && user.email !== 'admin@gmail.com');
-  const displayName = isCustomAdmin ? (user.name || user.email) : settings.profile.name;
-  const displayEmail = isCustomAdmin ? user.email : settings.profile.email;
-  const displayAvatar = isCustomAdmin
-    ? (user.name || 'AD').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()
-    : settings.profile.avatar;
+  const recentNotifications = useMemo(
+    () => activities.filter((act) => settings.notifications[notificationSwitch(act)] !== false).slice(0, 15),
+    [activities, settings.notifications]
+  );
+  const readIdSet = useMemo(() => new Set(readNotificationIds), [readNotificationIds]);
+  const unreadCount = useMemo(
+    () => recentNotifications.filter((act) => act?.id && !readIdSet.has(act.id)).length,
+    [recentNotifications, readIdSet]
+  );
+
+  const persistReadIds = (ids) => {
+    const trimmed = ids.slice(-200);
+    setReadNotificationIds(trimmed);
+    try {
+      window.localStorage.setItem(READ_NOTIFICATIONS_KEY, JSON.stringify(trimmed));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handleMarkAllRead = () => {
+    const allIds = recentNotifications.map((act) => act?.id).filter(Boolean);
+    const merged = Array.from(new Set([...readNotificationIds, ...allIds]));
+    persistReadIds(merged);
+  };
+
+  const handleNotificationClick = (act) => {
+    if (act?.id && !readIdSet.has(act.id)) {
+      persistReadIds([...readNotificationIds, act.id]);
+    }
+    const targetScreen = getNotificationRoute(act);
+    handleNavClick(targetScreen);
+    setNotificationOpen(false);
+  };
+
+  const handleClearNotifications = async () => {
+    if (clearingNotifications || recentNotifications.length === 0) return;
+    setClearingNotifications(true);
+    const res = await clearActivities();
+    setClearingNotifications(false);
+    if (res?.ok === false) {
+      showToast(res.error || 'Failed to clear notifications.');
+      return;
+    }
+    persistReadIds([]);
+    showToast('Notifications cleared.');
+  };
+
+  useEffect(() => {
+    if (!notificationOpen) return undefined;
+    const onPointerDown = (e) => {
+      if (notificationRef.current && !notificationRef.current.contains(e.target)) {
+        setNotificationOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setNotificationOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [notificationOpen]);
+
+  const displayName = user?.name || user?.email || 'Admin';
+  const displayEmail = user?.email;
+  const displayAvatar = displayName.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
 
   // Exactly 6 menus as strictly required
   const navigationItems = [
@@ -345,9 +446,12 @@ export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLan
               </button>
 
               {/* Notification Bell */}
-              <div className="relative">
+              <div className="relative" ref={notificationRef}>
                 <button
-                  onClick={() => setNotificationOpen(!notificationOpen)}
+                  type="button"
+                  onClick={() => setNotificationOpen((prev) => !prev)}
+                  aria-label={t('admin', 'sysNotifications', 'System Notifications')}
+                  aria-expanded={notificationOpen}
                   className={`p-2 rounded-full border transition-colors relative cursor-pointer ${
                     isDark
                       ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
@@ -355,33 +459,98 @@ export default function AdminLayout({ activeScreen, setActiveScreen, onExitToLan
                   }`}
                 >
                   <Bell className="w-4 h-4" />
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#D81B60]"></span>
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#D81B60] text-white text-[9px] font-bold flex items-center justify-center leading-none">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
                 </button>
 
                 {notificationOpen && (
                   <div className={`fixed inset-x-4 top-[68px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full mt-2 sm:w-80 rounded-2xl shadow-xl border p-3 z-50 text-xs ${
                     isDark ? 'bg-[#0F1C36] border-slate-700 text-slate-100' : 'bg-white border-emerald-200'
                   }`}>
-                    <div className={`flex items-center justify-between pb-2 border-b ${
+                    <div className={`flex items-center justify-between gap-2 pb-2 border-b ${
                       isDark ? 'border-slate-700' : 'border-slate-100'
                     }`}>
-                      <span className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{t('admin', 'sysNotifications', 'System Notifications')}</span>
-                      <span className="text-[10px] text-slate-400">{t('admin', 'liveStream', 'Live stream')}</span>
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className={`font-bold truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                          {t('admin', 'sysNotifications', 'System Notifications')}
+                        </span>
+                        {unreadCount > 0 && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-[#D81B60]/10 text-[#D81B60] text-[9px] font-bold">
+                            {unreadCount}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[10px] text-slate-400 shrink-0">
+                        {t('admin', 'recentActivity', 'Recent activity')}
+                      </span>
                     </div>
-                    <div className="py-2 space-y-2 max-h-60 overflow-y-auto">
-                      {activities.slice(0, 4).map((act) => (
-                        <div key={act.id} className={`p-2 rounded-xl ${
-                          isDark ? 'bg-slate-800/70 text-slate-200' : 'bg-[#F8FAF9] text-slate-800'
-                        }`}>
-                          <div className={`font-bold ${isDark ? 'text-emerald-300' : 'text-[#059669]'}`}>{act.action}</div>
-                          <div className={`text-[11px] truncate ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>{act.target}</div>
-                          <div className="text-[9px] text-slate-400 mt-0.5">{act.timestamp}</div>
+
+                    {recentNotifications.length > 0 && (
+                      <div className="flex items-center justify-between gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={handleMarkAllRead}
+                          disabled={unreadCount === 0}
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#059669] dark:text-emerald-400 disabled:opacity-40 hover:underline cursor-pointer disabled:cursor-default"
+                        >
+                          <CheckCheck className="w-3 h-3" />
+                          <span>{t('admin', 'markAllRead', 'Mark all read')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleClearNotifications}
+                          disabled={clearingNotifications}
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-rose-600 dark:text-rose-400 disabled:opacity-40 hover:underline cursor-pointer disabled:cursor-default"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          <span>{clearingNotifications ? 'Clearing...' : t('admin', 'clearAll', 'Clear all')}</span>
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="py-2 space-y-2 max-h-64 overflow-y-auto">
+                      {recentNotifications.length === 0 ? (
+                        <div className={`py-6 text-center text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {t('admin', 'noNotifications', 'No notifications yet.')}
                         </div>
-                      ))}
+                      ) : (
+                        recentNotifications.map((act) => {
+                          const isUnread = Boolean(act?.id && !readIdSet.has(act.id));
+                          return (
+                            <button
+                              key={act.id}
+                              type="button"
+                              onClick={() => handleNotificationClick(act)}
+                              className={`w-full text-left p-2 rounded-xl transition-colors cursor-pointer border ${
+                                isUnread
+                                  ? isDark
+                                    ? 'bg-emerald-950/40 border-emerald-700/40 text-slate-100 hover:bg-emerald-950/60'
+                                    : 'bg-[#EBF5F0] border-emerald-200 text-slate-800 hover:bg-[#e1f1e9]'
+                                  : isDark
+                                    ? 'bg-slate-800/60 border-transparent text-slate-300 hover:bg-slate-800'
+                                    : 'bg-[#F8FAF9] border-transparent text-slate-700 hover:bg-slate-100'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className={`font-bold truncate ${isDark ? 'text-emerald-300' : 'text-[#059669]'}`}>
+                                  {act.action}
+                                </span>
+                                {isUnread && <span className="w-1.5 h-1.5 rounded-full bg-[#D81B60] shrink-0" />}
+                              </div>
+                              <div className={`text-[11px] truncate ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>{act.target}</div>
+                              <div className="text-[9px] text-slate-400 mt-0.5">{formatAdminTime(act.timestamp, settings.general.timezone)}</div>
+                            </button>
+                          );
+                        })
+                      )}
                     </div>
                     <button
+                      type="button"
                       onClick={() => setNotificationOpen(false)}
-                      className="w-full text-center py-1 text-[11px] font-bold text-[#059669] dark:text-emerald-400 hover:underline"
+                      className="w-full text-center py-1 text-[11px] font-bold text-[#059669] dark:text-emerald-400 hover:underline cursor-pointer"
                     >
                       {t('admin', 'closeNotifications', 'Close Notifications')}
                     </button>

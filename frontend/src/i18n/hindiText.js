@@ -1150,6 +1150,44 @@ const POLICIES = {
 };
 
 // Question cards on category pages
+// Maintenance mode, sign-in steps and the Settings screen
+const SITE_CONTROLS = {
+  "One more step": "एक और कदम",
+  "Maintenance is going on. You can read everything, but chat and sign-up are paused. In an emergency call 108 or 112.": "अभी रखरखाव चल रहा है। आप सब कुछ पढ़ सकते हैं, लेकिन चैट और साइन-अप रुके हुए हैं। इमरजेंसी में 108 या 112 पर कॉल करें।",
+  "HealthSakhi is under maintenance. Please try again later. In an emergency call 108 or 112.": "अभी रखरखाव चल रहा है। कृपया थोड़ी देर बाद कोशिश करें। इमरजेंसी में 108 या 112 पर कॉल करें।",
+  "Code from your authenticator app": "ऑथेंटिकेटर ऐप का कोड",
+  "New password": "नया पासवर्ड",
+  "Enter the 6-digit code from your authenticator app.": "अपने ऑथेंटिकेटर ऐप का 6 अंकों का कोड डालें।",
+  "That code is not correct. Please try the newest code from your app.": "यह कोड सही नहीं है। ऐप का सबसे नया कोड डालें।",
+  "That code was already used. Please wait for the next one.": "यह कोड इस्तेमाल हो चुका है। अगले कोड का इंतज़ार करें।",
+  "Your password has expired. Please choose a new one.": "आपके पासवर्ड की अवधि खत्म हो गई है। नया पासवर्ड चुनें।",
+  "The new password must be different from the old one.": "नया पासवर्ड पुराने से अलग होना चाहिए।",
+  "Password must have 12 or more characters with a capital letter, a small letter, a number and a symbol.": "पासवर्ड में 12 या ज़्यादा अक्षर हों, जिनमें एक बड़ा अक्षर, एक छोटा अक्षर, एक अंक और एक चिह्न हो।",
+  "Your admin session has ended. Please sign in again.": "आपका एडमिन सत्र खत्म हो गया है। कृपया फिर से साइन इन करें।",
+  "On for your account": "आपके खाते में चालू",
+  "Off for your account": "आपके खाते में बंद",
+  "Each admin switches it on for their own account.": "हर एडमिन इसे अपने खाते के लिए खुद चालू करता है।",
+  "Turn on": "चालू करें",
+  "Turn off": "बंद करें",
+  "6-digit code": "6 अंकों का कोड",
+  "1. Open Google Authenticator (or a similar app) and choose \"Enter a setup key\".": "1. Google Authenticator (या ऐसा ही ऐप) खोलें और \"Enter a setup key\" चुनें।",
+  "2. Type this key in the app:": "2. ऐप में यह कुंजी लिखें:",
+  "On this phone: open it directly in the app": "इसी फ़ोन पर: सीधे ऐप में खोलें",
+  "3. Type the 6-digit code that the app shows:": "3. ऐप में दिख रहा 6 अंकों का कोड लिखें:",
+  "Write these recovery codes down now. They are shown only once.": "ये रिकवरी कोड अभी लिख लें। ये सिर्फ एक बार दिखते हैं।",
+  "If you lose your phone, one of these codes lets you sign in. Each works once.": "फ़ोन खो जाए तो इनमें से एक कोड से साइन इन कर सकते हैं। हर कोड एक बार चलता है।",
+  "To turn it off, type a new code from your app or a recovery code.": "बंद करने के लिए ऐप का नया कोड या रिकवरी कोड लिखें।",
+  "Two-factor authentication is now off for your account.": "आपके खाते में दो-चरण जांच अब बंद है।",
+  "This feature needs a one-time database update, which has not been done yet.": "इस सुविधा के लिए एक बार डेटाबेस अपडेट चाहिए, जो अभी नहीं हुआ है।",
+  "Reload from server": "सर्वर से फिर लोड करें",
+  "Clears what this browser remembers and loads everything again. Nothing is deleted from the server.": "इस ब्राउज़र में सेव चीज़ें हटाकर सब कुछ फिर से लोड करता है। सर्वर से कुछ नहीं हटता।",
+  "To change the sign-in email, use User Management.": "साइन-इन ईमेल बदलने के लिए यूज़र मैनेजमेंट खोलें।",
+  "The name and tagline change in the website header and footer, the browser tab, the sign-in page and this panel; longer texts keep the name HealthSakhi. The default language is for visitors who have not chosen one. The timezone is for the dates in this panel.": "नाम और टैगलाइन वेबसाइट के हेडर और फ़ुटर, ब्राउज़र टैब, साइन-इन पेज और इस पैनल पर बदलते हैं; लंबे लेखों में HealthSakhi नाम ही रहता है। डिफ़ॉल्ट भाषा उन लोगों के लिए है जिन्होंने भाषा नहीं चुनी। टाइमज़ोन इस पैनल की तारीखों के लिए है।",
+  "Session timeout: 5 to 720 minutes without activity, then admins must sign in again. Password expiration is for admin accounts; 0 means never. Existing passwords start counting at the next sign-in.": "सत्र सीमा: 5 से 720 मिनट तक कुछ न करने पर एडमिन को फिर से साइन इन करना होगा। पासवर्ड की अवधि एडमिन खातों के लिए है; 0 यानी कभी नहीं। मौजूदा पासवर्ड की गिनती अगले साइन-इन से शुरू होती है।",
+  "These switches choose what the bell at the top shows. It looks for new events once a minute.": "ये स्विच तय करते हैं कि ऊपर की घंटी में क्या दिखे। यह हर मिनट नई चीज़ें देखती है।",
+  "File and chunk sizes apply to the next upload; use Reindex in Document Library for older documents. In maintenance mode visitors can read, but chat, sign-up and feedback are paused; admins can still work.": "फ़ाइल और चंक की सीमा अगले अपलोड से लागू होती है; पुराने दस्तावेज़ों के लिए Document Library में Reindex करें। रखरखाव मोड में लोग पढ़ सकते हैं, पर चैट, साइन-अप और फ़ीडबैक रुके रहते हैं; एडमिन काम कर सकते हैं।",
+};
+
 const QUESTION_CARDS = {
   "Common Questions & Answers": "आम सवाल और जवाब",
   "Tap a question to read its answer.": "जवाब पढ़ने के लिए सवाल पर टैप करें।",
@@ -1189,4 +1227,4 @@ const QUESTION_CARDS = {
   "Some questions are in English for now.": "कुछ सवाल-जवाब अभी अंग्रेज़ी में हैं।",
 };
 
-export const HINDI_TEXT = { ...UI, ...CHAT, ...TOOLS, ...PAGES, ...POLICIES, ...QUESTION_CARDS, [BRAND.name]: BRAND.name };
+export const HINDI_TEXT = { ...UI, ...CHAT, ...TOOLS, ...PAGES, ...POLICIES, ...SITE_CONTROLS, ...QUESTION_CARDS, [BRAND.name]: BRAND.name };

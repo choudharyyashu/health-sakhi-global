@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { ShieldAlert, Search, Clock, CheckCircle2, XCircle, Globe } from 'lucide-react';
 import { DRAFT_EMERGENCY_CATEGORIES } from '../../utils/redflag';
-import { apiUrl } from '../../config/api';
-import { getRealAuthToken } from '../../context/RealAuthContext';
+import { useAdminStore } from '../store/adminStore';
+import { adminRequest } from '../utils/adminApi';
+import { formatAdminTime } from '../utils/adminTime';
 
-const getAuthHeaders = () => {
-  const token = getRealAuthToken() || sessionStorage.getItem('globalhealth_auth_token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
-};
+const MIN_KEYWORD_CHARS = 3; // shorter ones would match ordinary words
 
 const STATUS_BADGES = {
   draft: 'bg-slate-100 text-slate-700 border-slate-200',
@@ -30,11 +28,13 @@ const STATUS_LABELS = {
 };
 
 export default function EmergencyRuleManagerScreen({ showToast }) {
+  const { timezone } = useAdminStore().settings.general;
   const [search, setSearch] = useState('');
   const [rules, setRules] = useState(() =>
     DRAFT_EMERGENCY_CATEGORIES.map((r) => ({
       ...r,
       keywordsText: r.draftKeywords.join(', '),
+      publishedKeywords: [],
       rejectionReason: '',
       reviewedAt: null,
       publishedAt: null,
@@ -51,20 +51,14 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
   useEffect(() => {
     let active = true;
     setLoadingSettings(true);
-    fetch(apiUrl('/api/settings'), { headers: getAuthHeaders() })
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+    adminRequest('/api/settings')
       .then((data) => {
         if (!active) return;
         const savedState = data?.settings?.emergencyRulesState;
-        const savedDraft = data?.settings?.emergencyRulesDraft;
         setRules((prev) =>
           prev.map((r) => {
             const st = savedState?.[r.id];
-            const kws = Array.isArray(st?.draftKeywords)
-              ? st.draftKeywords
-              : Array.isArray(savedDraft?.[r.id])
-                ? savedDraft[r.id]
-                : r.draftKeywords;
+            const kws = Array.isArray(st?.draftKeywords) ? st.draftKeywords : r.draftKeywords;
             return {
               ...r,
               ...(st || {}),
@@ -88,7 +82,6 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
   const persistRules = async (updatedRules, toastText) => {
     setSaving(true);
     setErrorMsg('');
-    const emergencyRulesDraft = Object.fromEntries(updatedRules.map((r) => [r.id, r.draftKeywords]));
     const emergencyRulesState = Object.fromEntries(
       updatedRules.map((r) => [
         r.id,
@@ -96,6 +89,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
           approvalStatus: r.approvalStatus,
           version: r.version,
           draftKeywords: r.draftKeywords,
+          publishedKeywords: r.publishedKeywords,
           rejectionReason: r.rejectionReason || '',
           reviewedAt: r.reviewedAt || null,
           publishedAt: r.publishedAt || null,
@@ -105,15 +99,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
     );
 
     try {
-      const res = await fetch(apiUrl('/api/settings'), {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-        body: JSON.stringify({ settings: { emergencyRulesDraft, emergencyRulesState } }),
-      });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.error || `Failed to save (${res.status})`);
-      }
+      await adminRequest('/api/settings', { method: 'PUT', body: { settings: { emergencyRulesState } } });
       setRules(updatedRules);
       if (showToast && toastText) showToast(toastText);
       return true;
@@ -131,6 +117,11 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
       setErrorMsg('Please enter at least one draft keyword.');
       return;
     }
+    const tooShort = parsed.find((word) => word.length < MIN_KEYWORD_CHARS);
+    if (tooShort) {
+      setErrorMsg(`"${tooShort}" is too short. Each keyword needs at least ${MIN_KEYWORD_CHARS} characters.`);
+      return;
+    }
     const now = new Date().toISOString();
     const updated = rules.map((r) =>
       r.id === id
@@ -143,7 +134,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
           }
         : r
     );
-    const ok = await persistRules(updated, 'Draft keywords saved (marked pending_clinical_review).');
+    const ok = await persistRules(updated, 'Draft saved. It needs approval and publishing before the chatbot uses it.');
     if (ok) setEditingId(null);
   };
 
@@ -180,6 +171,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
         ? {
             ...r,
             approvalStatus: nextStatus,
+            publishedKeywords: action === 'publish' ? r.draftKeywords : action === 'deactivate' ? [] : r.publishedKeywords,
             rejectionReason: action === 'reject' ? reason.trim() : r.rejectionReason,
             reviewedAt: action === 'approve' || action === 'reject' ? now : r.reviewedAt,
             publishedAt: action === 'publish' ? now : r.publishedAt,
@@ -206,7 +198,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
             Emergency Rule Manager (25-Category Clinical Governance)
           </h2>
           <p className="text-xs text-slate-600 mt-0.5">
-            Drafts require authorized clinical approval before they can be published. Editing a rule resets status to <span className="font-bold text-amber-700">pending_clinical_review</span>.
+            Edit the keywords, approve them, then publish. A published keyword makes the chatbot show the emergency message at once, normally within a few seconds.
           </p>
         </div>
         <div className="relative w-full sm:w-64">
@@ -219,6 +211,10 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
             className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#059669]"
           />
         </div>
+      </div>
+
+      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+        The app also has built-in warning signs (the starting keywords below, such as chest pain or cannot breathe). They are always on for safety. Deactivate removes only what was published here.
       </div>
 
       {loadingSettings && (
@@ -295,7 +291,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
                     Publish / Activate
                   </button>
                 )}
-                {rule.approvalStatus === 'published' && (
+                {rule.publishedKeywords.length > 0 && (
                   <button
                     type="button"
                     disabled={saving}
@@ -338,9 +334,12 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
             ) : (
               <div className="text-[11px] text-slate-600 space-y-1">
                 <p><span className="font-semibold">Keywords:</span> {rule.keywordsText}</p>
+                {rule.publishedKeywords.length > 0 && (
+                  <p className="text-emerald-800"><span className="font-semibold">Live in the chatbot now:</span> {rule.publishedKeywords.join(', ')}</p>
+                )}
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] text-slate-500">
-                  <span>Reviewed: {rule.reviewedAt ? new Date(rule.reviewedAt).toLocaleString() : 'Not yet reviewed'}</span>
-                  {rule.publishedAt && <span>Published: {new Date(rule.publishedAt).toLocaleString()}</span>}
+                  <span>Reviewed: {rule.reviewedAt ? formatAdminTime(rule.reviewedAt, timezone) : 'Not yet reviewed'}</span>
+                  {rule.publishedAt && <span>Published: {formatAdminTime(rule.publishedAt, timezone)}</span>}
                   {Array.isArray(rule.auditHistory) && rule.auditHistory.length > 0 && (
                     <button
                       type="button"
@@ -363,7 +362,7 @@ export default function EmergencyRuleManagerScreen({ showToast }) {
                           {entry.reviewer ? ` by ${entry.reviewer}` : ''}
                           {entry.reason ? ` — ${entry.reason}` : ''}
                         </span>
-                        <span>{entry.at ? new Date(entry.at).toLocaleString() : ''}</span>
+                        <span>{entry.at ? formatAdminTime(entry.at, timezone) : ''}</span>
                       </div>
                     ))}
                   </div>

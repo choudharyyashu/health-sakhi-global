@@ -41,6 +41,9 @@ export default function LoginPage({ onNavigate, notice }) {
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  // Extra sign-in steps, shown when the server asks for them (null = not asked)
+  const [twoFactorCode, setTwoFactorCode] = useState(null);
+  const [newPassword, setNewPassword] = useState(null);
 
   // Register Modal State
   const [showRegisterModal, setShowRegisterModal] = useState(false);
@@ -58,6 +61,8 @@ export default function LoginPage({ onNavigate, notice }) {
   const handleRoleChange = (role) => {
     setSelectedRole(role);
     setErrorMessage('');
+    setTwoFactorCode(null);
+    setNewPassword(null);
   };
 
   const handleSubmit = async (e) => {
@@ -76,7 +81,10 @@ export default function LoginPage({ onNavigate, notice }) {
     setIsLoading(true);
 
     setTimeout(async () => {
-      const result = await login(email, password, selectedRole);
+      const result = await login(email, password, selectedRole, {
+        code: twoFactorCode || undefined,
+        newPassword: newPassword || undefined,
+      });
       setIsLoading(false);
       if (result.success) {
         if (onNavigate) {
@@ -87,6 +95,8 @@ export default function LoginPage({ onNavigate, notice }) {
         }
       } else {
         setErrorMessage(result.error);
+        if (result.code === 'two_factor_required') setTwoFactorCode('');
+        if (result.code === 'password_expired') setNewPassword('');
       }
     }, 600);
   };
@@ -427,7 +437,7 @@ export default function LoginPage({ onNavigate, notice }) {
                   <AlertCircle className="w-4 h-4" />
                 </div>
                 <div className="text-xs leading-snug">
-                  <div className="font-bold">{tx("Unable to sign in")}</div>
+                  <div className="font-bold">{tx(twoFactorCode === '' || newPassword === '' ? 'One more step' : 'Unable to sign in')}</div>
                   <div className={`mt-0.5 font-medium ${isDark ? 'text-rose-200/90' : 'text-rose-700'}`}>
                     {tx(errorMessage)}
                   </div>
@@ -541,6 +551,28 @@ export default function LoginPage({ onNavigate, notice }) {
                   </button>
                 </div>
               </div>
+
+              {/* Extra steps for admin accounts */}
+              {[
+                twoFactorCode !== null && ['two-factor-code', 'text', 'Code from your authenticator app', twoFactorCode, setTwoFactorCode, 'one-time-code'],
+                newPassword !== null && ['new-password', 'password', 'New password', newPassword, setNewPassword, 'new-password'],
+              ].filter(Boolean).map(([id, type, label, value, setValue, autoComplete]) => (
+                <div key={id} className="space-y-1">
+                  <label htmlFor={id} className={`block text-xs font-bold ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>{tx(label)}</label>
+                  <input
+                    id={id}
+                    type={type}
+                    required
+                    autoFocus
+                    autoComplete={autoComplete}
+                    value={value}
+                    onChange={(e) => setValue(e.target.value)}
+                    className={`w-full px-3 py-2 rounded-xl border text-xs font-medium outline-none focus:border-[#059669] ${
+                      isDark ? 'bg-[#0B132B] border-slate-700 text-white' : 'bg-white/90 border-emerald-200/90 text-slate-800'
+                    }`}
+                  />
+                </div>
+              ))}
 
               {/* Remember Me & Forgot Password */}
               <div className="flex items-center justify-between text-[11px] pt-0.5">

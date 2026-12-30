@@ -30,6 +30,7 @@ export default function CardFooter({
       <p className="font-medium text-slate-700">
         {tx("Content ID:")} {contentId} {tx("· Version:")} {version} · {tx(statusLabel)} {tx("· Locale:")} {locale.toUpperCase()}
       </p>
+      <p className="text-[10px] text-slate-500 pt-0.5">{tx("AI can make mistakes.")}</p>
     </footer>
   );
 }

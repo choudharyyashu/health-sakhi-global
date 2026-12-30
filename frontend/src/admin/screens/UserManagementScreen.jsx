@@ -19,10 +19,11 @@ import {
   Filter
 } from 'lucide-react';
 import { useAdminStore } from '../store/adminStore';
+import { formatAdminTime } from '../utils/adminTime';
 import { useLanguage } from '../../context/LanguageContext';
 
 export default function UserManagementScreen({ navigateTo, showToast }) {
-  const { users, addUser, updateUser, deleteUser, toggleUserStatus, resetUserPassword } = useAdminStore();
+  const { users, settings, addUser, updateUser, deleteUser, toggleUserStatus, resetUserPassword } = useAdminStore();
   const { t } = useLanguage();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -322,7 +323,7 @@ export default function UserManagementScreen({ navigateTo, showToast }) {
 
                     {/* Last Login */}
                     <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap">
-                      {user.lastLogin}
+                      {formatAdminTime(user.lastLogin, settings.general.timezone)}
                     </td>
 
                     {/* Actions */}
@@ -427,7 +428,7 @@ export default function UserManagementScreen({ navigateTo, showToast }) {
                   minLength={6}
                   value={addForm.password}
                   onChange={(e) => setAddForm({ ...addForm, password: e.target.value })}
-                  placeholder="Default: 12345678 if left blank"
+                  placeholder="Leave blank to get a random password"
                   className="w-full px-3 py-2 rounded-xl border border-emerald-200/80 dark:border-slate-700 bg-white dark:bg-[#0B132B] text-slate-800 dark:text-white outline-none text-xs"
                 />
               </div>

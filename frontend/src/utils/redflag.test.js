@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkRedFlag, detectCountry, EMERGENCY, DRAFT_EMERGENCY_CATEGORIES, evaluateDraftEmergencyRules } from './redflag.js';
+import { checkRedFlag, detectCountry, EMERGENCY, DRAFT_EMERGENCY_CATEGORIES, evaluateDraftEmergencyRules, matchPublishedRules } from './redflag.js';
 
 test('English emergency phrases', () => {
   assert.equal(checkRedFlag('chest pain going to left arm and sweating'), 'cardiac');
@@ -81,4 +81,12 @@ test('All 25 draft emergency categories are individually detectable and pending 
   const safeCheck = evaluateDraftEmergencyRules('mild cold');
   assert.equal(safeCheck.matched, false);
   assert.equal(safeCheck.isSafe, false);
+});
+
+test('Published admin keywords are matched and nothing else is', () => {
+  const published = { heatstroke: ['लू लगना'], self_harm: ['Give Up  Living'] };
+  assert.equal(matchPublishedRules('मुझे लू लगना जैसा है', published).label, 'Heatstroke');
+  assert.equal(matchPublishedRules('i want to give up living', published).categoryId, 'self_harm');
+  assert.equal(matchPublishedRules('mild cold', published).matched, false);
+  assert.equal(matchPublishedRules('heatstroke').matched, false);
 });

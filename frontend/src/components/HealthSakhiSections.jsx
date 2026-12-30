@@ -374,15 +374,22 @@ export default function HealthSakhiSections({ onSelectCategory }) {
   const { t, tx } = useLanguage();
   const lifeStages = useLifeStages();
   const [showFounderModal, setShowFounderModal] = useState(false);
+  const [showCertificateModal, setShowCertificateModal] = useState(false);
 
   useEffect(() => {
-    if (!showFounderModal) return undefined;
+    if (!showFounderModal && !showCertificateModal) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setShowFounderModal(false);
+      if (e.key === 'Escape') {
+        if (showCertificateModal) {
+          setShowCertificateModal(false);
+        } else {
+          setShowFounderModal(false);
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showFounderModal]);
+  }, [showFounderModal, showCertificateModal]);
 
   const deep = isDark ? '#ffffff' : 'var(--theme-primary-hover, #247147)';
   const line = isDark ? '#1e293b' : 'var(--theme-border, #b5d6ce)';
@@ -547,7 +554,7 @@ export default function HealthSakhiSections({ onSelectCategory }) {
                   alt={tx(FOUNDER_INFO.name)}
                   className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover object-top border border-emerald-200 dark:border-slate-700 shadow-sm shrink-0"
                 />
-                <div className="text-center sm:text-left space-y-1.5 min-w-0">
+                <div className="text-center sm:text-left space-y-1.5 min-w-0 flex-1">
                   <h3 style={{ color: deep }} className="text-xl font-extrabold tracking-tight">
                     {tx(FOUNDER_INFO.name)}
                   </h3>
@@ -567,6 +574,19 @@ export default function HealthSakhiSections({ onSelectCategory }) {
                     <span>{tx(FOUNDER_INFO.registrationStatus)} • {tx(FOUNDER_INFO.registrationNumber)}</span>
                   </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setShowCertificateModal(true)}
+                  title={tx('View Harvard Medical School Certificate')}
+                  aria-label={tx('View Harvard Medical School Certificate')}
+                  className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl border border-emerald-200 dark:border-slate-700 shadow-sm bg-white p-1 shrink-0 overflow-hidden hover:opacity-95 hover:ring-2 hover:ring-emerald-400/50 transition-all cursor-pointer block"
+                >
+                  <img
+                    src="/assets/healthsakhi/harvard-certificate.jpg"
+                    alt={tx('Harvard Medical School – Lifestyle and Wellness Coaching Certificate')}
+                    className="w-full h-full object-contain rounded-xl"
+                  />
+                </button>
               </div>
 
               <blockquote
@@ -607,6 +627,51 @@ export default function HealthSakhiSections({ onSelectCategory }) {
               >
                 {tx("Close")}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Certificate Lightbox Popup */}
+      {showCertificateModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={tx('Harvard Medical School Certificate')}
+          onClick={() => setShowCertificateModal(false)}
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-xs animate-in fade-in duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ borderColor: line }}
+            className={`w-full max-w-3xl rounded-2xl border shadow-2xl overflow-hidden max-h-[92vh] flex flex-col ${
+              isDark ? 'bg-[#0F1C36] text-slate-100' : 'bg-white text-slate-800'
+            }`}
+          >
+            <div
+              style={{ borderColor: line, backgroundColor: isDark ? '#0B132B' : soft }}
+              className="flex items-center justify-between gap-3 px-4 py-3 border-b shrink-0"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <Award className="w-4 h-4 shrink-0" style={{ color: 'var(--theme-primary, #2E8B57)' }} />
+                <span style={{ color: deep }} className="text-sm font-bold truncate">
+                  {tx('Harvard Medical School – Lifestyle and Wellness Coaching')}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCertificateModal(false)}
+                aria-label={tx('Close')}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3 sm:p-5 overflow-auto flex items-center justify-center bg-white">
+              <img
+                src="/assets/healthsakhi/harvard-certificate.jpg"
+                alt={tx('Harvard Medical School – Lifestyle and Wellness Coaching Certificate')}
+                className="w-full h-auto max-h-[75vh] object-contain rounded-lg"
+              />
             </div>
           </div>
         </div>

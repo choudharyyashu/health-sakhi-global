@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Activity,
   Heart,
@@ -152,7 +152,8 @@ function PersonalHealthMicroApp({ onAskAI }) {
               <input
                 type="number"
                 value={sys}
-                onChange={(e) => setSys(e.target.value)}
+                readOnly
+                tabIndex={-1}
                 className="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900"
               />
             </label>
@@ -161,7 +162,8 @@ function PersonalHealthMicroApp({ onAskAI }) {
               <input
                 type="number"
                 value={dia}
-                onChange={(e) => setDia(e.target.value)}
+                readOnly
+                tabIndex={-1}
                 className="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900"
               />
             </label>
@@ -183,7 +185,8 @@ function PersonalHealthMicroApp({ onAskAI }) {
               <input
                 type="number"
                 value={fbs}
-                onChange={(e) => setFbs(e.target.value)}
+                readOnly
+                tabIndex={-1}
                 className="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900"
               />
             </label>
@@ -193,7 +196,8 @@ function PersonalHealthMicroApp({ onAskAI }) {
                 type="number"
                 step="0.1"
                 value={hba1c}
-                onChange={(e) => setHba1c(e.target.value)}
+                readOnly
+                tabIndex={-1}
                 className="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900"
               />
             </label>
@@ -215,7 +219,8 @@ function PersonalHealthMicroApp({ onAskAI }) {
               <input
                 type="number"
                 value={heightCm}
-                onChange={(e) => setHeightCm(e.target.value)}
+                readOnly
+                tabIndex={-1}
                 className="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900"
               />
             </label>
@@ -224,7 +229,8 @@ function PersonalHealthMicroApp({ onAskAI }) {
               <input
                 type="number"
                 value={weightKg}
-                onChange={(e) => setWeightKg(e.target.value)}
+                readOnly
+                tabIndex={-1}
                 className="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900"
               />
             </label>

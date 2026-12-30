@@ -9,13 +9,13 @@ import {
   Check
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { BRAND } from '../config/brand';
+import MaintenanceBanner from './common/MaintenanceBanner';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
 // HealthSakhi masthead (v4 web design): centred brand with a lotus on each
 // side, tagline below, and the navigation spread across the full width.
-const BRAND_NAME = 'HealthSakhi';
-const BRAND_TAGLINE = 'One Family. One Search. One App.';
 const LOTUS_SRC = '/assets/healthsakhi/lotus.png';
 
 const primary = 'var(--theme-primary, #2E8B57)';
@@ -307,6 +307,7 @@ export default function Header({ onNavigate, onOpenDisclaimer }) {
         style={{ borderColor: line }}
         className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-b from-white to-[#fffcfd] border-b shadow-[0_2px_12px_rgba(0,0,0,0.03)]"
       >
+        <MaintenanceBanner />
         <div className="relative w-full max-w-[1260px] mx-auto px-2 sm:px-4 pt-2.5 sm:pt-3.5 pb-1.5 sm:pb-2.5 flex flex-col items-center gap-1.5 sm:gap-2.5">
 
           {/* Centred brand masthead */}
@@ -314,7 +315,7 @@ export default function Header({ onNavigate, onOpenDisclaimer }) {
             type="button"
             onClick={() => handleNavClick('home')}
             className="flex items-center justify-center gap-2 sm:gap-3 text-center cursor-pointer select-none"
-            aria-label={`${BRAND_NAME} – ${t('nav', 'home', 'Home')}`}
+            aria-label={`${BRAND.name} – ${t('nav', 'home', 'Home')}`}
           >
             <img src={LOTUS_SRC} alt="" aria-hidden="true" className="w-8 sm:w-[46px] lg:w-[51px] h-auto aspect-square object-cover rounded-full shrink-0" />
             <span className="flex flex-col items-center">
@@ -322,10 +323,10 @@ export default function Header({ onNavigate, onOpenDisclaimer }) {
                 style={{ color: deep }}
                 className="block text-[26px] sm:text-[36px] lg:text-[42px] font-semibold tracking-[-1.2px] leading-[1.03]"
               >
-                {BRAND_NAME}
+                {BRAND.name}
               </span>
               <small className="block text-[9px] sm:text-[11px] lg:text-xs font-medium text-slate-800 mt-1 whitespace-nowrap">
-                {tx(BRAND_TAGLINE)}
+                {tx(BRAND.tagline)}
               </small>
             </span>
             <img src={LOTUS_SRC} alt="" aria-hidden="true" className="w-8 sm:w-[46px] lg:w-[51px] h-auto aspect-square object-cover rounded-full shrink-0" />

@@ -9,6 +9,8 @@ Base URL: `http://localhost:5000` (local) or `VITE_API_URL` (production).
 ### Legacy / App Users (`/api/auth` & `/api/users`)
 - `POST /api/auth/login` (Public, rate-limited) — `{ email, password, role? }` -> `{ success, user, token }`.
 - `POST /api/auth/register` (Public, rate-limited) — `{ name, email, password }` -> Always assigns `User` role.
+- `POST /api/auth/login` for an admin may answer 401 with `code: two_factor_required` (send `code`) or `code: password_expired` (send `newPassword`) in the same request.
+- `POST /api/auth/refresh`, `PATCH /api/auth/profile`, `GET /api/auth/2fa`, `POST /api/auth/2fa/setup | enable | disable` (signed-in admin, own account only). A session lasts the idle time from Settings and at most 12 hours.
 - `POST /api/auth/change-password` — `{ email, currentPassword, newPassword }` -> Verifies current hash and updates `app_users`.
 - `GET /api/users` (`requireAdminAccess`) — Lists `app_users` (hashes excluded).
 - `POST /api/users` (`requireAdminAccess`) — Creates `Admin` or `User`.
@@ -52,8 +54,13 @@ Base URL: `http://localhost:5000` (local) or `VITE_API_URL` (production).
 - `GET /api/categories` (Public, `?all=1`) & `POST / PATCH :id / DELETE :id /api/categories` (`requireAdminAccess`).
   - `POST` / `PATCH` also accept `section` (`life-stage` = landing page tile, `library`) and `imageData` (JPG/PNG/WebP data URL, max 1 MB). `GET /api/categories/:id/image` (Public) serves the photo.
 - `GET /api/health-cards?category=<id>` (Public): question cards from approved documents only; empty list when a category has none.
-  - A card also has `hi` (same fields in Hindi) only when its entry in `backend/data/health_cards_hi.json` has `"approved": true` and `sourceHash` still matches the English text. Set `approved` only after the doctor approves that card; set it back to `false` if its Hindi is edited.
+  - A card also has `hi` (same fields in Hindi) only when its entry in `backend/data/health_cards_hi.json` has `"approved": true` and `sourceHash` still matches the English text, or when Hindi was approved for the whole document in Language Approvals. Set `approved` only after the doctor approves that card; set it back to `false` if its Hindi is edited.
 - `POST /api/feedback` (Public, rate-limited) & `GET / PATCH :id /api/feedback` (`requireAdminAccess`).
-- `GET / PUT /api/settings` (`requireAdminAccess`).
+- `GET / PUT /api/settings` (`requireAdminAccess`). `PUT` replaces only the sections it is sent; impossible values get 400. Defaults and rules: `backend/services/settingsService.js`.
+- `GET /api/site-config` (Public): app name, tagline, default language, maintenance mode and published emergency keywords. In maintenance mode, chat, registration, feedback and portal answer 503 `code: maintenance` except for admins.
+- Emergency Rules are `emergencyRulesState` in the settings. Only `publishedKeywords` are used by the chat; the built-in warning signs are always on.
+- `GET /api/documents/:id/versions`, `GET /api/documents/:id/versions/:versionId`, `POST /api/documents/:id/rollback` `{ targetVersionId, confirm: true }` (`requireAdminAccess`): replacing a file or rolling back creates the next version (2.0, 3.0...), which must be approved again.
+- `GET /api/documents/translations`, `GET /api/documents/:id/translations/hi`, `PATCH /api/documents/:id/language-approval` (`requireAdminAccess`): 409 when the language has no translation.
+- Versions, language approvals, two-factor sign-in and password expiration need `node scripts/migrate_content_governance.js --apply` once per database.
 - `GET / POST / DELETE /api/activities` (`requireAdminAccess`).
 - `GET/PUT /api/portal/profile`, `GET/POST/DELETE /api/portal/conversations`, `GET/POST/DELETE /api/portal/reports` (`requirePortalUser`).
