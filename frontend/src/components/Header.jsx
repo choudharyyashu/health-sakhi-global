@@ -23,7 +23,7 @@ const deep = 'var(--theme-primary-hover, #247147)';
 const soft = 'var(--theme-soft-bg, #eaf6f2)';
 const line = 'var(--theme-border, #b5d6ce)';
 
-export default function Header({ onNavigate, onOpenDisclaimer }) {
+export default function Header({ onNavigate, onOpenDisclaimer, compactNav = false }) {
   const { currentLang, setLanguage, supportedLanguages, t, tx } = useLanguage();
   const { user, logout } = useAuth();
   const { accentTheme, setAccentTheme, accentThemes } = useTheme();
@@ -36,12 +36,14 @@ export default function Header({ onNavigate, onOpenDisclaimer }) {
 
   const headerRef = useRef(null);
 
-  const navItems = [
-    { id: 'home', label: t('nav', 'home', 'Home'), isHome: true },
-    { id: 'search-area', label: t('nav', 'healthSearch', 'Health Search') },
-    { id: 'library', label: t('nav', 'healthLibrary', 'Health Library') },
-    { id: 'about', label: t('nav', 'aboutUs', 'About Us') },
-  ];
+  const navItems = compactNav
+    ? [{ id: 'home', label: t('nav', 'home', 'Home'), isHome: true }]
+    : [
+        { id: 'home', label: t('nav', 'home', 'Home'), isHome: true },
+        { id: 'search-area', label: t('nav', 'healthSearch', 'Health Search') },
+        { id: 'library', label: t('nav', 'healthLibrary', 'Health Library') },
+        { id: 'about', label: t('nav', 'aboutUs', 'About Us') },
+      ];
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -356,14 +358,16 @@ export default function Header({ onNavigate, onOpenDisclaimer }) {
               </button>
             ))}
             {themeControl}
-            <button
-              type="button"
-              onClick={() => handleNavClick('contact')}
-              style={activeNav === 'contact' ? { color: primary } : undefined}
-              className={navLinkClass('contact')}
-            >
-              {t('nav', 'contact', 'Contact')}
-            </button>
+            {!compactNav && (
+              <button
+                type="button"
+                onClick={() => handleNavClick('contact')}
+                style={activeNav === 'contact' ? { color: primary } : undefined}
+                className={navLinkClass('contact')}
+              >
+                {t('nav', 'contact', 'Contact')}
+              </button>
+            )}
             {onOpenDisclaimer && (
               <button
                 type="button"
@@ -392,7 +396,7 @@ export default function Header({ onNavigate, onOpenDisclaimer }) {
           {mobileMenuOpen && (
             <div className="lg:hidden absolute left-0 right-0 top-full max-h-[70vh] overflow-y-auto px-2 py-3 border-y border-slate-200 space-y-3 bg-white shadow-lg">
               <div className="grid grid-cols-1 gap-1">
-                {[...navItems, { id: 'contact', label: t('nav', 'contact', 'Contact') }].map((item) => (
+                {(compactNav ? navItems : [...navItems, { id: 'contact', label: t('nav', 'contact', 'Contact') }]).map((item) => (
                   <button
                     key={item.id}
                     onClick={() => {

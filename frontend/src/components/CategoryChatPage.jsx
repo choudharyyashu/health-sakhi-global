@@ -191,7 +191,7 @@ export default function CategoryChatPage({
 
   return (
     <div className="min-h-screen w-full overflow-x-clip bg-[#F8FAF9] text-slate-900 font-sans flex flex-col">
-      <Header onNavigate={onNavigate} />
+      <Header onNavigate={onNavigate} compactNav />
 
       <main className="flex-1">
         {/* Dynamic Category Banner */}

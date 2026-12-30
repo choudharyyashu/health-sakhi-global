@@ -109,7 +109,7 @@ export default function HealthQuestionCards({ categoryId, showLoading = false })
                 setSearchQuery(e.target.value);
                 setOpenId(null);
               }}
-              placeholder={tx('Search disease, symptom, or keyword...')}
+              placeholder={tx('Search disease or keyword...')}
               aria-label={tx('Search questions by disease or keyword')}
               className="w-full pl-9 pr-9 py-2.5 rounded-full border border-emerald-200 bg-[#F8FAF9] text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#059669] focus:bg-white focus:ring-2 focus:ring-emerald-100 transition-colors"
             />
