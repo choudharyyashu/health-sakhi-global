@@ -1455,22 +1455,6 @@ export default function FloatingHealthChatbot({
     return (
       <section id="chat-assistant" className="py-6 sm:py-8 bg-gradient-to-b from-[#F8FAF9] via-white to-[#F2F8F5] border-y border-emerald-950/10 scroll-mt-20">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 space-y-3 sm:space-y-4">
-          {/* Section Header */}
-          <div className="text-center space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EBF5F0] border border-emerald-200 text-[10.5px] font-bold text-[#059669] shadow-2xs">
-              <Bot className="w-3 h-3 text-[#059669]" />
-              <span>{t('chat', 'badge', 'AI Co-Intelligence Clinical Chat')}</span>
-            </div>
-
-            <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-slate-900 tracking-tight">
-              {t('chat', 'title', 'Interactive Clinical Chat Assistant')}
-            </h2>
-
-            <p className="text-[11px] sm:text-xs text-slate-600 font-medium">
-              {t('chat', 'subtitle', 'Physician-supervised symptom dialogue. Type your symptoms or tap a sample query.')}
-            </p>
-          </div>
-
           {shouldPortalMobile ? (
             <>
               <div className="h-[clamp(320px,55dvh,400px)] md:hidden" aria-hidden="true" />

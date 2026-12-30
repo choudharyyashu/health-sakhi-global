@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, ChevronDown, CircleHelp } from 'lucide-react';
+import { AlertTriangle, ChevronDown, CircleHelp, Search, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { apiUrl } from '../config/api';
 
@@ -30,6 +30,7 @@ export default function HealthQuestionCards({ categoryId, showLoading = false })
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [group, setGroup] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [openId, setOpenId] = useState(null);
 
   useEffect(() => {
@@ -53,7 +54,32 @@ export default function HealthQuestionCards({ categoryId, showLoading = false })
   // Nothing approved yet: the rest of the category page still works on its own
   if (data ? data.cards.length === 0 : !failed && !showLoading) return null;
 
-  const cards = data ? data.cards.filter((c) => group === 'all' || c.group === group) : [];
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const groupLabelById = new Map((data?.groups || []).map((g) => [g.id, g.label || '']));
+  const matchesQuery = (card) => {
+    if (!normalizedQuery) return true;
+    const fields = [
+      card.question,
+      card.title,
+      card.quickAnswer,
+      card.emergency,
+      card.urgent,
+      card.safeSteps,
+      card.avoid,
+      card.commonCauses,
+      card.otherCauses,
+      card.ageNote,
+      groupLabelById.get(card.group),
+      card.hi?.question,
+      card.hi?.title,
+      card.hi?.quickAnswer,
+      card.hi?.commonCauses,
+    ];
+    return fields.some((v) => v && String(v).toLowerCase().includes(normalizedQuery));
+  };
+  const cards = data
+    ? data.cards.filter((c) => (group === 'all' || c.group === group) && matchesQuery(c))
+    : [];
   // Hindi is sent only for doctor-approved translations; every other card stays in English
   const isTranslated = (card) => currentLang === 'HI' && Boolean(card.hi);
   const showEnglishNote = currentLang !== 'EN' && cards.some((c) => !isTranslated(c));
@@ -61,15 +87,47 @@ export default function HealthQuestionCards({ categoryId, showLoading = false })
   return (
     <section className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-8 py-3">
     <div className="bg-white rounded-3xl border border-emerald-200/90 p-4 sm:p-6 shadow-sm space-y-4">
-      <div>
-        <h2 className="flex items-center gap-2 text-base sm:text-lg font-black text-slate-900">
-          <CircleHelp className="w-5 h-5 text-[#059669] shrink-0" />
-          {tx('Common Questions & Answers')}
-        </h2>
-        <p className="mt-1 text-xs sm:text-sm text-slate-600">
-          {tx('Tap a question to read its answer.')}
-          {showEnglishNote && ` ${tx(cards.some(isTranslated) ? 'Some questions are in English for now.' : 'Questions and answers are in English for now.')}`}
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 text-base sm:text-lg font-black text-slate-900">
+            <CircleHelp className="w-5 h-5 text-[#059669] shrink-0" />
+            {tx('Common Questions & Answers')}
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm text-slate-600">
+            {tx('Tap a question to read its answer.')}
+            {showEnglishNote && ` ${tx(cards.some(isTranslated) ? 'Some questions are in English for now.' : 'Questions and answers are in English for now.')}`}
+          </p>
+        </div>
+
+        {data && data.cards.length > 0 && (
+          <div className="relative w-full sm:w-80 shrink-0">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setOpenId(null);
+              }}
+              placeholder={tx('Search disease, symptom, or keyword...')}
+              aria-label={tx('Search questions by disease or keyword')}
+              className="w-full pl-9 pr-9 py-2.5 rounded-full border border-emerald-200 bg-[#F8FAF9] text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#059669] focus:bg-white focus:ring-2 focus:ring-emerald-100 transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setOpenId(null);
+                }}
+                aria-label={tx('Clear search')}
+                className="p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {failed && (
@@ -98,6 +156,21 @@ export default function HealthQuestionCards({ categoryId, showLoading = false })
               {tx(g.label)}
             </button>
           ))}
+        </div>
+      )}
+
+      {data && cards.length === 0 && normalizedQuery && (
+        <div className="p-6 rounded-2xl border border-dashed border-emerald-200 bg-[#F8FAF9] text-center space-y-2">
+          <p className="text-sm font-semibold text-slate-700">
+            {tx('No matching questions found for')} "{searchQuery}"
+          </p>
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            className={chipClass(false)}
+          >
+            {tx('Clear search')}
+          </button>
         </div>
       )}
 

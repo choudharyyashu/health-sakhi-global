@@ -313,18 +313,6 @@ export default function CategoryChatPage({
             onAskAI={handleTopicClick}
           />
         </section>
-
-        {/* Card-Specific Dynamic Chat Assistant */}
-        <div id="category-ai-chat" className="scroll-mt-20">
-          <FloatingHealthChatbot
-            key={resolvedCategory.id}
-            inline={true}
-            user={user}
-            activeCategory={resolvedCategory}
-            customQuickPrompts={categoryQuickPrompts}
-            externalPrompt={externalPrompt}
-          />
-        </div>
       </main>
 
       <Footer
