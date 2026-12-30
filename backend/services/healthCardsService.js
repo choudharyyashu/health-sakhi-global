@@ -228,7 +228,7 @@ function selectWithHindiApproval(columns) {
  * edit or delete shows up on the next request, even when another server made the change.
  */
 export async function loadCardDocuments() {
-  const [rows] = await selectWithHindiApproval('id, category, MD5(extracted_text) AS text_hash');
+  const [rows] = await selectWithHindiApproval('id, category, SHA2(extracted_text, 256) AS text_hash');
   const version = JSON.stringify(rows);
   if (cached.version !== version) {
     const [documents] = await selectWithHindiApproval('category, extracted_text');
